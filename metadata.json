@@ -1,0 +1,8 @@
+{
+  "name": "Parakram — A Fitness Gym",
+  "description": "Strength, discipline, and modern conditioning in Greater Kailash, Jammu. 5.0★ rated fitness club near Old Little Flower School.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

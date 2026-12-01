@@ -1,0 +1,398 @@
+import {useEffect, useState} from 'react';
+import {AnimatePresence, motion, type Variants} from 'motion/react';
+import {FACILITY_CHAPTERS} from '../data/gymData';
+import {
+  ArchitecturalRule,
+  ParallaxImageFrame,
+  ParallaxLayer,
+  STAGGER_EASE,
+  STAGGER_VIEWPORT,
+  staggerContainerVariants,
+  staggerFadeUpVariants,
+  useIntersectionObserver,
+} from './CinematicEffects';
+import {ResilientImage} from './ResilientImage';
+
+const showcaseFrameVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 32,
+    scale: 0.97,
+    clipPath: 'inset(12% 0% 0% 0% round 16px)',
+  },
+  visible: {
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    clipPath: 'inset(0% 0% 0% 0% round 16px)',
+    transition: {
+      duration: 0.86,
+      ease: STAGGER_EASE,
+      when: 'beforeChildren',
+      staggerChildren: 0.12,
+    },
+  },
+};
+
+const frameOverlayVariants: Variants = {
+  hidden: {opacity: 0, y: 18},
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.58,
+      ease: STAGGER_EASE,
+    },
+  },
+};
+
+const metricsGridVariants: Variants = {
+  hidden: {opacity: 0, y: 24},
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: {
+      duration: 0.68,
+      ease: STAGGER_EASE,
+      staggerChildren: 0.09,
+      delayChildren: 0.05,
+    },
+  },
+};
+
+interface MetricCounterProps {
+  target: number;
+  decimals?: number;
+  suffix?: string;
+  label: string;
+  sublabel: string;
+}
+
+function MetricCounter({
+  target,
+  decimals = 0,
+  suffix = '',
+  label,
+  sublabel,
+}: MetricCounterProps) {
+  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
+    threshold: 0.12,
+    once: true,
+  });
+  const [displayValue, setDisplayValue] = useState<number>(target);
+
+  useEffect(() => {
+    if (!isInView) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setDisplayValue(target);
+      return;
+    }
+
+    let rafId = 0;
+    const duration = 950;
+    const startTime = performance.now();
+
+    const tick = (now: number) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
+      setDisplayValue(target * eased);
+      if (progress < 1) {
+        rafId = requestAnimationFrame(tick);
+      } else {
+        setDisplayValue(target);
+      }
+    };
+
+    setDisplayValue(0);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isInView, target]);
+
+  return (
+    <motion.div ref={ref} variants={staggerFadeUpVariants} className="p-6 sm:p-7">
+      <div className="font-mono-tabular text-3xl sm:text-4xl font-semibold tracking-tight text-white">
+        {displayValue.toFixed(decimals)}
+        <span className="text-[#FF4500]">{suffix}</span>
+      </div>
+      <div className="mt-2 font-display text-base font-semibold tracking-tight text-white">
+        {label}
+      </div>
+      <div className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{sublabel}</div>
+    </motion.div>
+  );
+}
+
+export function FacilitySection() {
+  const [activeIdx, setActiveIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveIdx((prev) => (prev + 1) % FACILITY_CHAPTERS.length);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const chapter = FACILITY_CHAPTERS[activeIdx] ?? FACILITY_CHAPTERS[0];
+
+  return (
+    <section
+      id="facility"
+      className="relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
+    >
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+        {/* Staggered Entrance Header Reveal (fade + transform up) */}
+        <motion.div
+          variants={staggerContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={STAGGER_VIEWPORT}
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end"
+        >
+          <div className="lg:col-span-8">
+            <motion.p
+              variants={staggerFadeUpVariants}
+              className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]"
+            >
+              <span className="text-[#FF4500]">02.</span> The Facility &amp; Philosophy
+            </motion.p>
+            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
+              <motion.span variants={staggerFadeUpVariants} className="block">
+                Four dedicated training zones.
+              </motion.span>
+              <motion.span variants={staggerFadeUpVariants} className="block text-[#A1A1AA]">
+                One uncompromising standard.
+              </motion.span>
+            </h2>
+          </div>
+
+          <motion.div variants={staggerFadeUpVariants} className="lg:col-span-4">
+            <p className="text-sm sm:text-base leading-[1.68] text-[#A1A1AA]">
+              Explore Shree Ram Gym and Fitness&apos;s Chandkhuri floor—from authentic heavy iron and
+              biomechanically calibrated machines to conditioning and guided coaching.
+            </p>
+          </motion.div>
+        </motion.div>
+
+        <ArchitecturalRule className="mt-8" />
+
+        {/* Vertical Scroll-Parallax Split Stage with Staggered Fade + Up Entrance */}
+        <div
+          onMouseEnter={() => setPaused(true)}
+          onMouseLeave={() => setPaused(false)}
+          className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+        >
+          {/* Left 5 Columns: Upward Vertical Parallax + Staggered Chapter Cascade */}
+          <ParallaxLayer offset={24} className="lg:col-span-5">
+            <motion.div
+              variants={staggerContainerVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={STAGGER_VIEWPORT}
+              className="flex flex-col divide-y divide-white/[0.08] border-t border-b border-white/[0.08]"
+            >
+              {FACILITY_CHAPTERS.map((item, idx) => {
+                const isActive = idx === activeIdx;
+                return (
+                  <motion.button
+                    key={item.id}
+                    type="button"
+                    variants={staggerFadeUpVariants}
+                    data-cursor="VIEW"
+                    data-gloss="true"
+                    whileTap={{scale: 0.985}}
+                    onClick={() => setActiveIdx(idx)}
+                    className={`gloss-interactive relative w-full text-left px-4 py-5 transition-colors duration-200 cursor-pointer ${
+                      isActive ? 'bg-[#141418]' : 'bg-transparent hover:bg-white/[0.03]'
+                    }`}
+                  >
+                    {isActive && (
+                      <motion.span
+                        layoutId="facility-active-marker"
+                        transition={{type: 'spring', stiffness: 320, damping: 28}}
+                        aria-hidden="true"
+                        className="absolute top-5 right-4 font-mono-tabular text-xs font-semibold text-[#FF4500]"
+                      >
+                        Active
+                      </motion.span>
+                    )}
+
+                    <div className="flex items-baseline justify-between gap-4 pr-14">
+                      <div>
+                        <div className="flex items-center gap-2 font-mono-tabular text-xs">
+                          <span
+                            className={
+                              isActive ? 'text-[#FF4500] font-semibold' : 'text-[#71717A]'
+                            }
+                          >
+                            {item.number}.
+                          </span>
+                          <span className="text-[#A1A1AA]">
+                            {item.kicker.split('·')[1]?.trim() ?? item.kicker}
+                          </span>
+                        </div>
+                        <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-semibold tracking-tight text-white">
+                          {item.title}{' '}
+                          <span className={isActive ? 'text-[#FF4500]' : 'text-[#A1A1AA]'}>
+                            {item.headlineAccent}
+                          </span>
+                        </h3>
+                      </div>
+                    </div>
+
+                    {!isActive && (
+                      <span className="absolute top-5 right-4 font-mono-tabular text-xs text-[#71717A]">
+                        View
+                      </span>
+                    )}
+
+                    <AnimatePresence initial={false}>
+                      {isActive && (
+                        <motion.div
+                          initial={{opacity: 0, height: 0}}
+                          animate={{opacity: 1, height: 'auto'}}
+                          exit={{opacity: 0, height: 0}}
+                          transition={{duration: 0.34, ease: STAGGER_EASE}}
+                          className="overflow-hidden"
+                        >
+                          <p className="mt-2.5 text-sm leading-relaxed text-[#D4D4D8]">
+                            {item.description}
+                          </p>
+                          <p className="mt-3 pt-3 border-t border-white/[0.08] font-mono-tabular text-[11px] text-[#A1A1AA]">
+                            {item.specs.join(' · ')}
+                          </p>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {isActive && (
+                      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/[0.08]">
+                        <motion.div
+                          key={`progress-${item.id}-${paused ? 'p' : 'r'}`}
+                          initial={{scaleX: 0}}
+                          animate={{scaleX: 1}}
+                          transition={{duration: paused ? 0.2 : 4.8, ease: 'linear'}}
+                          style={{transformOrigin: 'left'}}
+                          className="h-full w-full bg-[#FF4500]"
+                        />
+                      </div>
+                    )}
+                  </motion.button>
+                );
+              })}
+            </motion.div>
+          </ParallaxLayer>
+
+          {/* Right 7 Columns: Opposing Vertical Parallax + Shutter Variant Frame Reveal */}
+          <ParallaxLayer offset={-22} className="lg:col-span-7">
+            <motion.div
+              variants={showcaseFrameVariants}
+              initial="hidden"
+              whileInView="visible"
+              viewport={STAGGER_VIEWPORT}
+              className="gloss-surface relative h-[360px] sm:h-[440px] lg:h-full min-h-[440px] w-full rounded-2xl overflow-hidden border border-white/[0.11]"
+            >
+              <ParallaxImageFrame intensity={8} className="w-full h-full">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={chapter.id}
+                    initial={{clipPath: 'inset(0% 0% 100% 0%)', scale: 1.08}}
+                    animate={{clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0}}
+                    exit={{clipPath: 'inset(100% 0% 0% 0%)', scale: 0.97}}
+                    transition={{duration: 0.62, ease: [0.76, 0, 0.24, 1]}}
+                    className="absolute inset-0"
+                  >
+                    <ResilientImage
+                      src={chapter.image}
+                      alt={chapter.imageAlt}
+                      className={`w-full h-full object-cover ${chapter.imagePosition ?? 'object-center'}`}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/20 to-transparent" />
+                  </motion.div>
+                </AnimatePresence>
+              </ParallaxImageFrame>
+
+              <motion.div
+                variants={frameOverlayVariants}
+                className="absolute top-5 left-6 right-6 z-10 flex items-center justify-between font-mono-tabular text-xs pointer-events-none"
+              >
+                <span className="text-white/90">Shree Ram Gym · Chandkhuri Floor</span>
+                <span className="text-[#FF4500] font-medium">
+                  {chapter.number} / 0{FACILITY_CHAPTERS.length}
+                </span>
+              </motion.div>
+
+              <motion.div
+                variants={frameOverlayVariants}
+                className="absolute bottom-6 left-6 right-6 z-10 pointer-events-none"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`caption-${chapter.id}`}
+                    initial={{opacity: 0, y: 16}}
+                    animate={{opacity: 1, y: 0}}
+                    exit={{opacity: 0, y: -10}}
+                    transition={{duration: 0.42, ease: STAGGER_EASE}}
+                  >
+                    <p className="font-mono-tabular text-xs text-[#FF4500] font-medium">
+                      {chapter.kicker}
+                    </p>
+                    <p className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                      {chapter.title} {chapter.headlineAccent}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </motion.div>
+            </motion.div>
+          </ParallaxLayer>
+        </div>
+
+        {/* Staggered Variant Metric Strip with Vertical Parallax */}
+        <ParallaxLayer offset={16} className="mt-10">
+          <motion.div
+            variants={metricsGridVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={STAGGER_VIEWPORT}
+            className="gloss-surface rounded-2xl border border-white/[0.1] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]"
+          >
+            <MetricCounter
+              target={5.0}
+              decimals={1}
+              suffix=" ★"
+              label="Google Rating"
+              sublabel="Highest-rated gym near Sai Green City, Chandkhuri"
+            />
+            <MetricCounter
+              target={8.5}
+              decimals={1}
+              suffix=" Hrs"
+              label="Daily Sessions"
+              sublabel="Morning 5:30–10:00 AM · Evening 5:30–9:30 PM (Mon–Sat)"
+            />
+            <MetricCounter
+              target={6}
+              suffix=" Days"
+              label="Training Week"
+              sublabel="Dedicated Sunday recovery & maintenance protocol"
+            />
+            <MetricCounter
+              target={100}
+              suffix="%"
+              label="Floor Guidance"
+              sublabel="Active technique cues and structured progression"
+            />
+          </motion.div>
+        </ParallaxLayer>
+      </div>
+    </section>
+  );
+}

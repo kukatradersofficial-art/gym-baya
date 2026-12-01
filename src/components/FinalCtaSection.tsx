@@ -1,0 +1,92 @@
+import {motion} from 'motion/react';
+import {ArrowUpRight, MessageCircle} from 'lucide-react';
+import {ASSETS, GYM_INFO, buildWhatsAppUrl} from '../data/gymData';
+import {
+  AnimatedHeading,
+  ClipRevealFrame,
+  ParallaxImageFrame,
+  ParallaxLayer,
+  RevealLine,
+} from './CinematicEffects';
+import {Magnetic} from './Magnetic';
+import {ResilientImage} from './ResilientImage';
+
+interface FinalCtaSectionProps {
+  onOpenTrialModal: () => void;
+}
+
+export function FinalCtaSection({onOpenTrialModal}: FinalCtaSectionProps) {
+  return (
+    <section className="relative py-16 md:py-22 bg-[#0E0E11] border-b border-white/[0.08] overflow-hidden">
+      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+        <ClipRevealFrame>
+          <div className="gloss-surface relative rounded-2xl overflow-hidden border border-white/[0.12] min-h-[360px] flex items-center">
+            {/* Scroll-Linked Vertical Parallax Cinema Shoot Backdrop */}
+            <div className="absolute inset-0 z-0 pointer-events-none">
+              <ParallaxImageFrame intensity={10} className="w-full h-full">
+                <ResilientImage
+                  src={ASSETS.cinemaDeadlift}
+                  alt="Chalk-dusted hands gripping a heavy Olympic barbell at Shree Ram Gym and Fitness"
+                  className="w-full h-full object-cover opacity-50"
+                />
+              </ParallaxImageFrame>
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0C]/95 via-[#0A0A0C]/76 to-[#0A0A0C]/48" />
+            </div>
+
+            {/* Opposing Vertical Parallax Closing Statement */}
+            <ParallaxLayer offset={16} className="relative z-10 w-full">
+              <div className="p-8 sm:p-11 md:p-14 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+                <AnimatedHeading className="max-w-2xl">
+                  <p className="font-mono-tabular text-xs text-[#A1A1AA]">
+                    Chandkhuri, Jugesar · Chhattisgarh 492101
+                  </p>
+                  <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.05] text-white [text-wrap:balance]">
+                    <RevealLine>Step onto the floor.</RevealLine>
+                    <RevealLine delay={0.08} className="text-[#FF4500]">
+                      Train free for 3 days.
+                    </RevealLine>
+                  </h2>
+                  <p className="mt-4 text-sm sm:text-base text-[#D4D4D8] max-w-xl leading-relaxed">
+                    Experience Chandkhuri&apos;s 5.0-star strength and conditioning gym near Sai
+                    Green City with zero upfront commitment.
+                  </p>
+                </AnimatedHeading>
+
+                <div className="flex flex-wrap items-center gap-3 shrink-0">
+                  <Magnetic>
+                    <motion.button
+                      type="button"
+                      data-cursor="BOOK"
+                      whileHover={{scale: 1.03}}
+                      whileTap={{scale: 0.96}}
+                      onClick={onOpenTrialModal}
+                      className="btn-kinetic inline-flex items-center justify-center gap-2 min-h-[50px] px-7 py-3 rounded-full bg-[#FF4500] hover:bg-[#E63E00] text-white text-sm font-semibold transition-colors duration-150 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>Claim 3-Day Free Pass</span>
+                      <ArrowUpRight className="w-4 h-4" />
+                    </motion.button>
+                  </Magnetic>
+
+                  <motion.a
+                    href={buildWhatsAppUrl(
+                      'Hi Shree Ram Gym and Fitness, I would like to book my 3-Day Free Pass near Sai Green City, Chandkhuri.'
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor="CHAT"
+                    whileHover={{scale: 1.03}}
+                    whileTap={{scale: 0.96}}
+                    className="gloss-interactive inline-flex items-center justify-center gap-2 min-h-[50px] px-6 py-3 rounded-full border border-white/25 hover:border-white/60 bg-[#0A0A0C]/65 text-white text-sm font-medium transition-colors duration-150 whitespace-nowrap"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#FF4500]" />
+                    <span>WhatsApp {GYM_INFO.phoneDisplay}</span>
+                  </motion.a>
+                </div>
+              </div>
+            </ParallaxLayer>
+          </div>
+        </ClipRevealFrame>
+      </div>
+    </section>
+  );
+}
