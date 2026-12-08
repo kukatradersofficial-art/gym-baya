@@ -44,7 +44,7 @@ export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
                 Zero hidden charges.
               </motion.span>
               <motion.span variants={staggerFadeUpVariants} className="block text-[#A1A1AA]">
-                Built for Chandkhuri lifters.
+                Built for Hiriyur lifters.
               </motion.span>
             </h2>
           </div>
@@ -73,24 +73,29 @@ export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
           viewport={STAGGER_VIEWPORT}
           className="mt-10 grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch"
         >
-          {MEMBERSHIP_TIERS.map((tier, index) => (
+          {MEMBERSHIP_TIERS.map((tier, index) => {
+            const tierAccent = tier.highlighted
+              ? {text: 'text-[#FF4500]', border: 'border-[#FF4500]/80'}
+              : index === 0
+                ? {text: 'text-[#38BDF8]', border: 'border-white/[0.1] hover:border-[#38BDF8]/45'}
+                : {text: 'text-[#22C55E]', border: 'border-white/[0.1] hover:border-[#22C55E]/45'};
+
+            return (
             <motion.div key={tier.id} variants={staggerCardVariants} className="flex">
               <ParallaxLayer offset={TIER_OFFSETS[index] ?? 18} className="flex w-full">
                 <motion.div
                   data-gloss="true"
                   whileHover={{y: -6}}
-                  className={`gloss-surface gloss-interactive w-full rounded-2xl p-7 flex flex-col justify-between border transition-colors duration-200 ${
+                  className={`gloss-interactive w-full rounded-2xl p-7 flex flex-col justify-between border transition-colors duration-200 ${
                     tier.highlighted
-                      ? 'border-[#FF4500]/80'
-                      : 'border-white/[0.1] hover:border-white/25'
+                      ? `liquid-glass liquid-glass-sheen ${tierAccent.border}`
+                      : `gloss-surface ${tierAccent.border}`
                   }`}
                 >
                   <div>
                     <motion.div variants={staggerFeatureItemVariants} className="min-h-[20px]">
                       <span
-                        className={`font-mono-tabular text-xs font-medium ${
-                          tier.highlighted ? 'text-[#FF4500]' : 'text-[#71717A]'
-                        }`}
+                        className={`font-mono-tabular text-xs font-medium ${tierAccent.text}`}
                       >
                         {tier.kicker ?? `Tier 0${index + 1}`}
                       </span>
@@ -135,9 +140,7 @@ export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
                           className="flex items-start gap-3 text-sm text-[#D4D4D8]"
                         >
                           <Check
-                            className={`w-4 h-4 mt-0.5 shrink-0 ${
-                              tier.highlighted ? 'text-[#FF4500]' : 'text-[#A1A1AA]'
-                            }`}
+                            className={`w-4 h-4 mt-0.5 shrink-0 ${tierAccent.text}`}
                           />
                           <span>{feature}</span>
                         </motion.li>
@@ -169,37 +172,49 @@ export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
                 </motion.div>
               </ParallaxLayer>
             </motion.div>
-          ))}
+            );
+          })}
         </motion.div>
 
-        {/* Staggered Entrance Add-on Personal Training Note */}
+        {/* Staggered Entrance Google Review Discount & Personal Training Callout */}
         <motion.div
           variants={staggerContainerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={STAGGER_VIEWPORT}
-          className="gloss-surface mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-white/[0.09] px-6 py-4"
+          className="gloss-surface mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#FACC15]/35 px-6 py-4"
         >
           <motion.div variants={staggerFadeUpVariants} className="text-sm text-[#D4D4D8]">
-            <span className="font-semibold text-white">
-              Looking for dedicated 1-on-1 Personal Training?
+            <span className="font-semibold text-[#FACC15]">
+              Google Maps Member Reward · Get Up to 5% Off:
             </span>{' '}
-            Custom 12-session and monthly coached packages are calibrated after your floor
-            assessment.
+            Post a 5-star review (at least 2 lines) on Google Maps or enquire about custom 1-on-1
+            Personal Training with Coach Jeeva.
           </motion.div>
-          <motion.a
-            variants={staggerFadeUpVariants}
-            href={buildWhatsAppUrl(
-              'Hi Shree Ram Gym and Fitness, please share your 1-on-1 Personal Training package options in Chandkhuri, Jugesar.'
-            )}
-            target="_blank"
-            rel="noopener noreferrer"
-            data-cursor="RATES"
-            className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-medium text-[#FF4500] hover:text-white transition-colors whitespace-nowrap shrink-0"
-          >
-            <span>Request PT Rates</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </motion.a>
+          <div className="flex flex-wrap items-center gap-4 shrink-0">
+            <motion.a
+              variants={staggerFadeUpVariants}
+              href="#google-review-reward"
+              data-cursor="5% OFF"
+              className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold text-white hover:text-[#22C55E] transition-colors whitespace-nowrap"
+            >
+              <span>Claim Up to 5% Off</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#22C55E]" />
+            </motion.a>
+            <motion.a
+              variants={staggerFadeUpVariants}
+              href={buildWhatsAppUrl(
+                'Hi MAX FITNESS HIRIYUR (Jeeva), please share your membership and 1-on-1 Personal Training package rates in Hiriyur.'
+              )}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-cursor="RATES"
+              className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-medium text-[#38BDF8] hover:text-white transition-colors whitespace-nowrap"
+            >
+              <span>Request PT Rates</span>
+              <ArrowUpRight className="w-3.5 h-3.5" />
+            </motion.a>
+          </div>
         </motion.div>
       </div>
     </section>

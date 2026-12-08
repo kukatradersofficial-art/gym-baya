@@ -1,30 +1,48 @@
+import {motion} from 'motion/react';
 import {ArrowUpRight} from 'lucide-react';
 import {GYM_INFO, buildWhatsAppUrl} from '../data/gymData';
+import {BrandLogo} from './BrandLogo';
+import {
+  STAGGER_VIEWPORT,
+  ScrollFadeUp,
+  staggerContainerVariants,
+  staggerFadeUpVariants,
+} from './CinematicEffects';
 
 export function Footer() {
   return (
-    <footer className="relative z-10 bg-[#0A0A0C] pt-12 pb-28 md:pb-28">
+    <footer className="relative z-10 bg-[#0A0A0C] pt-12 pb-28 md:pb-28 overflow-hidden">
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/[0.08]">
+        <motion.div
+          variants={staggerContainerVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={STAGGER_VIEWPORT}
+          className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/[0.08]"
+        >
           {/* Brand Summary */}
-          <div className="md:col-span-5">
+          <motion.div variants={staggerFadeUpVariants} className="md:col-span-5">
             <a
               href="#top"
-              className="font-display text-2xl font-bold tracking-tight text-white"
+              aria-label="MAX FITNESS HIRIYUR home"
+              className="inline-flex items-center"
             >
-              {GYM_INFO.brandName}
-              <span className="text-[#FF4500]">.</span>
+              <BrandLogo size="footer" animated={false} />
             </a>
             <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA] max-w-sm">
-              {GYM_INFO.tagline} Rated <span className="text-white font-medium">{GYM_INFO.rating} ★</span> on Google in Chandkhuri, Chhattisgarh.
+              {GYM_INFO.tagline} Rated{' '}
+              <span className="text-white font-medium">
+                {GYM_INFO.rating} <span className="text-[#FACC15]">★</span>
+              </span>{' '}
+              on Google in Hiriyur, Karnataka.
             </p>
             <p className="mt-3 font-mono-tabular text-xs text-[#71717A]">
-              Mon–Sat: 5:30–10:00 AM &amp; 5:30–9:30 PM · Sun Closed
+              Mon–Sat: 5 AM–9 PM · Sun Closed
             </p>
-          </div>
+          </motion.div>
 
           {/* Navigation Mirror */}
-          <div className="md:col-span-3">
+          <motion.div variants={staggerFadeUpVariants} className="md:col-span-3">
             <p className="font-mono-tabular text-xs text-[#71717A]">Navigate</p>
             <ul className="mt-4 space-y-2.5 text-sm text-[#A1A1AA]">
               <li>
@@ -48,8 +66,13 @@ export function Footer() {
                 </a>
               </li>
               <li>
+                <a href="#nutrition" className="hover:text-white transition-colors">
+                  Diet Plan &amp; Nutrition
+                </a>
+              </li>
+              <li>
                 <a href="#stories" className="hover:text-white transition-colors">
-                  Member Success Stories
+                  Google Maps Reviews &amp; Offer
                 </a>
               </li>
               <li>
@@ -58,26 +81,26 @@ export function Footer() {
                 </a>
               </li>
             </ul>
-          </div>
+          </motion.div>
 
           {/* Contact & Location */}
-          <div className="md:col-span-4">
-            <p className="font-mono-tabular text-xs text-[#71717A]">Chandkhuri Club</p>
+          <motion.div variants={staggerFadeUpVariants} className="md:col-span-4">
+            <p className="font-mono-tabular text-xs text-[#71717A]">Hiriyur Club · Coach {GYM_INFO.coachName}</p>
             <p className="mt-4 text-sm leading-relaxed text-[#D4D4D8]">{GYM_INFO.addressFull}</p>
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 font-mono-tabular text-xs">
               <a
                 href={GYM_INFO.telHref}
-                className="text-white hover:text-[#FF4500] transition-colors"
+                className="text-white hover:text-[#38BDF8] transition-colors"
               >
                 {GYM_INFO.phoneDisplay}
               </a>
               <a
                 href={buildWhatsAppUrl(
-                  'Hi Shree Ram Gym and Fitness, I have an enquiry about joining near Sai Green City, Chandkhuri.'
+                  'Hi MAX FITNESS HIRIYUR, I have an enquiry about joining on Sri Shyla Road, near Jain Temple Road, Hiriyur.'
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#FF4500] hover:text-white transition-colors"
+                className="inline-flex items-center gap-1 text-[#22C55E] hover:text-white transition-colors"
               >
                 <span>WhatsApp</span>
                 <ArrowUpRight className="w-3 h-3" />
@@ -86,21 +109,23 @@ export function Footer() {
                 href={GYM_INFO.googleMapsShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#A1A1AA] hover:text-white transition-colors"
+                className="inline-flex items-center gap-1 text-[#38BDF8] hover:text-white transition-colors"
               >
                 <span>Google Maps</span>
                 <ArrowUpRight className="w-3 h-3" />
               </a>
             </div>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
-        <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#71717A]">
-          <p>
-            © {new Date().getFullYear()} {GYM_INFO.fullBrandName}. All rights reserved.
-          </p>
-          <p className="font-mono-tabular">Chandkhuri · Jugesar, Chhattisgarh 492101</p>
-        </div>
+        <ScrollFadeUp delay={0.14} yOffset={16}>
+          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#71717A]">
+            <p>
+              © {new Date().getFullYear()} {GYM_INFO.fullBrandName}. All rights reserved.
+            </p>
+            <p className="font-mono-tabular">Sri Shyla Road · Hiriyur, Karnataka 577598</p>
+          </div>
+        </ScrollFadeUp>
       </div>
     </footer>
   );

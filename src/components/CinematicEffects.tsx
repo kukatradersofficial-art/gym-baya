@@ -83,33 +83,39 @@ export interface UseIntersectionObserverOptions {
   threshold?: number;
   rootMargin?: string;
   once?: boolean;
+  respectReducedMotion?: boolean;
 }
 
 /**
  * Custom IntersectionObserver hook for reliable scroll-triggered reveals on PC & Mobile.
- * Respects prefers-reduced-motion and disconnects cleanly once visible.
+ * Respects prefers-reduced-motion by default and disconnects cleanly once visible.
  */
 export function useIntersectionObserver<T extends Element = HTMLDivElement>({
   threshold = 0.08,
   rootMargin = '0px 0px -3% 0px',
   once = true,
+  respectReducedMotion = true,
 }: UseIntersectionObserverOptions = {}) {
   const ref = useRef<T>(null);
+  const triggeredOnceRef = useRef(false);
   const [isInView, setIsInView] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return true;
+    if (respectReducedMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return true;
+    }
     return typeof IntersectionObserver === 'undefined';
   });
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || (once && isInView)) return;
+    if (!node || (once && triggeredOnceRef.current)) return;
 
     if (
       typeof window === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches ||
+      (respectReducedMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
       typeof IntersectionObserver === 'undefined'
     ) {
+      triggeredOnceRef.current = true;
       setIsInView(true);
       return;
     }
@@ -119,6 +125,7 @@ export function useIntersectionObserver<T extends Element = HTMLDivElement>({
         const entry = entries[0];
         if (!entry) return;
         if (entry.isIntersecting) {
+          triggeredOnceRef.current = true;
           setIsInView(true);
           if (once) {
             observer.disconnect();
@@ -132,7 +139,7 @@ export function useIntersectionObserver<T extends Element = HTMLDivElement>({
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [threshold, rootMargin, once, isInView]);
+  }, [threshold, rootMargin, once, respectReducedMotion]);
 
   return {ref, isInView};
 }
@@ -379,7 +386,7 @@ export function ScrollProgressRail() {
     <motion.div
       aria-hidden="true"
       style={{scaleX, transformOrigin: '0% 50%'}}
-      className="fixed top-0 left-0 right-0 h-[2px] z-[65] bg-[#FF4500] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2px] z-[65] bg-gradient-to-r from-[#FF4500] via-[#F59E0B] to-[#38BDF8] pointer-events-none"
     />
   );
 }
@@ -465,6 +472,41 @@ export function RevealLine({children, delay = 0, className = ''}: RevealLineProp
     >
       {children}
     </motion.span>
+  );
+}
+
+/**
+ * Reusable scroll-triggered fade-in & slide-up container powered by IntersectionObserver + Framer Motion
+ */
+interface ScrollFadeUpProps {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+  yOffset?: number;
+}
+
+export function ScrollFadeUp({
+  children,
+  className = '',
+  delay = 0,
+  yOffset = 32,
+}: ScrollFadeUpProps) {
+  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
+    threshold: 0.04,
+    rootMargin: '0px 0px -2% 0px',
+    once: true,
+  });
+
+  return (
+    <motion.div
+      ref={ref}
+      initial={{opacity: 0, y: yOffset}}
+      animate={isInView ? {opacity: 1, y: 0} : {opacity: 0, y: yOffset}}
+      transition={{duration: 0.74, delay, ease: STAGGER_EASE}}
+      className={className}
+    >
+      {children}
+    </motion.div>
   );
 }
 

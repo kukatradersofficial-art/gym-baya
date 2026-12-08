@@ -9,17 +9,17 @@ interface TrialModalProps {
 }
 
 const GOALS = [
-  'Strength & Hypertrophy',
-  'Fat Loss / Body Transformation',
-  'Functional Conditioning',
-  '1-on-1 Personal Training',
+  'Strength Training',
+  'Cardio & Fat Loss',
+  'Personal Training (Coach Jeeva)',
+  'Diet & Nutrition Coaching',
 ];
 
 const TIME_SLOTS = [
-  'Morning Batch 1 (5:30 AM – 8:00 AM)',
-  'Morning Batch 2 (8:00 AM – 10:00 AM)',
-  'Evening Batch 1 (5:30 PM – 7:30 PM)',
-  'Evening Batch 2 (7:30 PM – 9:30 PM)',
+  'Early Morning (5:00 AM – 8:00 AM)',
+  'Morning Session (8:00 AM – 12:00 PM)',
+  'Afternoon Session (12:00 PM – 5:00 PM)',
+  'Evening Session (5:00 PM – 9:00 PM)',
 ];
 
 export function TrialModal({open, onClose}: TrialModalProps) {
@@ -43,7 +43,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
     const cleanName = name.trim() || 'Guest';
     const cleanPhone = phone.trim();
     const lines = [
-      'Hi Shree Ram Gym and Fitness, I would like to claim my 3-Day Free Pass near Sai Green City, Chandkhuri.',
+      'Hi MAX FITNESS HIRIYUR, I would like to claim my 3-Day Free Pass on Sri Shyla Road, Hiriyur.',
       `• Name: ${cleanName}`,
       cleanPhone ? `• Phone: ${cleanPhone}` : null,
       `• Goal: ${goal}`,
@@ -99,12 +99,12 @@ export function TrialModal({open, onClose}: TrialModalProps) {
             animate={{opacity: 1, y: 0, scale: 1}}
             exit={{opacity: 0, y: 10, scale: 0.97}}
             transition={{duration: 0.26, ease: [0.16, 1, 0.3, 1]}}
-            className="gloss-surface relative z-10 w-full max-w-lg rounded-2xl border border-white/14 bg-[#121215]/96 backdrop-blur-xl p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-[0_24px_80px_rgba(0,0,0,0.75)]"
+            className="liquid-glass relative z-10 w-full max-w-lg rounded-2xl border border-white/18 p-6 sm:p-8 max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
               <div>
-                <p className="font-mono-tabular text-xs text-[#FF4500] font-medium">
-                  Chandkhuri, Jugesar · Chhattisgarh
+                <p className="font-mono-tabular text-xs text-[#38BDF8] font-medium">
+                  Sri Shyla Road · Hiriyur, Karnataka 577598
                 </p>
                 <h2
                   id="trial-modal-title"
@@ -127,15 +127,16 @@ export function TrialModal({open, onClose}: TrialModalProps) {
 
             {submitted ? (
               <div className="pt-6 space-y-5">
-                <div className="flex items-start gap-3 rounded-xl border border-[#FF4500]/35 bg-[#FF4500]/10 p-4">
-                  <CheckCircle2 className="w-5 h-5 text-[#FF4500] shrink-0 mt-0.5" />
+                <div className="flex items-start gap-3 rounded-xl border border-[#22C55E]/40 bg-[#22C55E]/10 p-4">
+                  <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0 mt-0.5" />
                   <div>
                     <p className="text-sm font-semibold text-white">
                       Your 3-Day Trial Details Are Ready
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[#D4D4D8]">
-                      Tap below to send your pre-filled pass request directly to Shree Ram Gym&apos;s
-                      front desk on WhatsApp ({GYM_INFO.phoneDisplay}) for floor check-in.
+                      Tap below to send your pre-filled pass request directly to Coach{' '}
+                      {GYM_INFO.coachName} at MAX FITNESS HIRIYUR on WhatsApp ({GYM_INFO.phoneDisplay})
+                      for floor check-in.
                     </p>
                   </div>
                 </div>
@@ -155,7 +156,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                   </div>
                   <div className="py-2.5 flex justify-between gap-4">
                     <dt className="text-[#A1A1AA]">Preferred Slot</dt>
-                    <dd className="text-[#FF4500] text-right">{slot}</dd>
+                    <dd className="text-[#38BDF8] text-right">{slot}</dd>
                   </div>
                 </dl>
 
@@ -166,7 +167,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                     rel="noopener noreferrer"
                     whileTap={{scale: 0.97}}
                     data-cursor="SEND"
-                    className="btn-kinetic flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#FF4500] hover:bg-[#E63E00] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                    className="btn-kinetic flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
                   >
                     <span>Confirm via WhatsApp</span>
                     <ArrowUpRight className="w-4 h-4" />
@@ -282,7 +283,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
 
                   <a
                     href={buildWhatsAppUrl(
-                      'Hi Shree Ram Gym and Fitness, I would like to book my 3-Day Free Trial near Sai Green City, Chandkhuri.'
+                      'Hi MAX FITNESS HIRIYUR, I would like to book my 3-Day Free Trial on Sri Shyla Road, Hiriyur.'
                     )}
                     target="_blank"
                     rel="noopener noreferrer"

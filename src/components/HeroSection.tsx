@@ -12,18 +12,18 @@ interface HeroSectionProps {
 
 const TICKER_ROW_1 = [
   'STRENGTH TRAINING',
-  'HYPERTROPHY',
-  'FAT LOSS',
-  'PERSONAL COACHING',
-  'CHANDKHURI, CHHATTISGARH',
+  'CARDIO',
+  'PERSONAL TRAINING',
+  'DIET & NUTRITION',
+  'HIRIYUR, KARNATAKA',
 ];
 
 const TICKER_ROW_2 = [
   '5.0 ★ GOOGLE RATED',
-  'MORNING 05:30 AM – 10:00 AM',
-  'EVENING 05:30 PM – 09:30 PM',
-  'NEAR SAI GREEN CITY, CHANDKHURI',
+  'MON–SAT · 5 AM – 9 PM',
+  'SRI SHYLA ROAD, NEAR JAIN TEMPLE ROAD',
   'SUNDAY CLOSED',
+  'UP TO 5% OFF ON 5★ GOOGLE REVIEW',
 ];
 
 export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
@@ -54,10 +54,10 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
         className="absolute inset-0 z-0 overflow-hidden pointer-events-none will-change-transform"
       >
         <ResilientImage
-          src={ASSETS.hero}
-          alt="Shree Ram Gym and Fitness strength floor in Chandkhuri, Jugesar, Chhattisgarh"
+          src={ASSETS.weightsRack}
+          alt="MAX FITNESS HIRIYUR dumbbell rack and barbell zone on Sri Shyla Road"
           loading="eager"
-          className="w-full h-full object-cover object-center animate-cinema-pan opacity-45"
+          className="w-full h-full object-cover object-center animate-cinema-pan opacity-35"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0C] via-[#0A0A0C]/80 to-[#0A0A0C]/42" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C] via-transparent to-[#0A0A0C]/72" />
@@ -77,15 +77,17 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
               transition={{duration: 0.6, delay: 0.35, ease: [0.16, 1, 0.3, 1]}}
               className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-mono-tabular text-[#A1A1AA]"
             >
-              <span className="text-white font-medium">{GYM_INFO.rating} ★ Google Rated</span>
+              <span className="text-white font-medium">
+                {GYM_INFO.rating} <span className="text-[#FACC15]">★</span> Google Rated
+              </span>
               <span aria-hidden="true" className="text-white/25">
                 ·
               </span>
-              <span>Chandkhuri, Jugesar (CG)</span>
+              <span>Hiriyur, Karnataka 577598</span>
               <span aria-hidden="true" className="text-white/25">
                 ·
               </span>
-              <span>Near Sai Green City</span>
+              <span>Sri Shyla Road</span>
             </motion.div>
 
             {/* Masked Line-by-Line Theatrical Headline Reveal */}
@@ -97,7 +99,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   transition={{duration: 0.78, delay: 0.42, ease: [0.16, 1, 0.3, 1]}}
                   className="block"
                 >
-                  FORGED IN
+                  MAX FITNESS
                 </motion.span>
               </span>
               <span className="block overflow-hidden pb-1">
@@ -107,7 +109,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   transition={{duration: 0.78, delay: 0.54, ease: [0.16, 1, 0.3, 1]}}
                   className="block"
                 >
-                  CHANDKHURI <span className="text-[#FF4500]">FITNESS.</span>
+                  BUILT FOR <span className="text-[#FF4500]">HIRIYUR.</span>
                 </motion.span>
               </span>
             </h1>
@@ -118,8 +120,8 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
               transition={{duration: 0.68, delay: 0.66, ease: [0.16, 1, 0.3, 1]}}
               className="mt-5 max-w-xl text-base sm:text-lg leading-[1.68] text-[#D4D4D8]"
             >
-              {GYM_INFO.tagline} Built around heavy free weights, biomechanically calibrated
-              machines, and attentive coaching — Morning 5:30–10:00 AM &amp; Evening 5:30–9:30 PM.
+              {GYM_INFO.tagline} Dedicated weights, cardio stations, guided coaching with Coach{' '}
+              {GYM_INFO.coachName}, and structured nutrition — Open Mon–Sat 5 AM – 9 PM.
             </motion.p>
 
             {/* Kinetic Action Row (Magnetic on PC + Spring Tap on Mobile) */}
@@ -150,10 +152,10 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 whileHover={{scale: 1.03}}
                 whileTap={{scale: 0.96}}
                 transition={{type: 'spring', stiffness: 420, damping: 22}}
-                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 py-3.5 rounded-full border border-white/25 hover:border-white/60 text-white text-sm font-medium tracking-[0.01em] transition-colors duration-150 whitespace-nowrap shrink-0"
+                className="inline-flex items-center justify-center gap-2 min-h-[52px] px-7 py-3.5 rounded-full border border-white/25 hover:border-[#38BDF8]/70 text-white text-sm font-medium tracking-[0.01em] transition-colors duration-150 whitespace-nowrap shrink-0"
               >
                 <span>Explore Training</span>
-                <ArrowDownRight className="w-4 h-4 text-[#FF4500]" />
+                <ArrowDownRight className="w-4 h-4 text-[#38BDF8]" />
               </motion.a>
             </motion.div>
 
@@ -184,7 +186,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             </motion.div>
           </motion.div>
 
-          {/* Right 5 Columns: Real Parakram Floor Portrait with Film-Shutter Clip-Path Entrance + Scroll Parallax */}
+          {/* Right 5 Columns: Real MAX FITNESS HIRIYUR Floor Portrait */}
           <motion.div
             style={{y: portraitY, scale: portraitScale}}
             className="lg:col-span-5 will-change-transform"
@@ -192,19 +194,19 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             <motion.div
               initial={{clipPath: 'inset(100% 0% 0% 0% round 16px)', opacity: 0.4}}
               animate={{clipPath: 'inset(0% 0% 0% 0% round 16px)', opacity: 1}}
-              transition={{duration: 0.95, delay: 0.48, ease: [0.76, 0, 0.24, 1]}}
+              transition={{duration: 0.75, delay: 0.3, ease: [0.76, 0, 0.24, 1]}}
               className="relative rounded-2xl overflow-hidden border border-white/[0.12] bg-[#121215]"
             >
               <div className="relative aspect-[4/4.6]">
                 <motion.div
-                  initial={{scale: 1.16}}
+                  initial={{scale: 1.1}}
                   animate={{scale: 1}}
-                  transition={{duration: 1.25, delay: 0.48, ease: [0.16, 1, 0.3, 1]}}
+                  transition={{duration: 0.95, delay: 0.3, ease: [0.16, 1, 0.3, 1]}}
                   className="w-full h-full"
                 >
                   <ResilientImage
-                    src={ASSETS.realFloorAthlete}
-                    alt="Shree Ram Gym and Fitness athletes training inside the Chandkhuri, Chhattisgarh floor"
+                    src={ASSETS.floorWide}
+                    alt="MAX FITNESS HIRIYUR workout floor with honeycomb ceiling lights, red pillars, mirrors, and strength equipment"
                     loading="eager"
                     className="w-full h-full object-cover object-center transition-transform duration-700 ease-out hover:scale-[1.04]"
                   />
@@ -212,19 +214,19 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/18 to-transparent" />
 
                 <motion.div
-                  initial={{opacity: 0, y: 16}}
-                  animate={{opacity: 1, y: 0}}
-                  transition={{duration: 0.65, delay: 0.9, ease: [0.16, 1, 0.3, 1]}}
-                  className="absolute bottom-0 inset-x-0 p-6"
+                  initial={{opacity: 0, y: 20, scale: 0.96}}
+                  animate={{opacity: 1, y: 0, scale: 1}}
+                  transition={{duration: 0.65, delay: 0.55, ease: [0.16, 1, 0.3, 1]}}
+                  className="liquid-glass-bar liquid-glass-sheen absolute bottom-3.5 inset-x-3.5 sm:bottom-4 sm:inset-x-4 rounded-xl border border-white/[0.18] p-4 sm:p-5 overflow-hidden"
                 >
-                  <p className="font-mono-tabular text-xs text-[#FF4500] font-medium">
-                    Chandkhuri Floor
+                  <p className="font-mono-tabular text-xs text-[#FF4500] font-semibold">
+                    MAX FITNESS HIRIYUR
                   </p>
-                  <p className="mt-1 font-display text-xl sm:text-2xl font-semibold tracking-tight text-white">
-                    Built by discipline, every single day.
+                  <p className="mt-1 font-display text-lg sm:text-2xl font-semibold tracking-tight text-white">
+                    Strength, Cardio &amp; Diet Coaching.
                   </p>
-                  <p className="mt-1 font-mono-tabular text-xs text-[#A1A1AA]">
-                    Near Sai Green City · Jugesar 492101
+                  <p className="mt-1 font-mono-tabular text-xs text-[#D4D4D8]">
+                    Sri Shyla Road · Near Jain Temple Road
                   </p>
                 </motion.div>
               </div>
@@ -257,17 +259,25 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             <div className="animate-marquee-left">
               {[0, 1].map((dup) => (
                 <div key={dup} className="flex items-center shrink-0">
-                  {TICKER_ROW_1.map((item, idx) => (
-                    <div
-                      key={`${dup}-${idx}`}
-                      className="flex items-center font-display text-sm sm:text-base font-bold tracking-[0.16em] text-white whitespace-nowrap"
-                    >
-                      <span className="px-6">{item}</span>
-                      <span aria-hidden="true" className="text-[#FF4500]">
-                        •
-                      </span>
-                    </div>
-                  ))}
+                  {TICKER_ROW_1.map((item, idx) => {
+                    const dotColors = [
+                      'text-[#FF4500]',
+                      'text-[#38BDF8]',
+                      'text-[#F59E0B]',
+                      'text-[#22C55E]',
+                    ];
+                    return (
+                      <div
+                        key={`${dup}-${idx}`}
+                        className="flex items-center font-display text-sm sm:text-base font-bold tracking-[0.16em] text-white whitespace-nowrap"
+                      >
+                        <span className="px-6">{item}</span>
+                        <span aria-hidden="true" className={dotColors[idx % dotColors.length]}>
+                          •
+                        </span>
+                      </div>
+                    );
+                  })}
                 </div>
               ))}
             </div>

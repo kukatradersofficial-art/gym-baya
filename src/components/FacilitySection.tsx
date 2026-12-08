@@ -1,5 +1,14 @@
-import {useEffect, useState} from 'react';
-import {AnimatePresence, motion, type Variants} from 'motion/react';
+import {useEffect, useRef, useState} from 'react';
+import {
+  AnimatePresence,
+  MotionConfig,
+  animate,
+  motion,
+  useInView,
+  useMotionValue,
+  useTransform,
+  type Variants,
+} from 'motion/react';
 import {FACILITY_CHAPTERS} from '../data/gymData';
 import {
   ArchitecturalRule,
@@ -47,15 +56,15 @@ const frameOverlayVariants: Variants = {
 };
 
 const metricsGridVariants: Variants = {
-  hidden: {opacity: 0, y: 24},
+  hidden: {opacity: 0, y: 12},
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.68,
+      duration: 0.28,
       ease: STAGGER_EASE,
-      staggerChildren: 0.09,
-      delayChildren: 0.05,
+      staggerChildren: 0.06,
+      delayChildren: 0.02,
     },
   },
 };
@@ -64,6 +73,9 @@ interface MetricCounterProps {
   target: number;
   decimals?: number;
   suffix?: string;
+  accentClass?: string;
+  animateCount?: boolean;
+  delayIndex?: number;
   label: string;
   sublabel: string;
 }
@@ -72,63 +84,94 @@ function MetricCounter({
   target,
   decimals = 0,
   suffix = '',
+  accentClass = 'text-[#FF4500]',
+  animateCount = false,
+  delayIndex = 0,
   label,
   sublabel,
 }: MetricCounterProps) {
-  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.12,
-    once: true,
+  const ref = useRef<HTMLDivElement>(null);
+  const isInView = useInView(ref, {amount: 0.15, once: false});
+  const count = useMotionValue(animateCount ? 0 : target);
+  const formattedCount = useTransform(count, (latest) => {
+    const clamped = Math.min(target, Math.max(0, latest));
+    if (decimals > 0) {
+      return clamped.toFixed(decimals);
+    }
+    return Math.round(clamped).toString();
   });
-  const [displayValue, setDisplayValue] = useState<number>(target);
+  const [hasSettled, setHasSettled] = useState(!animateCount);
 
   useEffect(() => {
-    if (!isInView) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setDisplayValue(target);
+    if (!animateCount) {
+      count.set(target);
+      setHasSettled(true);
       return;
     }
 
-    let rafId = 0;
-    const duration = 950;
-    const startTime = performance.now();
+    if (!isInView) {
+      count.set(0);
+      setHasSettled(false);
+      return;
+    }
 
-    const tick = (now: number) => {
-      const elapsed = now - startTime;
-      const progress = Math.min(elapsed / duration, 1);
-      const eased = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
-      setDisplayValue(target * eased);
-      if (progress < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setDisplayValue(target);
-      }
-    };
+    count.set(0);
+    setHasSettled(false);
 
-    setDisplayValue(0);
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [isInView, target]);
+    const controls = animate(count, target, {
+      duration: 1.6,
+      delay: 0.2 + delayIndex * 0.14,
+      ease: 'easeOut',
+      onComplete: () => {
+        setHasSettled(true);
+      },
+    });
 
-  return (
-    <motion.div ref={ref} variants={staggerFadeUpVariants} className="p-6 sm:p-7">
-      <div className="font-mono-tabular text-3xl sm:text-4xl font-semibold tracking-tight text-white">
-        {displayValue.toFixed(decimals)}
-        <span className="text-[#FF4500]">{suffix}</span>
-      </div>
-      <div className="mt-2 font-display text-base font-semibold tracking-tight text-white">
-        {label}
-      </div>
-      <div className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{sublabel}</div>
-    </motion.div>
+    return () => controls.stop();
+  }, [animateCount, count, delayIndex, isInView, target]);
+
+  const content = (
+    <div ref={ref} className="p-6 sm:p-7">
+      <motion.div
+        variants={animateCount ? undefined : staggerFadeUpVariants}
+        initial={animateCount ? {opacity: 1, y: 0} : undefined}
+        animate={animateCount ? {opacity: 1, y: 0} : undefined}
+      >
+        <motion.div
+          animate={animateCount && hasSettled ? {scale: [1, 1.06, 1]} : {scale: 1}}
+          transition={{duration: 0.36, ease: STAGGER_EASE}}
+          style={{transformOrigin: 'left center'}}
+          className="font-mono-tabular text-3xl sm:text-4xl font-semibold tracking-tight text-white"
+        >
+          <motion.span>{formattedCount}</motion.span>
+          <span className={accentClass}>{suffix}</span>
+        </motion.div>
+        <div className="mt-2 font-display text-base font-semibold tracking-tight text-white">
+          {label}
+        </div>
+        <div className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{sublabel}</div>
+      </motion.div>
+    </div>
   );
+
+  if (animateCount) {
+    return <MotionConfig reducedMotion="never">{content}</MotionConfig>;
+  }
+
+  return content;
 }
 
 export function FacilitySection() {
+  const {ref: sectionRef, isInView: isSectionNearView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '240px 0px',
+    once: false,
+  });
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused || !isSectionNearView) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -139,13 +182,14 @@ export function FacilitySection() {
       setActiveIdx((prev) => (prev + 1) % FACILITY_CHAPTERS.length);
     }, 4800);
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, [isSectionNearView, paused]);
 
   const chapter = FACILITY_CHAPTERS[activeIdx] ?? FACILITY_CHAPTERS[0];
 
   return (
     <section
       id="facility"
+      ref={sectionRef}
       className="relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
@@ -176,8 +220,8 @@ export function FacilitySection() {
 
           <motion.div variants={staggerFadeUpVariants} className="lg:col-span-4">
             <p className="text-sm sm:text-base leading-[1.68] text-[#A1A1AA]">
-              Explore Shree Ram Gym and Fitness&apos;s Chandkhuri floor—from authentic heavy iron and
-              biomechanically calibrated machines to conditioning and guided coaching.
+              Explore MAX FITNESS HIRIYUR on Sri Shyla Road—from heavy free weights and strength
+              machines to cardio, personal training, and daily nutrition guidance.
             </p>
           </motion.div>
         </motion.div>
@@ -313,6 +357,7 @@ export function FacilitySection() {
                     <ResilientImage
                       src={chapter.image}
                       alt={chapter.imageAlt}
+                      loading="lazy"
                       className={`w-full h-full object-cover ${chapter.imagePosition ?? 'object-center'}`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/20 to-transparent" />
@@ -324,7 +369,7 @@ export function FacilitySection() {
                 variants={frameOverlayVariants}
                 className="absolute top-5 left-6 right-6 z-10 flex items-center justify-between font-mono-tabular text-xs pointer-events-none"
               >
-                <span className="text-white/90">Shree Ram Gym · Chandkhuri Floor</span>
+                <span className="text-white/90">MAX FITNESS · Hiriyur Floor</span>
                 <span className="text-[#FF4500] font-medium">
                   {chapter.number} / 0{FACILITY_CHAPTERS.length}
                 </span>
@@ -368,27 +413,35 @@ export function FacilitySection() {
               target={5.0}
               decimals={1}
               suffix=" ★"
+              accentClass="text-[#FACC15]"
               label="Google Rating"
-              sublabel="Highest-rated gym near Sai Green City, Chandkhuri"
+              sublabel="Top-rated gym on Sri Shyla Road, Hiriyur"
             />
             <MetricCounter
-              target={8.5}
-              decimals={1}
+              target={16}
+              decimals={0}
               suffix=" Hrs"
-              label="Daily Sessions"
-              sublabel="Morning 5:30–10:00 AM · Evening 5:30–9:30 PM (Mon–Sat)"
+              accentClass="text-[#38BDF8]"
+              animateCount
+              delayIndex={0}
+              label="Daily Access"
+              sublabel="Continuous 5 AM – 9 PM workouts (Mon–Sat)"
             />
             <MetricCounter
               target={6}
               suffix=" Days"
+              accentClass="text-[#FF4500]"
               label="Training Week"
               sublabel="Dedicated Sunday recovery & maintenance protocol"
             />
             <MetricCounter
               target={100}
               suffix="%"
+              accentClass="text-[#22C55E]"
+              animateCount
+              delayIndex={1}
               label="Floor Guidance"
-              sublabel="Active technique cues and structured progression"
+              sublabel="Personal coaching, strength & diet support"
             />
           </motion.div>
         </ParallaxLayer>

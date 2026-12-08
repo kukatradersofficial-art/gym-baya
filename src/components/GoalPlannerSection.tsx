@@ -9,6 +9,7 @@ import {
   CinematicConfettiBurst,
   ParallaxLayer,
   RevealLine,
+  ScrollFadeUp,
   type ConfettiBurstOrigin,
 } from './CinematicEffects';
 import {Magnetic} from './Magnetic';
@@ -21,19 +22,19 @@ const GOAL_OPTIONS: {id: FitnessGoal; label: string; delta: number; track: strin
     id: 'muscle_gain',
     label: 'Muscle Gain',
     delta: 300,
-    track: '01. Strength & Hypertrophy',
+    track: '01. Strength Training + Diet & Nutrition',
   },
   {
     id: 'fat_loss',
     label: 'Fat Loss',
     delta: -450,
-    track: '03. Body Transformation',
+    track: '02. Cardio & Fat Loss + Nutrition',
   },
   {
     id: 'recomposition',
     label: 'Recomposition',
     delta: -120,
-    track: '02. Functional Conditioning + Strength',
+    track: '03. Personal Training + Balanced Diet',
   },
 ];
 
@@ -103,7 +104,7 @@ export function GoalPlannerSection() {
     const fatPct = Math.max(0, 100 - proteinPct - carbsPct);
 
     const whatsappText = [
-      'Hi Shree Ram Gym and Fitness Coach, here is my Goal Planner profile from your website:',
+      'Hi MAX FITNESS HIRIYUR (Coach Jeeva), here is my Goal Planner profile from your website:',
       `• Goal: ${selectedGoal.label}`,
       `• Stats: ${safeHeight} cm | ${safeWeight} kg | Age ${safeAge} (${gender === 'male' ? 'Male' : 'Female'})`,
       `• Training Frequency: ${freq.label}`,
@@ -111,7 +112,7 @@ export function GoalPlannerSection() {
       `• Target Daily Calories: ${targetCalories} kcal (Maintenance: ${maintenanceCalories} kcal)`,
       `• Daily Macros: ${proteinGrams}g Protein | ${carbsGrams}g Carbs | ${fatGrams}g Fats`,
       `• Recommended Track: ${selectedGoal.track}`,
-      'I would like to schedule my 3-Day Free Trial and discuss this plan near Sai Green City, Chandkhuri.',
+      'I would like to book my 3-Day Free Trial and discuss my Diet & Training plan at Sri Shyla Road, Hiriyur.',
     ].join('\n');
 
     return {
@@ -194,26 +195,29 @@ export function GoalPlannerSection() {
             </h2>
           </AnimatedHeading>
 
-          <motion.button
-            type="button"
-            data-cursor="RESET"
-            whileHover={{scale: 1.03}}
-            whileTap={{scale: 0.95}}
-            onClick={handleReset}
-            className="gloss-interactive inline-flex items-center gap-2 self-start md:self-auto min-h-[42px] px-5 py-2 rounded-full border border-white/15 hover:border-white/40 bg-[#121215] text-xs font-mono-tabular text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
-          </motion.button>
+          <ScrollFadeUp delay={0.14} yOffset={20} className="self-start md:self-auto shrink-0">
+            <motion.button
+              type="button"
+              data-cursor="RESET"
+              whileHover={{scale: 1.03}}
+              whileTap={{scale: 0.95}}
+              onClick={handleReset}
+              className="gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full border border-white/15 hover:border-white/40 bg-[#121215] text-xs font-mono-tabular text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Reset</span>
+            </motion.button>
+          </ScrollFadeUp>
         </div>
 
         <ArchitecturalRule className="mt-8" />
 
         {/* Vertical Scroll-Parallax Split Glossy Console */}
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Interactive Controls (7 Columns — Upward Vertical Parallax) */}
+          {/* Left Interactive Controls (7 Columns — Upward Vertical Parallax + Scroll Reveal) */}
           <ParallaxLayer offset={22} className="lg:col-span-7">
-            <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] p-6 sm:p-8 space-y-7">
+            <ScrollFadeUp delay={0.06} yOffset={34} className="h-full">
+              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] p-6 sm:p-8 space-y-7">
               {/* Shared-Layout Gliding Goal Selector */}
               <div>
                 <label className="block font-mono-tabular text-xs text-[#A1A1AA] mb-3">
@@ -391,12 +395,14 @@ export function GoalPlannerSection() {
                   className="parakram-slider"
                 />
               </div>
-            </div>
+              </div>
+            </ScrollFadeUp>
           </ParallaxLayer>
 
-          {/* Right Live Telemetry Readout (5 Columns — Opposing Vertical Parallax) */}
+          {/* Right Live Telemetry Readout (5 Columns — Opposing Vertical Parallax + Scroll Reveal) */}
           <ParallaxLayer offset={-22} className="lg:col-span-5">
-            <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] p-6 sm:p-8 flex flex-col justify-between">
+            <ScrollFadeUp delay={0.16} yOffset={34} className="h-full">
+              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-3.5">
                   <span className="font-mono-tabular text-xs text-[#A1A1AA]">Daily Target</span>
@@ -442,7 +448,7 @@ export function GoalPlannerSection() {
                         cy="100"
                         r={radius}
                         fill="none"
-                        stroke="#E4E4E7"
+                        stroke="#38BDF8"
                         strokeWidth="11"
                         animate={{
                           strokeDasharray: `${carbsLen} ${circumference}`,
@@ -455,7 +461,7 @@ export function GoalPlannerSection() {
                         cy="100"
                         r={radius}
                         fill="none"
-                        stroke="#52525B"
+                        stroke="#22C55E"
                         strokeWidth="11"
                         animate={{
                           strokeDasharray: `${fatLen} ${circumference}`,
@@ -494,7 +500,7 @@ export function GoalPlannerSection() {
 
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
                       <div>
-                        <span className="block text-xs font-mono-tabular font-medium text-[#E4E4E7]">
+                        <span className="block text-xs font-mono-tabular font-medium text-[#38BDF8]">
                           Carbs
                         </span>
                         <span className="text-[11px] text-[#71717A]">{results.carbsPct}% kcal</span>
@@ -506,7 +512,7 @@ export function GoalPlannerSection() {
 
                     <div className="flex items-center justify-between pb-1">
                       <div>
-                        <span className="block text-xs font-mono-tabular font-medium text-[#A1A1AA]">
+                        <span className="block text-xs font-mono-tabular font-medium text-[#22C55E]">
                           Healthy Fats
                         </span>
                         <span className="text-[11px] text-[#71717A]">{results.fatPct}% kcal</span>
@@ -580,10 +586,11 @@ export function GoalPlannerSection() {
                 >
                   {planSent
                     ? 'Blueprint launched — your custom BMI, calorie & protein plan is ready in WhatsApp.'
-                    : 'Pre-fills your stats, BMI, calories & protein to +91 96694 23777.'}
+                    : 'Pre-fills your stats, BMI, calories & protein to +91 91089 73529.'}
                 </p>
               </div>
-            </div>
+              </div>
+            </ScrollFadeUp>
           </ParallaxLayer>
         </div>
       </div>

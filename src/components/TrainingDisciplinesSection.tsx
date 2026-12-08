@@ -8,8 +8,16 @@ import {
   ParallaxLayer,
   RevealLine,
   ScrollCinemaStage,
+  ScrollFadeUp,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
+
+const DISCIPLINE_ACCENTS: Record<string, {text: string; bar: string}> = {
+  'strength-training': {text: 'text-[#FF4500]', bar: 'bg-[#FF4500]'},
+  'cardio-fat-loss': {text: 'text-[#38BDF8]', bar: 'bg-[#38BDF8]'},
+  'personal-training': {text: 'text-[#F59E0B]', bar: 'bg-[#F59E0B]'},
+  'diet-and-nutrition': {text: 'text-[#22C55E]', bar: 'bg-[#22C55E]'},
+};
 
 export function TrainingDisciplinesSection() {
   const [activeId, setActiveId] = useState<string>(TRAINING_PROGRAMS[0].id);
@@ -33,20 +41,24 @@ export function TrainingDisciplinesSection() {
               </RevealLine>
             </h2>
           </AnimatedHeading>
-          <p className="text-sm text-[#A1A1AA] max-w-sm leading-relaxed">
-            Select any training track to inspect its intensity profile, weekly split, and direct
-            WhatsApp coaching enquiry.
-          </p>
+          <ScrollFadeUp delay={0.14} yOffset={24}>
+            <p className="text-sm text-[#A1A1AA] max-w-sm leading-relaxed">
+              Select any training track to inspect its intensity profile, weekly split, and direct
+              WhatsApp coaching enquiry.
+            </p>
+          </ScrollFadeUp>
         </div>
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* Desktop Expanding Glossy Editorial Blades with Vertical Scroll Depth */}
+        {/* Desktop Expanding Glossy Editorial Blades with Scroll Fade-Up + Vertical Depth */}
         <ParallaxLayer offset={22} className="hidden lg:block mt-10">
-          <ScrollCinemaStage>
-            <div className="flex h-[520px] gap-3.5">
+          <ScrollFadeUp delay={0.08} yOffset={36}>
+            <ScrollCinemaStage>
+              <div className="flex h-[520px] gap-3.5">
               {TRAINING_PROGRAMS.map((program) => {
                 const isActive = program.id === activeId;
+                const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS.strength;
                 return (
                   <motion.div
                     key={program.id}
@@ -68,9 +80,7 @@ export function TrainingDisciplinesSection() {
                     <ResilientImage
                       src={program.image}
                       alt={program.imageAlt}
-                      className={`absolute inset-0 w-full h-full object-cover transition-all duration-700 ease-out ${
-                        program.id === 'body-transformation' ? 'object-top' : 'object-center'
-                      } ${
+                      className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
                         isActive
                           ? 'scale-105 opacity-75'
                           : 'scale-100 opacity-45 grayscale group-hover:opacity-60 group-hover:grayscale-0'
@@ -89,7 +99,7 @@ export function TrainingDisciplinesSection() {
                     <div className="relative z-10 p-6 flex items-center justify-between">
                       <span
                         className={`font-mono-tabular text-sm font-semibold ${
-                          isActive ? 'text-[#FF4500]' : 'text-[#A1A1AA]'
+                          isActive ? accent.text : 'text-[#A1A1AA]'
                         }`}
                       >
                         {program.number}.
@@ -129,7 +139,7 @@ export function TrainingDisciplinesSection() {
                           transition={{duration: 0.3, delay: 0.04, ease: [0.16, 1, 0.3, 1]}}
                           className="absolute inset-x-0 bottom-0 z-10 p-7"
                         >
-                          <p className="font-mono-tabular text-xs text-[#FF4500] font-medium">
+                          <p className={`font-mono-tabular text-xs font-medium ${accent.text}`}>
                             {program.subtitle}
                           </p>
                           <h3 className="mt-1.5 font-display text-3xl xl:text-4xl font-bold tracking-tight text-white">
@@ -164,7 +174,7 @@ export function TrainingDisciplinesSection() {
                                     transition={{delay: 0.06 + bar * 0.035, duration: 0.24}}
                                     style={{transformOrigin: 'left'}}
                                     className={`h-1.5 w-5 rounded-full ${
-                                      bar <= program.intensityLevel ? 'bg-[#FF4500]' : 'bg-white/15'
+                                      bar <= program.intensityLevel ? accent.bar : 'bg-white/15'
                                     }`}
                                   />
                                 ))}
@@ -206,20 +216,22 @@ export function TrainingDisciplinesSection() {
               })}
             </div>
           </ScrollCinemaStage>
+          </ScrollFadeUp>
         </ParallaxLayer>
 
         {/* Mobile & Tablet Glossy Cinematic Accordion (< lg) */}
         <ParallaxLayer offset={16} className="lg:hidden mt-8">
           <div className="space-y-3">
-            {TRAINING_PROGRAMS.map((program) => {
+            {TRAINING_PROGRAMS.map((program, pIdx) => {
               const isActive = program.id === activeId;
+              const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS.strength;
               return (
-                <div
-                  key={program.id}
-                  className={`gloss-surface rounded-2xl border overflow-hidden transition-colors ${
-                    isActive ? 'border-white/25' : 'border-white/[0.09]'
-                  }`}
-                >
+                <ScrollFadeUp key={program.id} delay={pIdx * 0.08} yOffset={26}>
+                  <div
+                    className={`gloss-surface rounded-2xl border overflow-hidden transition-colors ${
+                      isActive ? 'border-white/25' : 'border-white/[0.09]'
+                    }`}
+                  >
                   <motion.button
                     type="button"
                     data-gloss="true"
@@ -231,7 +243,7 @@ export function TrainingDisciplinesSection() {
                     <div className="flex items-baseline gap-3 min-w-0">
                       <span
                         className={`font-mono-tabular text-sm ${
-                          isActive ? 'text-[#FF4500] font-semibold' : 'text-[#71717A]'
+                          isActive ? `${accent.text} font-semibold` : 'text-[#71717A]'
                         }`}
                       >
                         {program.number}.
@@ -245,7 +257,7 @@ export function TrainingDisciplinesSection() {
                     </div>
                     <ChevronDown
                       className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                        isActive ? 'rotate-180 text-[#FF4500]' : 'text-[#71717A]'
+                        isActive ? `rotate-180 ${accent.text}` : 'text-[#71717A]'
                       }`}
                     />
                   </motion.button>
@@ -269,9 +281,7 @@ export function TrainingDisciplinesSection() {
                             <ResilientImage
                               src={program.image}
                               alt={program.imageAlt}
-                              className={`w-full h-full object-cover ${
-                                program.id === 'body-transformation' ? 'object-top' : 'object-center'
-                              }`}
+                              className="w-full h-full object-cover object-center"
                             />
                           </motion.div>
                           <p className="text-sm leading-relaxed text-[#D4D4D8]">
@@ -291,7 +301,7 @@ export function TrainingDisciplinesSection() {
                                     transition={{delay: 0.08 + bar * 0.04, duration: 0.24}}
                                     style={{transformOrigin: 'left'}}
                                     className={`h-1.5 w-4 rounded-full ${
-                                      bar <= program.intensityLevel ? 'bg-[#FF4500]' : 'bg-white/15'
+                                      bar <= program.intensityLevel ? accent.bar : 'bg-white/15'
                                     }`}
                                   />
                                 ))}
@@ -324,6 +334,7 @@ export function TrainingDisciplinesSection() {
                     )}
                   </AnimatePresence>
                 </div>
+                </ScrollFadeUp>
               );
             })}
           </div>

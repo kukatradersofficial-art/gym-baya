@@ -1,7 +1,8 @@
 import {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
 import {Menu, X} from 'lucide-react';
-import {GYM_INFO, type LiveGymStatus} from '../data/gymData';
+import {type LiveGymStatus} from '../data/gymData';
+import {BrandLogo} from './BrandLogo';
 import {Magnetic} from './Magnetic';
 
 interface NavbarProps {
@@ -12,6 +13,7 @@ interface NavbarProps {
 const NAV_LINKS = [
   {label: 'Membership', href: '#membership'},
   {label: 'Training', href: '#training'},
+  {label: 'Nutrition', href: '#nutrition'},
   {label: 'Schedule', href: '#schedule'},
   {label: 'Location', href: '#location'},
 ];
@@ -32,25 +34,25 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
       initial={{y: -16, opacity: 0}}
       animate={{y: 0, opacity: 1}}
       transition={{duration: 0.55, delay: 0.25, ease: [0.16, 1, 0.3, 1]}}
-      className={`fixed top-0 inset-x-0 z-40 transition-colors duration-300 ${
+      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
         scrolled || mobileMenuOpen
-          ? 'bg-[#0A0A0C]/92 backdrop-blur-md border-b border-white/[0.08]'
+          ? 'liquid-glass-bar border-b border-white/[0.12]'
           : 'bg-gradient-to-b from-[#0A0A0C]/85 to-transparent border-b border-transparent'
       }`}
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 h-14 md:h-[72px] flex items-center justify-between gap-8">
-        {/* Zone 1: Clean single-element wordmark */}
+        {/* Zone 1: Clean wordmark with gym barbell smile below */}
         <a
           href="#top"
           data-cursor="TOP"
-          className="font-display text-xl md:text-[22px] font-bold tracking-tight text-white whitespace-nowrap shrink-0 hover:opacity-85 transition-opacity"
+          aria-label="MAX FITNESS HIRIYUR home"
+          className="inline-flex items-center whitespace-nowrap shrink-0"
         >
-          {GYM_INFO.brandName}
-          <span className="text-[#FF4500]">.</span>
+          <BrandLogo size="nav" />
         </a>
 
-        {/* Zone 2: 4 single-line navigation links */}
-        <nav aria-label="Primary" className="hidden md:flex items-center gap-8">
+        {/* Zone 2: Single-line navigation links */}
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
           {NAV_LINKS.map((link) => (
             <a
               key={link.label}
@@ -61,7 +63,7 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
               {link.label}
               <span
                 aria-hidden="true"
-                className="absolute left-0 bottom-0 h-[1.5px] w-full origin-left scale-x-0 bg-[#FF4500] transition-transform duration-200 ease-out group-hover:scale-x-100"
+                className="absolute left-0 bottom-0 h-[1.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#FF4500] via-[#F59E0B] to-[#38BDF8] transition-transform duration-200 ease-out group-hover:scale-x-100"
               />
             </a>
           ))}
@@ -119,6 +121,7 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
                 {label: 'Cinema Shoots', href: '#lookbook'},
                 {label: 'Training', href: '#training'},
                 {label: 'Goal Planner', href: '#planner'},
+                {label: 'Diet & Nutrition', href: '#nutrition'},
                 {label: 'Success Stories', href: '#stories'},
                 {label: 'Schedule', href: '#schedule'},
                 {label: 'Location', href: '#location'},

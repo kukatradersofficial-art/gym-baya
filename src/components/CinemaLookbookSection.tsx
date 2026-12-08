@@ -9,6 +9,7 @@ import {
   ParallaxImageFrame,
   ParallaxLayer,
   RevealLine,
+  ScrollFadeUp,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
@@ -38,7 +39,7 @@ export function CinemaLookbookSection() {
   return (
     <section
       id="lookbook"
-      aria-label="Shree Ram Gym and Fitness Cinema Shoots"
+      aria-label="MAX FITNESS HIRIYUR Photo Gallery"
       className="relative bg-[#0C0C0F] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
     >
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
@@ -46,90 +47,35 @@ export function CinemaLookbookSection() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
           <AnimatedHeading className="max-w-2xl">
             <p className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
-              <span className="text-[#FF4500]">Inside Shree Ram Gym</span> · Floor Editorial
+              <span className="text-[#FF4500]">Inside MAX FITNESS HIRIYUR</span> · Real Floor &amp; Proof
             </p>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
-              <RevealLine>Raw iron, light, and</RevealLine>
+              <RevealLine>Real weights, clean floor,</RevealLine>
               <RevealLine delay={0.08} className="text-[#A1A1AA]">
-                unfiltered atmosphere.
+                verified Hiriyur culture.
               </RevealLine>
             </h2>
           </AnimatedHeading>
-          <p className="text-sm text-[#A1A1AA] max-w-sm leading-relaxed">
-            Tap or click any cinema frame to inspect full screen. Swipe effortlessly on mobile.
-          </p>
+          <ScrollFadeUp delay={0.14} yOffset={24}>
+            <p className="text-sm text-[#A1A1AA] max-w-sm leading-relaxed">
+              Tap or click any MAX FITNESS HIRIYUR photo to inspect full screen. Swipe cleanly on
+              mobile.
+            </p>
+          </ScrollFadeUp>
         </div>
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* Desktop Asymmetric Vertical-Parallax Editorial Grid (lg+) */}
+        {/* Desktop Asymmetric Vertical-Parallax Editorial Grid (lg+) displaying all 4 authentic photos */}
         <div className="hidden lg:grid mt-10 grid-cols-12 gap-6 items-start">
-          {/* Left Column (7 cols): Wide Lead Cinema Shoot + Conditioning Shoot + Official Gym Board */}
-          <ParallaxLayer offset={26} className="col-span-7 space-y-6">
-            {[CINEMA_LOOKBOOK[0], CINEMA_LOOKBOOK[3], CINEMA_LOOKBOOK[5]]
-              .filter(Boolean)
-              .map((shot) => {
-                const idx = CINEMA_LOOKBOOK.findIndex((i) => i.id === shot.id);
-                const isBoard = shot.id === 'shoot-banner';
-                return (
-                  <ClipRevealFrame key={shot.id}>
-                    <motion.button
-                      type="button"
-                      data-cursor="OPEN"
-                      data-gloss="true"
-                      whileHover={{y: -4}}
-                      whileTap={{scale: 0.985}}
-                      transition={{type: 'spring', stiffness: 320, damping: 24}}
-                      onClick={() => setLightboxIdx(idx)}
-                      className="gloss-interactive group relative block w-full text-left rounded-2xl overflow-hidden border border-white/[0.1] bg-[#121215] cursor-pointer"
-                    >
-                      <ParallaxImageFrame intensity={isBoard ? 4 : 9} className={shot.aspectClass}>
-                        <ResilientImage
-                          src={shot.image}
-                          alt={shot.imageAlt}
-                          className={`w-full h-full ${
-                            isBoard ? 'object-contain bg-[#0A0A0C]' : 'object-cover'
-                          } ${shot.objectPosition ?? 'object-center'} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
-                        />
-                      </ParallaxImageFrame>
-
-                      {!isBoard && (
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
-                      )}
-
-                      <div className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[#0A0A0C]/75 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/85 group-hover:bg-[#FF4500] group-hover:border-[#FF4500] transition-colors">
-                        <Expand className="w-4 h-4" />
-                      </div>
-
-                      <div
-                        className={
-                          isBoard
-                            ? 'p-5 sm:p-6 bg-[#121215] border-t border-white/[0.08]'
-                            : 'absolute bottom-0 inset-x-0 p-6 z-10'
-                        }
-                      >
-                        <div className="flex items-center gap-2 font-mono-tabular text-[11px] text-[#A1A1AA]">
-                          <span className="text-[#FF4500] font-semibold">{shot.frame}</span>
-                          <span>·</span>
-                          <span>{shot.zone}</span>
-                        </div>
-                        <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
-                          {shot.title}
-                        </h3>
-                        <p className="mt-1 text-xs text-[#D4D4D8] max-w-md">{shot.caption}</p>
-                      </div>
-                    </motion.button>
-                  </ClipRevealFrame>
-                );
-              })}
-          </ParallaxLayer>
-
-          {/* Right Column (5 cols): Opposing Vertical Parallax Speed — Dumbbells, Real Floor, Focus */}
-          <ParallaxLayer offset={-26} className="col-span-5 space-y-6">
-            {[CINEMA_LOOKBOOK[1], CINEMA_LOOKBOOK[2], CINEMA_LOOKBOOK[4]].map((shot, sIdx) => {
+          {/* Left Column (7 cols): Main Floor Wide + Exterior Building Front */}
+          <ParallaxLayer offset={22} className="col-span-7 space-y-6">
+            {[CINEMA_LOOKBOOK[0], CINEMA_LOOKBOOK[2]].filter(Boolean).map((shot, sIdx) => {
               const idx = CINEMA_LOOKBOOK.findIndex((i) => i.id === shot.id);
+              const isContain = Boolean(shot.contain);
               return (
-                <ClipRevealFrame key={shot.id} delay={sIdx * 0.08}>
+                <ScrollFadeUp key={shot.id} delay={sIdx * 0.12} yOffset={36}>
+                  <ClipRevealFrame delay={sIdx * 0.08}>
                   <motion.button
                     type="button"
                     data-cursor="OPEN"
@@ -140,23 +86,93 @@ export function CinemaLookbookSection() {
                     onClick={() => setLightboxIdx(idx)}
                     className="gloss-interactive group relative block w-full text-left rounded-2xl overflow-hidden border border-white/[0.1] bg-[#121215] cursor-pointer"
                   >
-                    <ParallaxImageFrame
-                      intensity={8}
-                      className={shot.id === 'shoot-real-floor' ? 'aspect-[4/4.3]' : 'aspect-[16/10]'}
-                    >
+                    <ParallaxImageFrame intensity={isContain ? 4 : 8} className={shot.aspectClass}>
                       <ResilientImage
                         src={shot.image}
                         alt={shot.imageAlt}
-                        className={`w-full h-full object-cover ${shot.objectPosition ?? 'object-center'} transition-transform duration-700 ease-out group-hover:scale-105`}
+                        loading="lazy"
+                        className={`w-full h-full ${
+                          isContain ? 'object-contain bg-[#0A0A0C]' : 'object-cover'
+                        } ${shot.objectPosition ?? 'object-center'} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
                       />
                     </ParallaxImageFrame>
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
 
-                    <div className="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-[#0A0A0C]/65 backdrop-blur-md border border-white/15 flex items-center justify-center text-white/85 group-hover:bg-[#FF4500] group-hover:border-[#FF4500] transition-colors">
+                    {!isContain && (
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
+                    )}
+
+                    <div className="liquid-glass-bar absolute top-4 right-4 z-10 w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/90 group-hover:bg-[#FF4500] group-hover:border-[#FF4500] transition-colors">
                       <Expand className="w-4 h-4" />
                     </div>
 
-                    <div className="absolute bottom-0 inset-x-0 p-5 z-10">
+                    <div
+                      className={
+                        isContain
+                          ? 'p-5 sm:p-6 bg-[#121215] border-t border-white/[0.08]'
+                          : 'absolute bottom-0 inset-x-0 p-6 z-10'
+                      }
+                    >
+                      <div className="flex items-center gap-2 font-mono-tabular text-[11px] text-[#A1A1AA]">
+                        <span className="text-[#FF4500] font-semibold">{shot.frame}</span>
+                        <span>·</span>
+                        <span>{shot.zone}</span>
+                      </div>
+                      <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
+                        {shot.title}
+                      </h3>
+                      <p className="mt-1 text-xs text-[#D4D4D8] max-w-md">{shot.caption}</p>
+                    </div>
+                  </motion.button>
+                  </ClipRevealFrame>
+                </ScrollFadeUp>
+              );
+            })}
+          </ParallaxLayer>
+
+          {/* Right Column (5 cols): Dumbbell & Plate Rack + Verified Google Review Proof */}
+          <ParallaxLayer offset={-22} className="col-span-5 space-y-6">
+            {[CINEMA_LOOKBOOK[1], CINEMA_LOOKBOOK[3]].filter(Boolean).map((shot, sIdx) => {
+              const idx = CINEMA_LOOKBOOK.findIndex((i) => i.id === shot.id);
+              const isContain = Boolean(shot.contain);
+              return (
+                <ScrollFadeUp key={shot.id} delay={0.08 + sIdx * 0.12} yOffset={36}>
+                  <ClipRevealFrame delay={sIdx * 0.08}>
+                  <motion.button
+                    type="button"
+                    data-cursor="OPEN"
+                    data-gloss="true"
+                    whileHover={{y: -4}}
+                    whileTap={{scale: 0.985}}
+                    transition={{type: 'spring', stiffness: 320, damping: 24}}
+                    onClick={() => setLightboxIdx(idx)}
+                    className="gloss-interactive group relative block w-full text-left rounded-2xl overflow-hidden border border-white/[0.1] bg-[#121215] cursor-pointer"
+                  >
+                    <ParallaxImageFrame intensity={isContain ? 3 : 8} className={shot.aspectClass}>
+                      <ResilientImage
+                        src={shot.image}
+                        alt={shot.imageAlt}
+                        loading="lazy"
+                        className={`w-full h-full ${
+                          isContain ? 'object-contain bg-[#0A0A0C]' : 'object-cover'
+                        } ${shot.objectPosition ?? 'object-center'} transition-transform duration-700 ease-out group-hover:scale-[1.03]`}
+                      />
+                    </ParallaxImageFrame>
+
+                    {!isContain && (
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
+                    )}
+
+                    <div className="liquid-glass-bar absolute top-4 right-4 z-10 w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/90 group-hover:bg-[#FF4500] group-hover:border-[#FF4500] transition-colors">
+                      <Expand className="w-4 h-4" />
+                    </div>
+
+                    <div
+                      className={
+                        isContain
+                          ? 'p-5 bg-[#121215] border-t border-white/[0.08]'
+                          : 'absolute bottom-0 inset-x-0 p-5 z-10'
+                      }
+                    >
                       <div className="flex items-center gap-2 font-mono-tabular text-[11px] text-[#A1A1AA]">
                         <span className="text-[#FF4500] font-semibold">{shot.frame}</span>
                         <span>·</span>
@@ -165,19 +181,23 @@ export function CinemaLookbookSection() {
                       <h3 className="mt-1 font-display text-xl font-bold tracking-tight text-white">
                         {shot.title}
                       </h3>
+                      {isContain && (
+                        <p className="mt-1 text-xs text-[#D4D4D8]">{shot.caption}</p>
+                      )}
                     </div>
                   </motion.button>
-                </ClipRevealFrame>
+                  </ClipRevealFrame>
+                </ScrollFadeUp>
               );
             })}
           </ParallaxLayer>
         </div>
 
         {/* Mobile & Tablet Touch-Friendly Swipe Cinema Reel (< lg) */}
-        <div className="lg:hidden mt-8">
+        <ScrollFadeUp delay={0.08} yOffset={32} className="lg:hidden mt-8">
           <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 -mx-4 px-4 no-scrollbar">
             {CINEMA_LOOKBOOK.map((shot, idx) => {
-              const isBoard = shot.id === 'shoot-banner';
+              const isContain = Boolean(shot.contain);
               return (
                 <motion.button
                   key={shot.id}
@@ -191,9 +211,10 @@ export function CinemaLookbookSection() {
                     <ResilientImage
                       src={shot.image}
                       alt={shot.imageAlt}
-                      className={`w-full h-full ${isBoard ? 'object-contain' : 'object-cover'} ${shot.objectPosition ?? 'object-center'}`}
+                      loading="lazy"
+                      className={`w-full h-full ${isContain ? 'object-contain' : 'object-cover'} ${shot.objectPosition ?? 'object-center'}`}
                     />
-                    {!isBoard && (
+                    {!isContain && (
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/20 to-transparent" />
                     )}
                     <div className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#0A0A0C]/70 backdrop-blur-md border border-white/15 flex items-center justify-center text-white">
@@ -216,7 +237,7 @@ export function CinemaLookbookSection() {
           <p className="mt-1 font-mono-tabular text-[11px] text-[#71717A] text-center">
             Swipe left / right · Tap any shot to view full screen
           </p>
-        </div>
+        </ScrollFadeUp>
       </div>
 
       {/* Glossy Fullscreen Cinema Lightbox */}
@@ -239,7 +260,7 @@ export function CinemaLookbookSection() {
               exit={{opacity: 0, scale: 0.94, y: 12}}
               transition={{type: 'spring', stiffness: 280, damping: 26}}
               onClick={(e) => e.stopPropagation()}
-              className="gloss-surface relative w-full max-w-5xl rounded-2xl overflow-hidden border border-white/15"
+              className="liquid-glass relative w-full max-w-5xl rounded-2xl overflow-hidden border border-white/20"
             >
               {/* Top Lightbox Header */}
               <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/[0.08] bg-[#0E0E11]/90">
@@ -273,6 +294,7 @@ export function CinemaLookbookSection() {
                     <ResilientImage
                       src={activePhoto.image}
                       alt={activePhoto.imageAlt}
+                      loading="lazy"
                       className="w-full max-h-[68vh] object-contain"
                     />
                   </motion.div>
