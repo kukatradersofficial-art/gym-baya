@@ -86,17 +86,22 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   ? {opacity: 1, x: 0, y: 0, scale: 1}
                   : {opacity: 0, x: -24, y: 24, scale: 0.97}
               }
-              transition={{duration: 0.74, ease: STAGGER_EASE}}
-              className="liquid-glass liquid-glass-sheen h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] p-6 sm:p-8 overflow-hidden"
+              whileHover={{y: -4}}
+              transition={{
+                duration: 0.78,
+                ease: STAGGER_EASE,
+                y: {type: 'spring', stiffness: 280, damping: 24},
+              }}
+              className="group liquid-glass liquid-glass-sheen h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#38BDF8]/45 hover:shadow-[0_24px_60px_-20px_rgba(56,189,248,0.2)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.09]">
                   <span className="inline-flex items-center gap-2 font-mono-tabular text-xs text-[#A1A1AA]">
-                    <MapPin className="w-3.5 h-3.5 text-[#38BDF8]" />
+                    <MapPin className="w-3.5 h-3.5 text-[#38BDF8] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:scale-110" />
                     <span>Club Address</span>
                   </span>
                   <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] text-[#22C55E]">
-                    <Compass className="w-3.5 h-3.5" />
+                    <Compass className="w-3.5 h-3.5 transition-transform duration-500 group-hover:rotate-45" />
                     <span>577598</span>
                   </span>
                 </div>
@@ -165,12 +170,12 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   initial={{opacity: 0, y: 12}}
                   animate={gridInView ? {opacity: 1, y: 0} : {opacity: 0, y: 12}}
                   transition={{duration: 0.45, delay: 0.3, ease: STAGGER_EASE}}
-                  whileHover={{y: -2, scale: 1.02}}
+                  whileHover={{y: -2, scale: 1.03}}
                   whileTap={{scale: 0.95}}
-                  className="btn-kinetic inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] text-xs font-semibold text-white transition-colors whitespace-nowrap"
+                  className="group/dir btn-kinetic inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] hover:shadow-[0_10px_24px_-8px_rgba(2,132,199,0.65)] text-xs font-semibold text-white transition-all duration-200 whitespace-nowrap"
                 >
                   <span>Directions</span>
-                  <ExternalLink className="w-3.5 h-3.5" />
+                  <ExternalLink className="w-3.5 h-3.5 transition-transform duration-200 group-hover/dir:translate-x-0.5 group-hover/dir:-translate-y-0.5" />
                 </motion.a>
               </div>
             </motion.div>
@@ -186,8 +191,14 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   ? {opacity: 1, x: 0, y: 0, scale: 1}
                   : {opacity: 0, x: 24, y: 24, scale: 0.97}
               }
-              transition={{duration: 0.78, delay: 0.08, ease: STAGGER_EASE}}
-              className="liquid-glass liquid-glass-sheen scroll-mt-24 h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] p-6 sm:p-8 overflow-hidden"
+              whileHover={{y: -4}}
+              transition={{
+                duration: 0.78,
+                delay: 0.08,
+                ease: STAGGER_EASE,
+                y: {type: 'spring', stiffness: 280, damping: 24},
+              }}
+              className="group liquid-glass liquid-glass-sheen scroll-mt-24 h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#F59E0B]/45 hover:shadow-[0_24px_60px_-20px_rgba(245,158,11,0.18)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
             >
               <div>
                 <motion.div
@@ -197,7 +208,7 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.09]"
                 >
                   <span className="inline-flex items-center gap-2 font-mono-tabular text-xs text-[#A1A1AA]">
-                    <Clock className="w-3.5 h-3.5 text-[#F59E0B]" />
+                    <Clock className="w-3.5 h-3.5 text-[#F59E0B] transition-transform duration-300 group-hover:rotate-12" />
                     <span>Operating Hours (IST)</span>
                   </span>
                   <span

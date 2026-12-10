@@ -1,4 +1,5 @@
-import React, {useRef, useState} from 'react';
+import React, {useRef} from 'react';
+import {motion, useMotionValue, useSpring} from 'motion/react';
 
 interface MagneticProps {
   children: React.ReactNode;
@@ -6,9 +7,12 @@ interface MagneticProps {
   strength?: number;
 }
 
-export function Magnetic({children, className = '', strength = 0.18}: MagneticProps) {
+export function Magnetic({children, className = '', strength = 0.22}: MagneticProps) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [offset, setOffset] = useState({x: 0, y: 0});
+  const rawX = useMotionValue(0);
+  const rawY = useMotionValue(0);
+  const x = useSpring(rawX, {stiffness: 260, damping: 18, mass: 0.45});
+  const y = useSpring(rawY, {stiffness: 260, damping: 18, mass: 0.45});
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -18,31 +22,24 @@ export function Magnetic({children, className = '', strength = 0.18}: MagneticPr
     const rect = el.getBoundingClientRect();
     const relX = e.clientX - (rect.left + rect.width / 2);
     const relY = e.clientY - (rect.top + rect.height / 2);
-    setOffset({
-      x: Math.max(-8, Math.min(8, relX * strength)),
-      y: Math.max(-6, Math.min(6, relY * strength)),
-    });
+    rawX.set(Math.max(-10, Math.min(10, relX * strength)));
+    rawY.set(Math.max(-7, Math.min(7, relY * strength)));
   };
 
   const handleMouseLeave = () => {
-    setOffset({x: 0, y: 0});
+    rawX.set(0);
+    rawY.set(0);
   };
 
   return (
-    <div
+    <motion.div
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      style={{
-        transform: `translate3d(${offset.x}px, ${offset.y}px, 0)`,
-        transition:
-          offset.x === 0 && offset.y === 0
-            ? 'transform 220ms cubic-bezier(0.16, 1, 0.3, 1)'
-            : 'transform 80ms ease-out',
-      }}
-      className={`inline-flex ${className}`}
+      style={{x, y}}
+      className={`inline-flex will-change-transform ${className}`}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }

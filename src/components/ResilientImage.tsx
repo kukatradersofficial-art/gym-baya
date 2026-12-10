@@ -1,5 +1,6 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {Dumbbell} from 'lucide-react';
+import {IMAGE_MEDIA_REGISTRY} from '../data/gymData';
 
 interface ResilientImageProps {
   src: string;
@@ -7,8 +8,14 @@ interface ResilientImageProps {
   className?: string;
   fallbackLabel?: string;
   loading?: 'eager' | 'lazy';
-  rootMargin?: string;
+  sizes?: string;
+  fetchPriority?: 'high' | 'low' | 'auto';
 }
+
+// Session-level caches so remounted slides/chapters render immediately without flashing
+// and genuinely broken URLs never retry in an infinite loop.
+const LOADED_IMAGE_URLS = new Set<string>();
+const FAILED_IMAGE_URLS = new Set<string>();
 
 export function ResilientImage({
   src,
@@ -16,66 +23,48 @@ export function ResilientImage({
   className = '',
   fallbackLabel = 'MAX FITNESS HIRIYUR',
   loading = 'eager',
-  rootMargin = '300px 150px',
+  sizes,
+  fetchPriority,
 }: ResilientImageProps) {
-  const isLazy = loading === 'lazy';
-  const sentinelRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
+  const mediaMeta = IMAGE_MEDIA_REGISTRY[src];
 
-  const [shouldLoad, setShouldLoad] = useState<boolean>(() => {
-    if (!isLazy) return true;
-    if (typeof window === 'undefined') return true;
-    return typeof IntersectionObserver === 'undefined';
-  });
-  const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
-  const [errorSrc, setErrorSrc] = useState<string | null>(null);
+  const [useFallbackSrc, setUseFallbackSrc] = useState(false);
+  const activeSrc = useFallbackSrc && mediaMeta?.originalFallback ? mediaMeta.originalFallback : src;
 
-  const isLoaded = loadedSrc === src;
-  const hasError = errorSrc === src;
+  const [loadedUrl, setLoadedUrl] = useState<string | null>(() =>
+    LOADED_IMAGE_URLS.has(activeSrc) ? activeSrc : null
+  );
+  const [failedUrl, setFailedUrl] = useState<string | null>(() =>
+    FAILED_IMAGE_URLS.has(activeSrc) ? activeSrc : null
+  );
 
+  // Reset one-shot fallback flag if parent switches to a different image src
   useEffect(() => {
-    if (!isLazy) {
-      setShouldLoad(true);
-    }
-  }, [isLazy]);
+    setUseFallbackSrc(false);
+    setLoadedUrl(LOADED_IMAGE_URLS.has(src) ? src : null);
+    setFailedUrl(FAILED_IMAGE_URLS.has(src) ? src : null);
+  }, [src]);
 
-  useEffect(() => {
-    if (!isLazy || shouldLoad) return;
-
-    const node = sentinelRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
-      setShouldLoad(true);
-      return;
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting || entry.intersectionRatio > 0) {
-            setShouldLoad(true);
-            observer.disconnect();
-            break;
-          }
-        }
-      },
-      {
-        root: null,
-        rootMargin,
-        threshold: 0.01,
-      }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, [isLazy, rootMargin, shouldLoad]);
-
+  // Synchronously detect already-cached images or already-errored images on mount/refresh
   useLayoutEffect(() => {
-    if (!shouldLoad) return;
     const img = imgRef.current;
-    if (img && img.complete && img.naturalWidth > 0) {
-      setLoadedSrc(src);
+    if (!img) return;
+    if (img.complete) {
+      if (img.naturalWidth > 0) {
+        LOADED_IMAGE_URLS.add(activeSrc);
+        setLoadedUrl(activeSrc);
+      } else if (!useFallbackSrc && mediaMeta?.originalFallback && mediaMeta.originalFallback !== src) {
+        setUseFallbackSrc(true);
+      } else {
+        FAILED_IMAGE_URLS.add(activeSrc);
+        setFailedUrl(activeSrc);
+      }
     }
-  }, [shouldLoad, src]);
+  }, [activeSrc, mediaMeta?.originalFallback, src, useFallbackSrc]);
+
+  const isLoaded = loadedUrl === activeSrc || LOADED_IMAGE_URLS.has(activeSrc);
+  const hasError = failedUrl === activeSrc || FAILED_IMAGE_URLS.has(activeSrc);
 
   if (hasError) {
     return (
@@ -92,41 +81,52 @@ export function ResilientImage({
     );
   }
 
-  if (isLazy && !shouldLoad) {
+  const handleLoad = () => {
+    LOADED_IMAGE_URLS.add(activeSrc);
+    setLoadedUrl(activeSrc);
+  };
+
+  const handleError = () => {
+    if (!useFallbackSrc && mediaMeta?.originalFallback && mediaMeta.originalFallback !== src) {
+      setUseFallbackSrc(true);
+      return;
+    }
+    FAILED_IMAGE_URLS.add(activeSrc);
+    setFailedUrl(activeSrc);
+  };
+
+  const resolvedPriority = fetchPriority ?? (loading === 'eager' ? 'high' : 'auto');
+  const placeholderBg = isLoaded ? '' : 'bg-[#121215]';
+
+  const imgElement = (
+    <img
+      ref={imgRef}
+      src={activeSrc}
+      alt={alt}
+      width={mediaMeta?.width}
+      height={mediaMeta?.height}
+      loading={loading}
+      decoding="async"
+      fetchPriority={resolvedPriority}
+      referrerPolicy="no-referrer"
+      onLoad={handleLoad}
+      onError={handleError}
+      className={`${placeholderBg} ${className}`.trim()}
+    />
+  );
+
+  if (mediaMeta && !useFallbackSrc) {
     return (
-      <div
-        ref={sentinelRef}
-        role="img"
-        aria-label={alt}
-        className={`bg-gradient-to-br from-[#16161B] via-[#111115] to-[#0A0A0C] animate-pulse ${className}`}
-      />
+      <picture className="contents">
+        <source
+          type="image/webp"
+          srcSet={mediaMeta.webpSrcSet}
+          sizes={sizes ?? mediaMeta.sizes}
+        />
+        {imgElement}
+      </picture>
     );
   }
 
-  const resolvedClassName = isLazy
-    ? className.includes('transition-transform')
-      ? className.replace('transition-transform', 'transition-[transform,opacity]')
-      : `${className} transition-opacity duration-300 ease-out`
-    : className;
-
-  const visibilityClass = isLazy
-    ? isLoaded
-      ? 'opacity-100'
-      : 'bg-[#121215] opacity-0'
-    : '';
-
-  return (
-    <img
-      ref={imgRef}
-      src={src}
-      alt={alt}
-      loading={loading}
-      decoding="async"
-      fetchPriority={loading === 'eager' ? 'high' : 'low'}
-      referrerPolicy="no-referrer"
-      onLoad={() => setLoadedSrc(src)}
-      onError={() => setErrorSrc(src)}
-      className={`${resolvedClassName} ${visibilityClass}`.trim()}
-    />
-  );
+  return imgElement;
 }

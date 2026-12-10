@@ -95,11 +95,11 @@ export function TrialModal({open, onClose}: TrialModalProps) {
           />
 
           <motion.div
-            initial={{opacity: 0, y: 18, scale: 0.97}}
+            initial={{opacity: 0, y: 36, scale: 0.94}}
             animate={{opacity: 1, y: 0, scale: 1}}
-            exit={{opacity: 0, y: 10, scale: 0.97}}
-            transition={{duration: 0.26, ease: [0.16, 1, 0.3, 1]}}
-            className="liquid-glass relative z-10 w-full max-w-lg rounded-2xl border border-white/18 p-6 sm:p-8 max-h-[90vh] overflow-y-auto"
+            exit={{opacity: 0, y: 20, scale: 0.95}}
+            transition={{type: 'spring', stiffness: 320, damping: 28}}
+            className="liquid-glass relative z-10 w-full max-w-lg rounded-2xl border border-white/18 p-6 sm:p-8 max-h-[90vh] overflow-y-auto shadow-[0_28px_72px_-16px_rgba(0,0,0,0.9)]"
           >
             <div className="flex items-start justify-between gap-4 border-b border-white/[0.08] pb-5">
               <div>
@@ -115,7 +115,9 @@ export function TrialModal({open, onClose}: TrialModalProps) {
               </div>
               <motion.button
                 type="button"
-                whileTap={{scale: 0.92}}
+                whileHover={{rotate: 90, scale: 1.06}}
+                whileTap={{scale: 0.88}}
+                transition={{type: 'spring', stiffness: 360, damping: 22}}
                 onClick={handleClose}
                 data-cursor="CLOSE"
                 aria-label="Close trial modal"
@@ -125,177 +127,215 @@ export function TrialModal({open, onClose}: TrialModalProps) {
               </motion.button>
             </div>
 
-            {submitted ? (
-              <div className="pt-6 space-y-5">
-                <div className="flex items-start gap-3 rounded-xl border border-[#22C55E]/40 bg-[#22C55E]/10 p-4">
-                  <CheckCircle2 className="w-5 h-5 text-[#22C55E] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="text-sm font-semibold text-white">
-                      Your 3-Day Trial Details Are Ready
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-[#D4D4D8]">
-                      Tap below to send your pre-filled pass request directly to Coach{' '}
-                      {GYM_INFO.coachName} at MAX FITNESS HIRIYUR on WhatsApp ({GYM_INFO.phoneDisplay})
-                      for floor check-in.
-                    </p>
+            <AnimatePresence mode="wait" initial={false}>
+              {submitted ? (
+                <motion.div
+                  key="trial-submitted"
+                  initial={{opacity: 0, y: 14, scale: 0.98}}
+                  animate={{opacity: 1, y: 0, scale: 1}}
+                  exit={{opacity: 0, y: -10, scale: 0.98}}
+                  transition={{duration: 0.3, ease: [0.22, 1, 0.36, 1]}}
+                  className="pt-6 space-y-5"
+                >
+                  <div className="flex items-start gap-3 rounded-xl border border-[#22C55E]/40 bg-[#22C55E]/10 p-4">
+                    <motion.span
+                      initial={{scale: 0.4, rotate: -25}}
+                      animate={{scale: 1, rotate: 0}}
+                      transition={{type: 'spring', stiffness: 420, damping: 18, delay: 0.08}}
+                      className="shrink-0 mt-0.5 inline-flex"
+                    >
+                      <CheckCircle2 className="w-5 h-5 text-[#22C55E]" />
+                    </motion.span>
+                    <div>
+                      <p className="text-sm font-semibold text-white">
+                        Your 3-Day Trial Details Are Ready
+                      </p>
+                      <p className="mt-1 text-xs leading-relaxed text-[#D4D4D8]">
+                        Tap below to send your pre-filled pass request directly to Coach{' '}
+                        {GYM_INFO.coachName} at MAX FITNESS HIRIYUR on WhatsApp (
+                        {GYM_INFO.phoneDisplay}) for floor check-in.
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <dl className="divide-y divide-white/[0.08] border-t border-b border-white/[0.08] text-xs sm:text-sm">
-                  <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-[#A1A1AA]">Member</dt>
-                    <dd className="font-medium text-white">{name}</dd>
-                  </div>
-                  <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-[#A1A1AA]">Mobile</dt>
-                    <dd className="font-mono-tabular text-white">{phone}</dd>
-                  </div>
-                  <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-[#A1A1AA]">Focus</dt>
-                    <dd className="text-white">{goal}</dd>
-                  </div>
-                  <div className="py-2.5 flex justify-between gap-4">
-                    <dt className="text-[#A1A1AA]">Preferred Slot</dt>
-                    <dd className="text-[#38BDF8] text-right">{slot}</dd>
-                  </div>
-                </dl>
+                  <dl className="divide-y divide-white/[0.08] border-t border-b border-white/[0.08] text-xs sm:text-sm">
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-[#A1A1AA]">Member</dt>
+                      <dd className="font-medium text-white">{name}</dd>
+                    </div>
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-[#A1A1AA]">Mobile</dt>
+                      <dd className="font-mono-tabular text-white">{phone}</dd>
+                    </div>
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-[#A1A1AA]">Focus</dt>
+                      <dd className="text-white">{goal}</dd>
+                    </div>
+                    <div className="py-2.5 flex justify-between gap-4">
+                      <dt className="text-[#A1A1AA]">Preferred Slot</dt>
+                      <dd className="text-[#38BDF8] text-right">{slot}</dd>
+                    </div>
+                  </dl>
 
-                <div className="flex flex-col sm:flex-row gap-3 pt-2">
-                  <motion.a
-                    href={whatsappUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    whileTap={{scale: 0.97}}
-                    data-cursor="SEND"
-                    className="btn-kinetic flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
-                  >
-                    <span>Confirm via WhatsApp</span>
-                    <ArrowUpRight className="w-4 h-4" />
-                  </motion.a>
-                  <motion.button
-                    type="button"
-                    whileTap={{scale: 0.97}}
-                    onClick={() => setSubmitted(false)}
-                    data-cursor="EDIT"
-                    className="gloss-interactive min-h-[46px] px-5 py-2.5 rounded-full border border-white/20 hover:border-white text-xs font-semibold text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    Edit Details
-                  </motion.button>
-                </div>
-              </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="pt-6 space-y-5">
-                <div>
-                  <label
-                    htmlFor="trial-name"
-                    className="block font-mono-tabular text-xs text-[#A1A1AA] mb-2"
-                  >
-                    Full Name
-                  </label>
-                  <input
-                    id="trial-name"
-                    type="text"
-                    required
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g., Arjun Sharma"
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="trial-phone"
-                    className="block font-mono-tabular text-xs text-[#A1A1AA] mb-2"
-                  >
-                    Mobile / WhatsApp Number
-                  </label>
-                  <input
-                    id="trial-phone"
-                    type="tel"
-                    required
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="e.g., +91 98765 43210"
-                    className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] font-mono-tabular text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                    <motion.a
+                      href={whatsappUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{y: -2, scale: 1.02}}
+                      whileTap={{scale: 0.95}}
+                      transition={{type: 'spring', stiffness: 400, damping: 22}}
+                      data-cursor="SEND"
+                      className="group btn-kinetic flex-1 inline-flex items-center justify-center gap-2 min-h-[46px] px-5 py-2.5 rounded-full bg-[#16A34A] hover:bg-[#15803D] hover:shadow-[0_12px_26px_-8px_rgba(22,163,74,0.6)] text-white text-xs sm:text-sm font-semibold transition-all whitespace-nowrap"
+                    >
+                      <span>Confirm via WhatsApp</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </motion.a>
+                    <motion.button
+                      type="button"
+                      whileHover={{y: -1}}
+                      whileTap={{scale: 0.95}}
+                      onClick={() => setSubmitted(false)}
+                      data-cursor="EDIT"
+                      className="gloss-interactive min-h-[46px] px-5 py-2.5 rounded-full border border-white/20 hover:border-white text-xs font-semibold text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+                    >
+                      Edit Details
+                    </motion.button>
+                  </div>
+                </motion.div>
+              ) : (
+                <motion.form
+                  key="trial-form"
+                  initial={{opacity: 0, y: 10}}
+                  animate={{opacity: 1, y: 0}}
+                  exit={{opacity: 0, y: -10}}
+                  transition={{duration: 0.25, ease: [0.22, 1, 0.36, 1]}}
+                  onSubmit={handleSubmit}
+                  noValidate
+                  className="pt-6 space-y-5"
+                >
                   <div>
                     <label
-                      htmlFor="trial-goal"
+                      htmlFor="trial-name"
                       className="block font-mono-tabular text-xs text-[#A1A1AA] mb-2"
                     >
-                      Training Goal
+                      Full Name
                     </label>
-                    <select
-                      id="trial-goal"
-                      value={goal}
-                      onChange={(e) => setGoal(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white outline-none transition-colors"
-                    >
-                      {GOALS.map((g) => (
-                        <option key={g} value={g} className="bg-[#0A0A0C]">
-                          {g}
-                        </option>
-                      ))}
-                    </select>
+                    <input
+                      id="trial-name"
+                      type="text"
+                      required
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      placeholder="e.g., Arjun Sharma"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
+                    />
                   </div>
 
                   <div>
                     <label
-                      htmlFor="trial-slot"
+                      htmlFor="trial-phone"
                       className="block font-mono-tabular text-xs text-[#A1A1AA] mb-2"
                     >
-                      Preferred Window
+                      Mobile / WhatsApp Number
                     </label>
-                    <select
-                      id="trial-slot"
-                      value={slot}
-                      onChange={(e) => setSlot(e.target.value)}
-                      className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white outline-none transition-colors"
-                    >
-                      {TIME_SLOTS.map((s) => (
-                        <option key={s} value={s} className="bg-[#0A0A0C]">
-                          {s}
-                        </option>
-                      ))}
-                    </select>
+                    <input
+                      id="trial-phone"
+                      type="tel"
+                      required
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="e.g., +91 98765 43210"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] font-mono-tabular text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
+                    />
                   </div>
-                </div>
 
-                {error && (
-                  <p role="alert" className="text-xs font-medium text-[#FF4500]">
-                    {error}
-                  </p>
-                )}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label
+                        htmlFor="trial-goal"
+                        className="block font-mono-tabular text-xs text-[#A1A1AA] mb-2"
+                      >
+                        Training Goal
+                      </label>
+                      <select
+                        id="trial-goal"
+                        value={goal}
+                        onChange={(e) => setGoal(e.target.value)}
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white outline-none transition-colors"
+                      >
+                        {GOALS.map((g) => (
+                          <option key={g} value={g} className="bg-[#0A0A0C]">
+                            {g}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                <div className="pt-2 space-y-3">
-                  <motion.button
-                    type="submit"
-                    whileTap={{scale: 0.97}}
-                    data-cursor="BOOK"
-                    className="btn-kinetic w-full min-h-[48px] rounded-full bg-[#FF4500] hover:bg-[#E63E00] text-white text-xs sm:text-sm font-semibold transition-colors cursor-pointer"
-                  >
-                    Generate My 3-Day Pass
-                  </motion.button>
+                    <div>
+                      <label
+                        htmlFor="trial-slot"
+                        className="block font-mono-tabular text-xs text-[#A1A1AA] mb-2"
+                      >
+                        Preferred Window
+                      </label>
+                      <select
+                        id="trial-slot"
+                        value={slot}
+                        onChange={(e) => setSlot(e.target.value)}
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white outline-none transition-colors"
+                      >
+                        {TIME_SLOTS.map((s) => (
+                          <option key={s} value={s} className="bg-[#0A0A0C]">
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
 
-                  <a
-                    href={buildWhatsAppUrl(
-                      'Hi MAX FITNESS HIRIYUR, I would like to book my 3-Day Free Trial on Sri Shyla Road, Hiriyur.'
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    data-cursor="CHAT"
-                    className="w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-mono-tabular text-[#A1A1AA] hover:text-white transition-colors"
-                  >
-                    <span>Or message {GYM_INFO.phoneDisplay} directly on WhatsApp</span>
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
-              </form>
-            )}
+                  {error && (
+                    <motion.p
+                      initial={{opacity: 0, x: -6}}
+                      animate={{opacity: 1, x: [0, -4, 4, -2, 0]}}
+                      transition={{duration: 0.3}}
+                      role="alert"
+                      className="text-xs font-medium text-[#FF4500]"
+                    >
+                      {error}
+                    </motion.p>
+                  )}
+
+                  <div className="pt-2 space-y-3">
+                    <motion.button
+                      type="submit"
+                      whileHover={{y: -2, scale: 1.02}}
+                      whileTap={{scale: 0.96}}
+                      transition={{type: 'spring', stiffness: 400, damping: 22}}
+                      data-cursor="BOOK"
+                      className="btn-kinetic w-full min-h-[48px] rounded-full bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_12px_28px_-8px_rgba(255,69,0,0.6)] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+                    >
+                      Generate My 3-Day Pass
+                    </motion.button>
+
+                    <motion.a
+                      href={buildWhatsAppUrl(
+                        'Hi MAX FITNESS HIRIYUR, I would like to book my 3-Day Free Trial on Sri Shyla Road, Hiriyur.'
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      whileHover={{x: 2}}
+                      whileTap={{scale: 0.97}}
+                      data-cursor="CHAT"
+                      className="group w-full inline-flex items-center justify-center gap-1.5 py-2 text-xs font-mono-tabular text-[#A1A1AA] hover:text-white transition-colors"
+                    >
+                      <span>Or message {GYM_INFO.phoneDisplay} directly on WhatsApp</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                    </motion.a>
+                  </div>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </motion.div>
         </div>
       )}

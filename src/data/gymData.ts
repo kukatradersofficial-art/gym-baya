@@ -7,18 +7,98 @@ export const GYM_INFO = {
   phoneRaw: '919108973529',
   telHref: 'tel:+919108973529',
   googleMapsShareUrl: 'https://maps.app.goo.gl/EoQb9LoDJkyzGtrE9',
+  instagramUrl: 'https://www.instagram.com/jeevaah.__/',
+  instagramHandle: '@jeevaah.__',
   rating: '5.0',
   addressShort: 'Sri Shyla Road, near Jain Temple Road',
   addressCity: 'Hiriyur, Karnataka 577598',
   addressFull: 'Sri Shyla Road, near Jain Temple Road, Hiriyur, Karnataka 577598',
 } as const;
 
+export interface OptimizedImageMeta {
+  webpSrcSet: string;
+  sizes: string;
+  width: number;
+  height: number;
+  originalFallback: string;
+}
+
 export const ASSETS = {
-  floorWide: '/assets/aistudio/Screenshot_2026-12-04_161936_9211d918.png',
-  weightsRack: '/assets/aistudio/Screenshot_2026-12-04_161325_d9a8f343.png',
-  exteriorSign: '/assets/aistudio/Screenshot_2026-12-04_161437_7fa7aedc.png',
-  googleReviewProof: '/assets/aistudio/Screenshot_2026-12-04_161505_b36d66d3.png',
+  ownerPortraitMain: '/assets/optimized/owner-main-960.jpg',
+  ownerPortraitFlex: '/assets/optimized/owner-flex-960.jpg',
+  strengthFloor: '/assets/optimized/strength-floor-1280.jpg',
+  cardioTreadmills: '/assets/optimized/cardio-treadmills-1280.jpg',
+  spinBikes: '/assets/optimized/spin-bikes-960.jpg',
+  brandBanner: '/assets/optimized/brand-banner-1280.jpg',
+  brandLogoEmblem: '/assets/optimized/brand-logo-160.jpg',
+  servicesBanner: '/assets/optimized/services-banner-1280.jpg',
 } as const;
+
+export const IMAGE_MEDIA_REGISTRY: Record<string, OptimizedImageMeta> = {
+  [ASSETS.ownerPortraitMain]: {
+    webpSrcSet:
+      '/assets/optimized/owner-main-480.webp 480w, /assets/optimized/owner-main-960.webp 960w',
+    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 70vw, 44vw',
+    width: 960,
+    height: 1280,
+    originalFallback: '/assets/aistudio/Gemini_Generated_Image_8b54lb8b54lb8b54_0f4284cc.png',
+  },
+  [ASSETS.ownerPortraitFlex]: {
+    webpSrcSet:
+      '/assets/optimized/owner-flex-480.webp 480w, /assets/optimized/owner-flex-960.webp 960w',
+    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 60vw, 42vw',
+    width: 960,
+    height: 1280,
+    originalFallback: '/assets/aistudio/Gemini_Generated_Image_7jl5g37jl5g37jl5_9f522a59.png',
+  },
+  [ASSETS.strengthFloor]: {
+    webpSrcSet:
+      '/assets/optimized/strength-floor-640.webp 640w, /assets/optimized/strength-floor-960.webp 960w, /assets/optimized/strength-floor-1280.webp 1280w',
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 85vw, 60vw',
+    width: 1280,
+    height: 1707,
+    originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.08_PM__1__df1f20eb.jpeg',
+  },
+  [ASSETS.cardioTreadmills]: {
+    webpSrcSet:
+      '/assets/optimized/cardio-treadmills-640.webp 640w, /assets/optimized/cardio-treadmills-960.webp 960w, /assets/optimized/cardio-treadmills-1280.webp 1280w',
+    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 75vw, 55vw',
+    width: 1280,
+    height: 1707,
+    originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.07_PM_970f5622.jpeg',
+  },
+  [ASSETS.spinBikes]: {
+    webpSrcSet:
+      '/assets/optimized/spin-bikes-480.webp 480w, /assets/optimized/spin-bikes-960.webp 960w',
+    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 60vw, 42vw',
+    width: 960,
+    height: 1280,
+    originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.12_PM_cbb8a911.jpeg',
+  },
+  [ASSETS.brandBanner]: {
+    webpSrcSet:
+      '/assets/optimized/brand-banner-640.webp 640w, /assets/optimized/brand-banner-1280.webp 1280w',
+    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 80vw, 58vw',
+    width: 1280,
+    height: 814,
+    originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.46_PM__1__8f71b1b4.jpeg',
+  },
+  [ASSETS.brandLogoEmblem]: {
+    webpSrcSet: '/assets/optimized/brand-logo-160.webp 160w',
+    sizes: '48px',
+    width: 160,
+    height: 160,
+    originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.46_PM_ee81f806.jpeg',
+  },
+  [ASSETS.servicesBanner]: {
+    webpSrcSet:
+      '/assets/optimized/services-banner-640.webp 640w, /assets/optimized/services-banner-1280.webp 1280w',
+    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 80vw, 58vw',
+    width: 1280,
+    height: 396,
+    originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.47_PM_dcc0c113.jpeg',
+  },
+};
 
 export interface CinemaLookbookItem {
   id: string;
@@ -31,6 +111,7 @@ export interface CinemaLookbookItem {
   aspectClass: string;
   objectPosition?: string;
   contain?: boolean;
+  isOwner?: boolean;
 }
 
 export const CINEMA_LOOKBOOK: CinemaLookbookItem[] = [
@@ -39,54 +120,51 @@ export const CINEMA_LOOKBOOK: CinemaLookbookItem[] = [
     frame: 'Frame 01',
     title: 'Main Training Deck',
     caption:
-      'Signature honeycomb LED lighting, full-wall mirrors, cable stations, and commercial incline benches.',
+      'Signature honeycomb LED lighting, full-wall mirrors, and commercial plate-loaded strength stations.',
     zone: 'Hiriyur Training Floor',
-    image: ASSETS.floorWide,
+    image: ASSETS.strengthFloor,
     imageAlt:
-      'MAX FITNESS HIRIYUR interior floor with honeycomb ceiling lights, red pillars, mirrors, and strength equipment',
-    aspectClass: 'aspect-[16/10]',
+      'MAX FITNESS HIRIYUR interior strength floor with honeycomb ceiling lights, wall mirrors, and commercial machines',
+    aspectClass: 'aspect-[4/3.6]',
     objectPosition: 'object-center',
   },
   {
-    id: 'shoot-dumbbells',
+    id: 'shoot-owner-coach',
     frame: 'Frame 02',
-    title: 'Dumbbell & Plate Arsenal',
+    title: 'Coach Jeeva · Founder & Trainer',
     caption:
-      'Three-tier rubber-coated dumbbells alongside Olympic barbells and calibrated weight plates.',
-    zone: 'Free-Weight Zone',
-    image: ASSETS.weightsRack,
-    imageAlt:
-      'Three-tier dumbbell rack and loaded barbell plate tree inside MAX FITNESS HIRIYUR',
-    aspectClass: 'aspect-[4/3]',
-    objectPosition: 'object-center',
+      'Direct floor leadership, strength coaching, and hands-on physique guidance inside MAX FITNESS HIRIYUR.',
+    zone: 'Founder & Head Coach',
+    image: ASSETS.ownerPortraitFlex,
+    imageAlt: 'Coach Jeeva, founder and head trainer of MAX FITNESS HIRIYUR, in the free-weight zone',
+    aspectClass: 'aspect-[4/4.6]',
+    objectPosition: 'object-top',
+    isOwner: true,
   },
   {
-    id: 'shoot-exterior',
+    id: 'shoot-brand-banner',
     frame: 'Frame 03',
-    title: 'Max Fitness Hiriyur Frontage',
+    title: 'MAX FITNESS HIRIYUR Official Banner',
     caption:
-      'Sri Shyla Road entrance featuring Cardio, Personal Training, Strength Training, and Diet & Nutrition.',
+      'Bigger Goals, Stronger You — dedicated Cardio, Personal Training, Strength Training, and Diet & Nutrition.',
     zone: 'Sri Shyla Road · Jeeva 9108973529',
-    image: ASSETS.exteriorSign,
-    imageAlt:
-      'MAX FITNESS HIRIYUR exterior building signboard displaying phone 9108973529 and services',
+    image: ASSETS.brandBanner,
+    imageAlt: 'MAX FITNESS HIRIYUR official banner — Bigger Goals, Stronger You, Stronger Fitter Healthier',
     aspectClass: 'aspect-[16/9]',
     objectPosition: 'object-center',
     contain: true,
   },
   {
-    id: 'shoot-review-proof',
+    id: 'shoot-spin-zone',
     frame: 'Frame 04',
-    title: 'Verified Google Maps Feedback',
+    title: 'Cardio & Spin Conditioning',
     caption:
-      '5-star Google review & member progress photos shared by Naveen S inside our Hiriyur gym.',
-    zone: 'Google Maps · Naveen S (5.0 ★)',
-    image: ASSETS.googleReviewProof,
-    imageAlt:
-      'Screenshot of Naveen S 5-star Google Maps review praising equipment, environment, and strength progress at MAX FITNESS HIRIYUR',
-    aspectClass: 'aspect-[4/4.3]',
-    objectPosition: 'object-top',
-    contain: true,
+      'Commercial MTF spin bikes and treadmills built for high-output fat loss and heart-rate stamina.',
+    zone: 'Cardio Conditioning Zone',
+    image: ASSETS.spinBikes,
+    imageAlt: 'Commercial MTF spin bikes inside MAX FITNESS HIRIYUR cardio conditioning zone',
+    aspectClass: 'aspect-[4/4]',
+    objectPosition: 'object-center',
   },
 ];
 
@@ -278,6 +356,8 @@ export interface CinemaChapter {
   image: string;
   imageAlt: string;
   imagePosition?: string;
+  contain?: boolean;
+  isOwner?: boolean;
 }
 
 export const FACILITY_CHAPTERS: CinemaChapter[] = [
@@ -290,38 +370,37 @@ export const FACILITY_CHAPTERS: CinemaChapter[] = [
     description:
       'Located on Sri Shyla Road near Jain Temple Road, MAX FITNESS HIRIYUR features honeycomb LED lighting, commercial plate-loaded stations, benches, and wide wall-to-wall mirrors for strict rep form.',
     specs: ['Plate-Loaded Machines', 'Full-Wall Mirrors', 'Mon–Sat · 5 AM–9 PM'],
-    image: ASSETS.floorWide,
+    image: ASSETS.strengthFloor,
     imageAlt:
-      'MAX FITNESS HIRIYUR workout floor with honeycomb ceiling lights, red pillars, benches, and cable stations',
+      'MAX FITNESS HIRIYUR workout floor with honeycomb ceiling lights, mirrors, and commercial strength machines',
     imagePosition: 'object-center',
   },
   {
     id: 'free-weights',
     number: '02',
-    kicker: 'Zone 01 · Strength & Free Weights',
-    title: 'Three-Tier',
-    headlineAccent: 'Dumbbell Deck.',
+    kicker: 'Zone 01 · Cardio & Conditioning Deck',
+    title: 'Commercial',
+    headlineAccent: 'Cardio Floor.',
     description:
-      'Complete sequential dumbbell rack, Olympic barbells, flat and incline benches, and heavy rubber-coated plates structured for progressive muscle building and functional strength.',
-    specs: ['Complete Dumbbell Lineup', 'Olympic Plate Trees', 'Heavy Barbell Racks'],
-    image: ASSETS.weightsRack,
-    imageAlt:
-      'Dumbbell rack and Olympic plate storage tree at MAX FITNESS HIRIYUR',
+      'Dedicated commercial MTF treadmills, spin cycles, and conditioning turf designed for sustainable fat loss, heart-rate stamina, and warm-up prep before heavy lifts.',
+    specs: ['MTF Commercial Treadmills', 'Spin Conditioning Bikes', 'Dedicated Cardio Zone'],
+    image: ASSETS.cardioTreadmills,
+    imageAlt: 'Commercial MTF treadmills and conditioning floor inside MAX FITNESS HIRIYUR',
     imagePosition: 'object-center',
   },
   {
     id: 'personal-coaching',
     number: '03',
-    kicker: 'Zone 02 · Personal Training & Cardio',
+    kicker: 'Zone 02 · Personal Training & Strength',
     title: 'Guided Reps',
     headlineAccent: 'With Coach Jeeva.',
     description:
       'Direct floor supervision tailored to your body type—combining structured cardio intervals, progressive strength splits, and real-time technique cues from 5 AM to 9 PM.',
-    specs: ['Cardio & Stamina Conditioning', '1-on-1 Coaching Attention', 'Beginner-Friendly Form Audits'],
-    image: ASSETS.exteriorSign,
-    imageAlt:
-      'MAX FITNESS HIRIYUR building front showing Cardio, Personal Training, Strength Training, and Diet & Nutrition services',
-    imagePosition: 'object-center',
+    specs: ['1-on-1 Coaching Attention', 'Progressive Strength Splits', 'Beginner-Friendly Form Audits'],
+    image: ASSETS.ownerPortraitFlex,
+    imageAlt: 'Coach Jeeva, founder and personal trainer at MAX FITNESS HIRIYUR, beside the dumbbell rack',
+    imagePosition: 'object-top',
+    isOwner: true,
   },
   {
     id: 'diet-nutrition',
@@ -332,9 +411,11 @@ export const FACILITY_CHAPTERS: CinemaChapter[] = [
     description:
       'Practical daily nutrition blueprints calibrated for Hiriyur lifestyles—pairing everyday South Indian home meals with accurate protein, calorie, and hydration targets.',
     specs: ['Fat-Loss & Muscle Meal Charts', 'Veg & Non-Veg Home Staples', 'Weekly Coach Check-Ins'],
-    image: ASSETS.floorWide,
-    imageAlt: 'MAX FITNESS HIRIYUR training floor supporting strength and diet transformation',
+    image: ASSETS.servicesBanner,
+    imageAlt:
+      'MAX FITNESS HIRIYUR services banner listing Cardio, Personal Training, Strength Training, and Diet & Nutrition with Coach Jeeva 9108973529',
     imagePosition: 'object-center',
+    contain: true,
   },
 ];
 
@@ -352,6 +433,7 @@ export interface TrainingProgram {
   sessionDuration: string;
   image: string;
   imageAlt: string;
+  imagePosition?: string;
   whatsappMessage: string;
 }
 
@@ -369,8 +451,9 @@ export const TRAINING_PROGRAMS: TrainingProgram[] = [
     intensityLevel: 5,
     recommendedSplit: '4–6 Days / Wk (PPL / Upper–Lower)',
     sessionDuration: '60–75 min',
-    image: ASSETS.weightsRack,
-    imageAlt: 'Dumbbells and barbell plate tree inside MAX FITNESS HIRIYUR',
+    image: ASSETS.strengthFloor,
+    imageAlt: 'Commercial strength machines and mirrors inside MAX FITNESS HIRIYUR',
+    imagePosition: 'object-center',
     whatsappMessage:
       'Hi MAX FITNESS HIRIYUR (Jeeva), I want to enquire about Strength Training on Sri Shyla Road, Hiriyur.',
   },
@@ -387,8 +470,9 @@ export const TRAINING_PROGRAMS: TrainingProgram[] = [
     intensityLevel: 4,
     recommendedSplit: '5–6 Days / Wk (Weights + Cardio)',
     sessionDuration: '45–60 min',
-    image: ASSETS.floorWide,
-    imageAlt: 'MAX FITNESS HIRIYUR gym floor and mirrored training stations',
+    image: ASSETS.cardioTreadmills,
+    imageAlt: 'MAX FITNESS HIRIYUR MTF treadmills and cardio conditioning deck',
+    imagePosition: 'object-center',
     whatsappMessage:
       'Hi MAX FITNESS HIRIYUR (Jeeva), I am interested in Cardio and Fat Loss training sessions in Hiriyur.',
   },
@@ -405,8 +489,9 @@ export const TRAINING_PROGRAMS: TrainingProgram[] = [
     intensityLevel: 5,
     recommendedSplit: '4–6 Coached Sessions / Wk',
     sessionDuration: '60 min',
-    image: ASSETS.exteriorSign,
-    imageAlt: 'MAX FITNESS HIRIYUR exterior signboard highlighting Personal Training and Jeeva contact',
+    image: ASSETS.ownerPortraitMain,
+    imageAlt: 'Coach Jeeva, founder and head personal trainer at MAX FITNESS HIRIYUR',
+    imagePosition: 'object-top',
     whatsappMessage:
       'Hi MAX FITNESS HIRIYUR, I want to book a consultation for Personal Training with Coach Jeeva.',
   },
@@ -423,8 +508,9 @@ export const TRAINING_PROGRAMS: TrainingProgram[] = [
     intensityLevel: 4,
     recommendedSplit: 'Daily Meal & Hydration Tracking',
     sessionDuration: 'Weekly Review',
-    image: ASSETS.weightsRack,
-    imageAlt: 'MAX FITNESS HIRIYUR weights zone pairing training with structured nutrition',
+    image: ASSETS.spinBikes,
+    imageAlt: 'MAX FITNESS HIRIYUR spin conditioning zone supporting fat loss and nutrition goals',
+    imagePosition: 'object-center',
     whatsappMessage:
       'Hi MAX FITNESS HIRIYUR (Jeeva), I would like guidance on a Diet & Nutrition plan for my fitness goal.',
   },
@@ -432,6 +518,7 @@ export const TRAINING_PROGRAMS: TrainingProgram[] = [
 
 export interface MembershipTier {
   id: string;
+  category: 'strength' | 'personal';
   name: string;
   cadence: string;
   priceInr: string;
@@ -443,14 +530,16 @@ export interface MembershipTier {
   whatsappMessage: string;
 }
 
-export const MEMBERSHIP_TIERS: MembershipTier[] = [
+export const STRENGTH_TRAINING_TIERS: MembershipTier[] = [
   {
-    id: 'monthly',
-    name: 'Monthly Foundation',
-    cadence: '/ month',
-    priceInr: '₹1,200',
-    perMonthNote: 'Up to 5% Off with 5★ 2-Line Google Review',
-    summary: 'Full access to weights, plate-loaded machines, and cardio floor with zero lock-in.',
+    id: 'strength-3-months',
+    category: 'strength',
+    name: '3 Months',
+    cadence: '/ 3 months',
+    priceInr: '₹3,000',
+    perMonthNote: 'Strength Training · 3 Months Plan',
+    kicker: 'Strength · 01',
+    summary: 'Full access to weights, plate-loaded machines, and cardio floor for a focused 90-day cycle.',
     features: [
       '6-day full access (Mon–Sat: 5 AM – 9 PM)',
       'Free weights, dumbbell rack & strength machines',
@@ -459,45 +548,113 @@ export const MEMBERSHIP_TIERS: MembershipTier[] = [
       'Basic Diet & Nutrition starter guidance',
     ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR, I want to enquire about the Monthly Foundation membership in Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR, I want to join the Strength Training 3 Months plan (₹3,000) on Sri Shyla Road, Hiriyur.',
   },
   {
-    id: 'quarterly',
-    name: 'Quarterly Transformation',
-    cadence: '/ 3 months',
-    priceInr: '₹3,200',
-    perMonthNote: 'Best 90-Day Cycle · Eligible for Up to 5% Google Review Off',
+    id: 'strength-6-months',
+    category: 'strength',
+    name: '6 Months',
+    cadence: '/ 6 months',
+    priceInr: '₹5,000',
+    perMonthNote: 'Strength Training · 6 Months Plan',
     kicker: 'Most Popular',
     highlighted: true,
-    summary: 'Engineered for members committing to a 90-day strength, stamina, or fat-loss goal.',
+    summary: 'Engineered for members committing to a 6-month strength, stamina, or fat-loss goal.',
     features: [
-      'Everything included in Monthly Foundation',
-      'Structured 12-week workout split & cardio plan',
+      'Everything included in 3 Months plan',
+      'Structured workout split & cardio progression',
       'Custom Diet & Nutrition protein/calorie chart',
       'Monthly progress & body check-ins with Jeeva',
       'Up to 5% Off on 5★ 2-line Google Maps review',
     ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR, I want to join the Quarterly Transformation plan at Sri Shyla Road, Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR, I want to join the Strength Training 6 Months plan (₹5,000) at Sri Shyla Road, Hiriyur.',
   },
   {
-    id: 'annual',
-    name: 'Annual Committed',
+    id: 'strength-12-months',
+    category: 'strength',
+    name: '12 Months',
     cadence: '/ 12 months',
-    priceInr: '₹10,500',
-    perMonthNote: 'Maximum Savings · Eligible for Up to 5% Google Review Off',
+    priceInr: '₹9,000',
+    perMonthNote: 'Strength Training · 12 Months Plan',
     kicker: 'Best Value',
     summary: 'Year-round consistency with progressive workout phases and ongoing diet adjustments.',
     features: [
-      'Everything included in Quarterly Transformation',
-      '4 guided 1-on-1 form & strength sessions',
+      'Everything included in 6 Months plan',
+      'Year-round progressive strength & hypertrophy cycles',
       'Seasonal Diet & Nutrition recalibration',
-      'Priority coaching support (5 AM – 9 PM)',
+      'Priority floor guidance (5 AM – 9 PM)',
       'Up to 5% Off with 5★ 2-line Google Maps review',
     ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR, I want to enquire about the Annual Committed membership.',
+      'Hi MAX FITNESS HIRIYUR, I want to join the Strength Training 12 Months plan (₹9,000) in Hiriyur.',
   },
+];
+
+export const PERSONAL_TRAINER_TIERS: MembershipTier[] = [
+  {
+    id: 'pt-30-days',
+    category: 'personal',
+    name: '30 Days',
+    cadence: '/ 30 days',
+    priceInr: '₹5,000',
+    perMonthNote: 'Personal Trainer · 30 Days Coaching',
+    kicker: 'Personal Trainer · 01',
+    summary: 'Intensive 30-day one-on-one coaching with Coach Jeeva to master form and kickstart results.',
+    features: [
+      'Dedicated 1-on-1 floor sessions with Coach Jeeva',
+      'Real-time exercise form & tempo correction',
+      'Custom workout split tailored to your body type',
+      'Personalized daily Diet & Nutrition guidance',
+      'Weekly progress & accountability tracking',
+    ],
+    whatsappMessage:
+      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to book the Personal Trainer 30 Days plan (₹5,000) in Hiriyur.',
+  },
+  {
+    id: 'pt-60-days',
+    category: 'personal',
+    name: '60 Days',
+    cadence: '/ 60 days',
+    priceInr: '₹9,000',
+    perMonthNote: 'Personal Trainer · 60 Days Coaching',
+    kicker: 'Most Popular',
+    highlighted: true,
+    summary: 'Structured 60-day transformation program pairing dedicated personal coaching with diet tracking.',
+    features: [
+      'Everything included in 30 Days PT plan',
+      'Progressive strength & fat-loss load tracking',
+      'Bi-weekly body composition & calorie adjustments',
+      'Mobility, injury prevention & recovery guidance',
+      'Priority WhatsApp nutrition check-ins with Jeeva',
+    ],
+    whatsappMessage:
+      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to book the Personal Trainer 60 Days plan (₹9,000) in Hiriyur.',
+  },
+  {
+    id: 'pt-100-days',
+    category: 'personal',
+    name: '100 Days',
+    cadence: '/ 100 days',
+    priceInr: '₹13,000',
+    perMonthNote: 'Personal Trainer · 100 Days Transformation',
+    kicker: 'Complete Transformation',
+    summary: 'Complete 100-day physique transformation with continuous 1-on-1 coaching and meal recalibration.',
+    features: [
+      'Everything included in 60 Days PT plan',
+      'Full 100-day periodized strength & conditioning plan',
+      'Complete custom Karnataka home-meal diet roadmap',
+      'Dedicated spotter, rep-pacing & plateau-breaking',
+      'End-to-end transformation tracking with Coach Jeeva',
+    ],
+    whatsappMessage:
+      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to book the Personal Trainer 100 Days plan (₹13,000) in Hiriyur.',
+  },
+];
+
+export const MEMBERSHIP_TIERS: MembershipTier[] = [
+  ...STRENGTH_TRAINING_TIERS,
+  ...PERSONAL_TRAINER_TIERS,
 ];
 
 export interface DietMealSlot {
@@ -688,8 +845,8 @@ export const MEMBER_SUCCESS_STORIES: GoogleReviewCardItem[] = [
     quote:
       'Great Gym With Good Equipment and A Supportive Environment. I can Clearly See My Progress Here — Feeling Stronger and More Confident. Highly Recommended..',
     sourceLabel: 'Verified Google Maps Review',
-    photoProof: ASSETS.googleReviewProof,
-    photoProofAlt: 'Naveen S Google Maps 5-star review screenshot and gym photos',
+    photoProof: ASSETS.servicesBanner,
+    photoProofAlt: 'MAX FITNESS HIRIYUR services & Coach Jeeva contact banner',
   },
   {
     id: 'review-kiran',

@@ -27,8 +27,9 @@ export function FinalCtaSection({onOpenTrialModal}: FinalCtaSectionProps) {
               <div className="absolute inset-0 z-0 pointer-events-none">
                 <ParallaxImageFrame intensity={10} className="w-full h-full">
                   <ResilientImage
-                    src={ASSETS.weightsRack}
-                    alt="Three-tier rubber dumbbell rack and loaded barbell plates inside MAX FITNESS HIRIYUR"
+                    src={ASSETS.strengthFloor}
+                    alt="Strength machines and mirrored workout floor inside MAX FITNESS HIRIYUR"
+                    loading="lazy"
                     className="w-full h-full object-cover opacity-50"
                   />
                 </ParallaxImageFrame>

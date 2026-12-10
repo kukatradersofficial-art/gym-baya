@@ -534,22 +534,26 @@ export function MemberSuccessStoriesSection() {
               <motion.button
                 type="button"
                 onClick={handlePrev}
+                whileHover={{scale: 1.07}}
                 whileTap={{scale: 0.92}}
+                transition={{type: 'spring', stiffness: 380, damping: 22}}
                 data-cursor="PREV"
                 aria-label="Previous Google Maps reviews"
-                className="gloss-surface gloss-interactive inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 hover:border-white/45 text-white transition-colors cursor-pointer"
+                className="group gloss-surface gloss-interactive inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 hover:border-white/50 text-white transition-colors cursor-pointer"
               >
-                <ChevronLeft className="w-4 h-4" />
+                <ChevronLeft className="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-0.5" />
               </motion.button>
               <motion.button
                 type="button"
                 onClick={handleNext}
+                whileHover={{scale: 1.07}}
                 whileTap={{scale: 0.92}}
+                transition={{type: 'spring', stiffness: 380, damping: 22}}
                 data-cursor="NEXT"
                 aria-label="Next Google Maps reviews"
-                className="gloss-surface gloss-interactive inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 hover:border-[#FF4500]/75 text-white transition-colors cursor-pointer"
+                className="group gloss-surface gloss-interactive inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 hover:border-[#FF4500]/80 text-white transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4 text-[#FF4500]" />
+                <ChevronRight className="w-4 h-4 text-[#FF4500] transition-transform duration-200 group-hover:translate-x-0.5" />
               </motion.button>
             </div>
           </motion.div>
@@ -557,12 +561,24 @@ export function MemberSuccessStoriesSection() {
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* 3 Rotating Google Maps Review Cards with Scroll Fade-Up + Vertical Parallax */}
+        {/* 3 Rotating Google Maps Review Cards with Scroll Fade-Up + Vertical Parallax + Mobile Swipe */}
         <ScrollFadeUp delay={0.06} yOffset={36} className="mt-10">
           <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={`stories-page-${startIndex}`}
-              className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch"
+              drag="x"
+              dragConstraints={{left: 0, right: 0}}
+              dragElastic={0.14}
+              onDragStart={() => setPaused(true)}
+              onDragEnd={(_, info) => {
+                setPaused(false);
+                if (info.offset.x < -55 || info.velocity.x < -300) {
+                  handleNext();
+                } else if (info.offset.x > 55 || info.velocity.x > 300) {
+                  handlePrev();
+                }
+              }}
+              className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch touch-pan-y cursor-grab active:cursor-grabbing"
             >
               {visibleStories.map((story, idx) => (
                 <ParallaxLayer
@@ -576,9 +592,11 @@ export function MemberSuccessStoriesSection() {
                     initial="enter"
                     animate="center"
                     exit="exit"
-                    whileHover={{y: -6}}
+                    whileHover={{y: -8, scale: 1.012}}
+                    whileTap={{scale: 0.985}}
+                    transition={{type: 'spring', stiffness: 280, damping: 24}}
                     data-gloss="true"
-                    className="liquid-glass gloss-interactive w-full rounded-2xl border border-white/[0.14] hover:border-white/30 p-7 flex flex-col justify-between transition-colors duration-200"
+                    className="group liquid-glass gloss-interactive w-full rounded-2xl border border-white/[0.14] hover:border-[#FACC15]/45 hover:shadow-[0_26px_64px_-20px_rgba(250,204,21,0.16),0_18px_36px_-14px_rgba(0,0,0,0.8)] p-7 flex flex-col justify-between transition-[border-color,box-shadow] duration-350"
                   >
                     <div>
                       {/* Top Row: Program + 5.0 Verified Google Stars */}
@@ -591,10 +609,20 @@ export function MemberSuccessStoriesSection() {
                           aria-label={`${story.rating} out of 5 stars`}
                         >
                           {Array.from({length: story.rating}).map((_, sIdx) => (
-                            <Star
+                            <motion.span
                               key={sIdx}
-                              className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]"
-                            />
+                              initial={{opacity: 0, scale: 0.55}}
+                              animate={{opacity: 1, scale: 1}}
+                              transition={{
+                                delay: 0.12 + idx * 0.06 + sIdx * 0.04,
+                                type: 'spring',
+                                stiffness: 420,
+                                damping: 20,
+                              }}
+                              className="inline-flex"
+                            >
+                              <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
+                            </motion.span>
                           ))}
                         </div>
                       </div>
@@ -615,7 +643,7 @@ export function MemberSuccessStoriesSection() {
                       <div className="mt-5 relative">
                         <Quote
                           aria-hidden="true"
-                          className="w-5 h-5 text-[#FF4500]/55 mb-2.5"
+                          className="w-5 h-5 text-[#FF4500]/55 mb-2.5 transition-transform duration-300 group-hover:scale-110"
                           strokeWidth={1.6}
                         />
                         <p className="text-sm sm:text-[15px] leading-[1.7] text-[#D4D4D8]">
@@ -629,7 +657,8 @@ export function MemberSuccessStoriesSection() {
                           <ResilientImage
                             src={story.photoProof}
                             alt={story.photoProofAlt ?? `${story.name} Google review proof`}
-                            className="w-full h-44 object-contain"
+                            loading="lazy"
+                            className="w-full h-44 object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                           />
                         </div>
                       )}
@@ -834,25 +863,28 @@ export function MemberSuccessStoriesSection() {
                     </span>
                     <div className="flex items-center gap-1.5 min-h-[44px] px-3 rounded-lg bg-[#121215] border border-white/12">
                       {[1, 2, 3, 4, 5].map((starVal) => (
-                        <button
+                        <motion.button
                           key={starVal}
                           type="button"
+                          whileHover={{scale: 1.22, rotate: -6}}
+                          whileTap={{scale: 0.84}}
+                          transition={{type: 'spring', stiffness: 420, damping: 18}}
                           onClick={() => {
                             setStarRating(starVal);
                             resetVerification();
                             setFormError('');
                           }}
                           aria-label={`Select ${starVal} stars`}
-                          className="p-1 cursor-pointer transition-transform hover:scale-110"
+                          className="p-1 cursor-pointer"
                         >
                           <Star
-                            className={`w-5 h-5 ${
+                            className={`w-5 h-5 transition-colors duration-200 ${
                               starVal <= starRating
                                 ? 'fill-[#FACC15] text-[#FACC15]'
                                 : 'text-white/25'
                             }`}
                           />
-                        </button>
+                        </motion.button>
                       ))}
                       <span className="ml-auto font-mono-tabular text-xs font-semibold text-white whitespace-nowrap">
                         {starRating}.0 ★

@@ -56,31 +56,41 @@ export function TrainingDisciplinesSection() {
           <ScrollFadeUp delay={0.08} yOffset={36}>
             <ScrollCinemaStage>
               <div className="flex h-[520px] gap-3.5">
-              {TRAINING_PROGRAMS.map((program) => {
+              {TRAINING_PROGRAMS.map((program, bIdx) => {
                 const isActive = program.id === activeId;
-                const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS.strength;
+                const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS['strength-training'];
                 return (
                   <motion.div
                     key={program.id}
                     layout
+                    initial={{opacity: 0, y: 24}}
+                    whileInView={{opacity: 1, y: 0}}
+                    viewport={{once: true, amount: 0.1}}
                     data-cursor="EXPAND"
                     data-gloss="true"
                     onMouseEnter={() => setActiveId(program.id)}
                     onClick={() => setActiveId(program.id)}
                     whileTap={{scale: 0.99}}
-                    transition={{type: 'spring', stiffness: 210, damping: 27}}
+                    transition={{
+                      layout: {type: 'spring', stiffness: 180, damping: 26},
+                      opacity: {duration: 0.65, delay: bIdx * 0.08, ease: [0.22, 1, 0.36, 1]},
+                      y: {duration: 0.72, delay: bIdx * 0.08, ease: [0.22, 1, 0.36, 1]},
+                    }}
                     style={{flex: isActive ? 3.2 : 0.92}}
-                    className={`gloss-interactive relative rounded-2xl overflow-hidden border cursor-pointer group transition-colors duration-200 ${
+                    className={`gloss-interactive relative rounded-2xl overflow-hidden border cursor-pointer group transition-[border-color,box-shadow] duration-300 ${
                       isActive
-                        ? 'border-white/25 bg-[#0A0A0C]'
-                        : 'border-white/[0.09] bg-[#121215] hover:border-white/25'
+                        ? 'border-white/30 bg-[#0A0A0C] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]'
+                        : 'border-white/[0.09] bg-[#121215] hover:border-white/30'
                     }`}
                   >
                     {/* Full-Bleed Authentic Gym Photography */}
                     <ResilientImage
                       src={program.image}
                       alt={program.imageAlt}
-                      className={`absolute inset-0 w-full h-full object-cover object-center transition-all duration-700 ease-out ${
+                      loading="lazy"
+                      className={`absolute inset-0 w-full h-full object-cover ${
+                        program.imagePosition ?? 'object-center'
+                      } transition-all duration-700 ease-out ${
                         isActive
                           ? 'scale-105 opacity-75'
                           : 'scale-100 opacity-45 grayscale group-hover:opacity-60 group-hover:grayscale-0'
@@ -121,7 +131,7 @@ export function TrainingDisciplinesSection() {
                       <div className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center justify-end px-3">
                         <span
                           style={{writingMode: 'vertical-rl'}}
-                          className="rotate-180 font-display text-2xl font-semibold tracking-tight text-white/85 group-hover:text-white whitespace-nowrap"
+                          className="rotate-180 font-display text-2xl font-semibold tracking-tight text-white/85 group-hover:text-white group-hover:-translate-y-2 transition-all duration-300 whitespace-nowrap"
                         >
                           {program.shortTitle}
                         </span>
@@ -199,13 +209,14 @@ export function TrainingDisciplinesSection() {
                               target="_blank"
                               rel="noopener noreferrer"
                               data-cursor="CHAT"
-                              whileHover={{scale: 1.03}}
+                              whileHover={{y: -2, scale: 1.03}}
                               whileTap={{scale: 0.96}}
+                              transition={{type: 'spring', stiffness: 380, damping: 22}}
                               onClick={(e) => e.stopPropagation()}
-                              className="btn-kinetic inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#FF4500] hover:bg-[#E63E00] text-white text-xs font-semibold tracking-[0.02em] transition-colors whitespace-nowrap"
+                              className="group/cta btn-kinetic inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_12px_28px_-8px_rgba(255,69,0,0.6)] text-white text-xs font-semibold tracking-[0.02em] transition-[background-color,box-shadow] duration-200 whitespace-nowrap"
                             >
                               <span>Start {program.shortTitle} on WhatsApp</span>
-                              <ArrowUpRight className="w-4 h-4" />
+                              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
                             </motion.a>
                           </div>
                         </motion.div>
@@ -224,18 +235,23 @@ export function TrainingDisciplinesSection() {
           <div className="space-y-3">
             {TRAINING_PROGRAMS.map((program, pIdx) => {
               const isActive = program.id === activeId;
-              const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS.strength;
+              const accent =
+                DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS['strength-training'];
               return (
                 <ScrollFadeUp key={program.id} delay={pIdx * 0.08} yOffset={26}>
-                  <div
-                    className={`gloss-surface rounded-2xl border overflow-hidden transition-colors ${
-                      isActive ? 'border-white/25' : 'border-white/[0.09]'
+                  <motion.div
+                    layout
+                    transition={{layout: {type: 'spring', stiffness: 260, damping: 28}}}
+                    className={`gloss-surface rounded-2xl border overflow-hidden transition-all duration-300 ${
+                      isActive
+                        ? 'border-white/30 shadow-[0_18px_42px_-16px_rgba(255,69,0,0.22)]'
+                        : 'border-white/[0.09]'
                     }`}
                   >
                   <motion.button
                     type="button"
                     data-gloss="true"
-                    whileTap={{scale: 0.985}}
+                    whileTap={{scale: 0.975}}
                     onClick={() => setActiveId(program.id)}
                     aria-expanded={isActive}
                     className="gloss-interactive w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
@@ -255,11 +271,17 @@ export function TrainingDisciplinesSection() {
                         <p className="text-xs text-[#A1A1AA] truncate">{program.subtitle}</p>
                       </div>
                     </div>
-                    <ChevronDown
-                      className={`w-5 h-5 shrink-0 transition-transform duration-200 ${
-                        isActive ? `rotate-180 ${accent.text}` : 'text-[#71717A]'
-                      }`}
-                    />
+                    <motion.span
+                      animate={{rotate: isActive ? 180 : 0}}
+                      transition={{type: 'spring', stiffness: 280, damping: 22}}
+                      className="shrink-0"
+                    >
+                      <ChevronDown
+                        className={`w-5 h-5 transition-colors duration-200 ${
+                          isActive ? accent.text : 'text-[#71717A]'
+                        }`}
+                      />
+                    </motion.span>
                   </motion.button>
 
                   <AnimatePresence initial={false}>
@@ -281,7 +303,10 @@ export function TrainingDisciplinesSection() {
                             <ResilientImage
                               src={program.image}
                               alt={program.imageAlt}
-                              className="w-full h-full object-cover object-center"
+                              loading="lazy"
+                              className={`w-full h-full object-cover ${
+                                program.imagePosition ?? 'object-center'
+                              }`}
                             />
                           </motion.div>
                           <p className="text-sm leading-relaxed text-[#D4D4D8]">
@@ -333,7 +358,7 @@ export function TrainingDisciplinesSection() {
                       </motion.div>
                     )}
                   </AnimatePresence>
-                </div>
+                </motion.div>
                 </ScrollFadeUp>
               );
             })}

@@ -1,6 +1,7 @@
 import {useEffect, useState} from 'react';
 import {MotionConfig} from 'motion/react';
 import {
+  AmbientCursorSpotlight,
   CustomMagneticCursor,
   GlobalClickGloss,
   ScrollProgressRail,
@@ -35,6 +36,7 @@ export default function App() {
   return (
     <MotionConfig reducedMotion="user">
       <div className="relative min-h-screen bg-[#0A0A0C] text-[#FAFAFA]">
+        <AmbientCursorSpotlight />
         <CustomMagneticCursor />
         <GlobalClickGloss />
         <ScrollProgressRail />

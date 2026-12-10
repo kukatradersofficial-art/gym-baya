@@ -363,6 +363,29 @@ async function createServer() {
     }
   });
 
+  // Serve static image assets with aggressive immutable browser caching in both dev and prod
+  const staticAssetsRoot = IS_PRODUCTION
+    ? path.resolve(import.meta.dirname, 'dist', 'assets')
+    : path.resolve(import.meta.dirname, 'public', 'assets');
+
+  app.use(
+    '/assets/optimized',
+    express.static(path.join(staticAssetsRoot, 'optimized'), {
+      maxAge: '365d',
+      immutable: true,
+      etag: true,
+      lastModified: true,
+    })
+  );
+  app.use(
+    '/assets/aistudio',
+    express.static(path.join(staticAssetsRoot, 'aistudio'), {
+      maxAge: '30d',
+      etag: true,
+      lastModified: true,
+    })
+  );
+
   if (!IS_PRODUCTION) {
     const {createServer: createViteServer} = await import('vite');
     const vite = await createViteServer({
@@ -372,7 +395,12 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(import.meta.dirname, 'dist');
-    app.use(express.static(distDir));
+    app.use(
+      express.static(distDir, {
+        maxAge: '1h',
+        etag: true,
+      })
+    );
     app.get('*', (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, 'index.html'));
     });

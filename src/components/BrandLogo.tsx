@@ -1,6 +1,6 @@
 import {useId} from 'react';
 import {motion} from 'motion/react';
-import {GYM_INFO} from '../data/gymData';
+import {ASSETS, GYM_INFO} from '../data/gymData';
 
 interface GymSmileIconProps {
   size?: 'nav' | 'footer';
@@ -82,17 +82,38 @@ export function BrandLogo({size = 'nav', animated = true}: BrandLogoProps) {
   const isFooter = size === 'footer';
 
   return (
-    <span className="inline-flex flex-col items-start select-none group">
+    <span className="inline-flex items-center gap-2.5 sm:gap-3 select-none group">
       <span
-        className={`font-display font-extrabold tracking-[-0.025em] leading-none text-white whitespace-nowrap transition-opacity group-hover:opacity-95 ${
-          isFooter ? 'text-2xl sm:text-[26px]' : 'text-[17px] sm:text-[19px] md:text-[21px]'
+        className={`relative shrink-0 rounded-full overflow-hidden border border-white/20 bg-black shadow-[0_0_16px_rgba(255,69,0,0.22)] transition-transform duration-300 ease-out group-hover:scale-105 ${
+          isFooter ? 'w-11 h-11 sm:w-12 sm:h-12' : 'w-8 h-8 sm:w-9 sm:h-9 md:w-10 md:h-10'
         }`}
       >
-        MAX <span className="text-[#E2E8F0]">FITNESS</span>
-        <span className="sr-only"> ({GYM_INFO.fullBrandName})</span>
+        <picture className="contents">
+          <source type="image/webp" srcSet="/assets/optimized/brand-logo-160.webp" />
+          <img
+            src={ASSETS.brandLogoEmblem}
+            alt="MAX FITNESS logo"
+            width={48}
+            height={48}
+            loading="eager"
+            decoding="async"
+            fetchPriority="high"
+            className="w-full h-full object-cover"
+          />
+        </picture>
       </span>
+      <span className="inline-flex flex-col items-start">
+        <span
+          className={`font-display font-extrabold tracking-[-0.025em] leading-none text-white whitespace-nowrap transition-opacity group-hover:opacity-95 ${
+            isFooter ? 'text-2xl sm:text-[26px]' : 'text-[17px] sm:text-[19px] md:text-[21px]'
+          }`}
+        >
+          MAX <span className="text-[#E2E8F0]">FITNESS</span>
+          <span className="sr-only"> ({GYM_INFO.fullBrandName})</span>
+        </span>
 
-      <GymSmileIcon size={size} animated={animated} />
+        <GymSmileIcon size={size} animated={animated} />
+      </span>
     </span>
   );
 }

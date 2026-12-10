@@ -46,37 +46,58 @@ export function Footer() {
             <p className="font-mono-tabular text-xs text-[#71717A]">Navigate</p>
             <ul className="mt-4 space-y-2.5 text-sm text-[#A1A1AA]">
               <li>
-                <a href="#membership" className="hover:text-white transition-colors">
+                <a
+                  href="#membership"
+                  className="inline-block hover:text-white hover:translate-x-1 transition-all duration-200"
+                >
                   Membership Plans
                 </a>
               </li>
               <li>
-                <a href="#facility" className="hover:text-white transition-colors">
+                <a
+                  href="#facility"
+                  className="inline-block hover:text-white hover:translate-x-1 transition-all duration-200"
+                >
                   The Facility
                 </a>
               </li>
               <li>
-                <a href="#training" className="hover:text-white transition-colors">
+                <a
+                  href="#training"
+                  className="inline-block hover:text-white hover:translate-x-1 transition-all duration-200"
+                >
                   Training Disciplines
                 </a>
               </li>
               <li>
-                <a href="#planner" className="hover:text-white transition-colors">
+                <a
+                  href="#planner"
+                  className="inline-block hover:text-white hover:translate-x-1 transition-all duration-200"
+                >
                   BMI &amp; Calorie Planner
                 </a>
               </li>
               <li>
-                <a href="#nutrition" className="hover:text-white transition-colors">
+                <a
+                  href="#nutrition"
+                  className="inline-block hover:text-white hover:translate-x-1 transition-all duration-200"
+                >
                   Diet Plan &amp; Nutrition
                 </a>
               </li>
               <li>
-                <a href="#stories" className="hover:text-white transition-colors">
+                <a
+                  href="#stories"
+                  className="inline-block hover:text-white hover:translate-x-1 transition-all duration-200"
+                >
                   Google Maps Reviews &amp; Offer
                 </a>
               </li>
               <li>
-                <a href="#location" className="hover:text-white transition-colors">
+                <a
+                  href="#location"
+                  className="inline-block hover:text-white hover:translate-x-1 transition-all duration-200"
+                >
                   Hours &amp; Location
                 </a>
               </li>
@@ -100,19 +121,19 @@ export function Footer() {
                 )}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#22C55E] hover:text-white transition-colors"
+                className="group inline-flex items-center gap-1 text-[#22C55E] hover:text-white transition-colors"
               >
                 <span>WhatsApp</span>
-                <ArrowUpRight className="w-3 h-3" />
+                <ArrowUpRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
               <a
                 href={GYM_INFO.googleMapsShareUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[#38BDF8] hover:text-white transition-colors"
+                className="group inline-flex items-center gap-1 text-[#38BDF8] hover:text-white transition-colors"
               >
                 <span>Google Maps</span>
-                <ArrowUpRight className="w-3 h-3" />
+                <ArrowUpRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               </a>
             </div>
           </motion.div>

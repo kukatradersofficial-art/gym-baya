@@ -372,7 +372,70 @@ export function CustomMagneticCursor() {
 }
 
 /**
- * Thin top scroll progress indicator in signature signal vermilion
+ * Subtle ambient cursor-tracking spotlight for desktop fine-pointer devices.
+ * Adds silky spatial depth over dark glass surfaces at 60 FPS with GPU transforms.
+ */
+export function AmbientCursorSpotlight() {
+  const [enabled, setEnabled] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const mouseX = useMotionValue(-400);
+  const mouseY = useMotionValue(-400);
+  const smoothX = useSpring(mouseX, {stiffness: 90, damping: 24, mass: 0.6});
+  const smoothY = useSpring(mouseY, {stiffness: 90, damping: 24, mass: 0.6});
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => setEnabled(finePointer.matches && !reducedMotion.matches);
+    update();
+    finePointer.addEventListener('change', update);
+    reducedMotion.addEventListener('change', update);
+    return () => {
+      finePointer.removeEventListener('change', update);
+      reducedMotion.removeEventListener('change', update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    const onMove = (e: MouseEvent) => {
+      mouseX.set(e.clientX);
+      mouseY.set(e.clientY);
+      setVisible(true);
+    };
+    const onLeave = () => setVisible(false);
+    window.addEventListener('mousemove', onMove, {passive: true});
+    document.addEventListener('mouseleave', onLeave);
+    return () => {
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseleave', onLeave);
+    };
+  }, [enabled, mouseX, mouseY]);
+
+  if (!enabled) return null;
+
+  return (
+    <div aria-hidden="true" className="fixed inset-0 z-[5] pointer-events-none overflow-hidden">
+      <motion.div
+        style={{
+          x: smoothX,
+          y: smoothY,
+          translateX: '-50%',
+          translateY: '-50%',
+          background:
+            'radial-gradient(circle, rgba(255,69,0,0.09) 0%, rgba(56,189,248,0.045) 38%, rgba(10,10,12,0) 70%)',
+        }}
+        animate={{opacity: visible ? 1 : 0}}
+        transition={{duration: 0.35}}
+        className="fixed top-0 left-0 w-[540px] h-[540px] rounded-full will-change-transform"
+      />
+    </div>
+  );
+}
+
+/**
+ * Thin top scroll progress indicator in signature signal vermilion with soft leading glow
  */
 export function ScrollProgressRail() {
   const {scrollYProgress} = useScroll();
@@ -386,7 +449,7 @@ export function ScrollProgressRail() {
     <motion.div
       aria-hidden="true"
       style={{scaleX, transformOrigin: '0% 50%'}}
-      className="fixed top-0 left-0 right-0 h-[2px] z-[65] bg-gradient-to-r from-[#FF4500] via-[#F59E0B] to-[#38BDF8] pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2.5px] z-[65] bg-gradient-to-r from-[#FF4500] via-[#F59E0B] to-[#38BDF8] shadow-[0_0_12px_rgba(255,69,0,0.65)] pointer-events-none will-change-transform"
     />
   );
 }
@@ -396,18 +459,25 @@ export function ScrollProgressRail() {
  */
 export function ArchitecturalRule({className = ''}: {className?: string}) {
   const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.1,
+    threshold: 0.06,
     once: true,
   });
 
   return (
-    <div ref={ref} className={`w-full overflow-hidden ${className}`}>
+    <div ref={ref} className={`relative w-full overflow-hidden ${className}`}>
       <motion.div
-        initial={{scaleX: 0}}
-        animate={isInView ? {scaleX: 1} : {scaleX: 0}}
-        transition={{duration: 0.85, ease: [0.16, 1, 0.3, 1]}}
+        initial={{scaleX: 0, opacity: 0.4}}
+        animate={isInView ? {scaleX: 1, opacity: 1} : {scaleX: 0, opacity: 0.4}}
+        transition={{duration: 0.95, ease: [0.22, 1, 0.36, 1]}}
         style={{transformOrigin: 'left'}}
-        className="h-px w-full bg-white/[0.12]"
+        className="h-px w-full bg-gradient-to-r from-white/[0.22] via-white/[0.12] to-white/[0.06]"
+      />
+      <motion.div
+        aria-hidden="true"
+        initial={{x: '-20%', opacity: 0}}
+        animate={isInView ? {x: '115%', opacity: [0, 0.9, 0]} : {x: '-20%', opacity: 0}}
+        transition={{duration: 1.15, delay: 0.08, ease: [0.22, 1, 0.36, 1]}}
+        className="pointer-events-none absolute top-0 left-0 h-px w-1/4 bg-gradient-to-r from-transparent via-[#FF4500] to-transparent"
       />
     </div>
   );
@@ -424,7 +494,7 @@ interface AnimatedHeadingProps {
 
 export function AnimatedHeading({children, className = '', delay = 0}: AnimatedHeadingProps) {
   const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.08,
+    threshold: 0.05,
     rootMargin: '0px 0px -2% 0px',
     once: true,
   });
@@ -432,9 +502,13 @@ export function AnimatedHeading({children, className = '', delay = 0}: AnimatedH
   return (
     <motion.div
       ref={ref}
-      initial={{opacity: 0, y: 34}}
-      animate={isInView ? {opacity: 1, y: 0} : {opacity: 0, y: 34}}
-      transition={{duration: 0.78, delay, ease: [0.16, 1, 0.3, 1]}}
+      initial={{opacity: 0, y: 30, filter: 'blur(4px)'}}
+      animate={
+        isInView
+          ? {opacity: 1, y: 0, filter: 'blur(0px)'}
+          : {opacity: 0, y: 30, filter: 'blur(4px)'}
+      }
+      transition={{duration: 0.8, delay, ease: [0.22, 1, 0.36, 1]}}
       className={className}
     >
       {children}
@@ -453,7 +527,7 @@ interface RevealLineProps {
 
 export function RevealLine({children, delay = 0, className = ''}: RevealLineProps) {
   const {ref, isInView} = useIntersectionObserver<HTMLSpanElement>({
-    threshold: 0.06,
+    threshold: 0.04,
     rootMargin: '0px 0px -2% 0px',
     once: true,
   });
@@ -461,13 +535,13 @@ export function RevealLine({children, delay = 0, className = ''}: RevealLineProp
   return (
     <motion.span
       ref={ref}
-      initial={{opacity: 0, y: 30, filter: 'blur(4px)'}}
+      initial={{opacity: 0, y: 30, filter: 'blur(5px)'}}
       animate={
         isInView
           ? {opacity: 1, y: 0, filter: 'blur(0px)'}
-          : {opacity: 0, y: 30, filter: 'blur(4px)'}
+          : {opacity: 0, y: 30, filter: 'blur(5px)'}
       }
-      transition={{duration: 0.72, delay, ease: [0.16, 1, 0.3, 1]}}
+      transition={{duration: 0.76, delay, ease: [0.22, 1, 0.36, 1]}}
       className={`block ${className}`}
     >
       {children}
@@ -500,9 +574,9 @@ export function ScrollFadeUp({
   return (
     <motion.div
       ref={ref}
-      initial={{opacity: 0, y: yOffset}}
-      animate={isInView ? {opacity: 1, y: 0} : {opacity: 0, y: yOffset}}
-      transition={{duration: 0.74, delay, ease: STAGGER_EASE}}
+      initial={{opacity: 0, y: yOffset, scale: 0.985}}
+      animate={isInView ? {opacity: 1, y: 0, scale: 1} : {opacity: 0, y: yOffset, scale: 0.985}}
+      transition={{duration: 0.82, delay, ease: [0.22, 1, 0.36, 1]}}
       className={className}
     >
       {children}
@@ -524,10 +598,10 @@ export function ScrollCinemaStage({children, className = ''}: ScrollCinemaStageP
     target: ref,
     offset: ['start end', 'center center'],
   });
-  const smooth = useSpring(scrollYProgress, {stiffness: 110, damping: 24});
+  const smooth = useSpring(scrollYProgress, {stiffness: 95, damping: 24, mass: 0.5});
   const y = useTransform(smooth, [0, 1], [38, 0]);
-  const scale = useTransform(smooth, [0, 1], [0.95, 1]);
-  const rotateX = useTransform(smooth, [0, 1], [5, 0]);
+  const scale = useTransform(smooth, [0, 1], [0.955, 1]);
+  const rotateX = useTransform(smooth, [0, 1], [4.5, 0]);
 
   return (
     <div ref={ref} style={{perspective: 1200}} className={`relative ${className}`}>
@@ -693,13 +767,13 @@ export function ClipRevealFrame({children, className = '', delay = 0}: ClipRevea
   return (
     <motion.div
       ref={ref}
-      initial={{clipPath: 'inset(12% 0% 12% 0% round 16px)', opacity: 0.35, scale: 0.96}}
+      initial={{clipPath: 'inset(10% 0% 10% 0% round 16px)', opacity: 0.2, scale: 0.965}}
       animate={
         isInView
           ? {clipPath: 'inset(0% 0% 0% 0% round 16px)', opacity: 1, scale: 1}
-          : {clipPath: 'inset(12% 0% 12% 0% round 16px)', opacity: 0.35, scale: 0.96}
+          : {clipPath: 'inset(10% 0% 10% 0% round 16px)', opacity: 0.2, scale: 0.965}
       }
-      transition={{duration: 0.85, delay, ease: [0.16, 1, 0.3, 1]}}
+      transition={{duration: 0.92, delay, ease: [0.22, 1, 0.36, 1]}}
       className={className}
     >
       {children}

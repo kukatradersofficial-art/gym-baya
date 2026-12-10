@@ -131,7 +131,12 @@ function MetricCounter({
   }, [animateCount, count, delayIndex, isInView, target]);
 
   const content = (
-    <div ref={ref} className="p-6 sm:p-7">
+    <motion.div
+      ref={ref}
+      whileHover={{y: -3}}
+      transition={{type: 'spring', stiffness: 360, damping: 24}}
+      className="p-6 sm:p-7 transition-colors duration-300 hover:bg-white/[0.02]"
+    >
       <motion.div
         variants={animateCount ? undefined : staggerFadeUpVariants}
         initial={animateCount ? {opacity: 1, y: 0} : undefined}
@@ -151,7 +156,7 @@ function MetricCounter({
         </div>
         <div className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{sublabel}</div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 
   if (animateCount) {
@@ -252,7 +257,9 @@ export function FacilitySection() {
                     variants={staggerFadeUpVariants}
                     data-cursor="VIEW"
                     data-gloss="true"
-                    whileTap={{scale: 0.985}}
+                    whileHover={isActive ? undefined : {x: 5}}
+                    whileTap={{scale: 0.975}}
+                    transition={{type: 'spring', stiffness: 360, damping: 24}}
                     onClick={() => setActiveIdx(idx)}
                     className={`gloss-interactive relative w-full text-left px-4 py-5 transition-colors duration-200 cursor-pointer ${
                       isActive ? 'bg-[#141418]' : 'bg-transparent hover:bg-white/[0.03]'
@@ -342,7 +349,21 @@ export function FacilitySection() {
               initial="hidden"
               whileInView="visible"
               viewport={STAGGER_VIEWPORT}
-              className="gloss-surface relative h-[360px] sm:h-[440px] lg:h-full min-h-[440px] w-full rounded-2xl overflow-hidden border border-white/[0.11]"
+              drag="x"
+              dragConstraints={{left: 0, right: 0}}
+              dragElastic={0.16}
+              onDragStart={() => setPaused(true)}
+              onDragEnd={(_, info) => {
+                setPaused(false);
+                if (info.offset.x < -45 || info.velocity.x < -300) {
+                  setActiveIdx((prev) => (prev + 1) % FACILITY_CHAPTERS.length);
+                } else if (info.offset.x > 45 || info.velocity.x > 300) {
+                  setActiveIdx(
+                    (prev) => (prev - 1 + FACILITY_CHAPTERS.length) % FACILITY_CHAPTERS.length
+                  );
+                }
+              }}
+              className="gloss-surface relative h-[360px] sm:h-[440px] lg:h-full min-h-[440px] w-full rounded-2xl overflow-hidden border border-white/[0.11] hover:border-white/[0.24] transition-colors duration-300 touch-pan-y cursor-grab active:cursor-grabbing"
             >
               <ParallaxImageFrame intensity={8} className="w-full h-full">
                 <AnimatePresence mode="wait">
@@ -358,9 +379,13 @@ export function FacilitySection() {
                       src={chapter.image}
                       alt={chapter.imageAlt}
                       loading="lazy"
-                      className={`w-full h-full object-cover ${chapter.imagePosition ?? 'object-center'}`}
+                      className={`w-full h-full ${
+                        chapter.contain ? 'object-contain bg-[#0A0A0C] px-2 pb-16 pt-12' : 'object-cover'
+                      } ${chapter.imagePosition ?? 'object-center'} ${
+                        chapter.isOwner ? 'transition-transform duration-700 ease-out hover:scale-[1.03]' : ''
+                      }`}
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/20 to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
                   </motion.div>
                 </AnimatePresence>
               </ParallaxImageFrame>
@@ -414,6 +439,8 @@ export function FacilitySection() {
               decimals={1}
               suffix=" ★"
               accentClass="text-[#FACC15]"
+              animateCount
+              delayIndex={0}
               label="Google Rating"
               sublabel="Top-rated gym on Sri Shyla Road, Hiriyur"
             />
@@ -423,14 +450,17 @@ export function FacilitySection() {
               suffix=" Hrs"
               accentClass="text-[#38BDF8]"
               animateCount
-              delayIndex={0}
+              delayIndex={1}
               label="Daily Access"
               sublabel="Continuous 5 AM – 9 PM workouts (Mon–Sat)"
             />
             <MetricCounter
               target={6}
+              decimals={0}
               suffix=" Days"
               accentClass="text-[#FF4500]"
+              animateCount
+              delayIndex={2}
               label="Training Week"
               sublabel="Dedicated Sunday recovery & maintenance protocol"
             />
@@ -439,7 +469,7 @@ export function FacilitySection() {
               suffix="%"
               accentClass="text-[#22C55E]"
               animateCount
-              delayIndex={1}
+              delayIndex={3}
               label="Floor Guidance"
               sublabel="Personal coaching, strength & diet support"
             />

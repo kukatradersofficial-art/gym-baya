@@ -199,12 +199,13 @@ export function GoalPlannerSection() {
             <motion.button
               type="button"
               data-cursor="RESET"
-              whileHover={{scale: 1.03}}
+              whileHover={{y: -1, scale: 1.03}}
               whileTap={{scale: 0.95}}
+              transition={{type: 'spring', stiffness: 380, damping: 22}}
               onClick={handleReset}
-              className="gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full border border-white/15 hover:border-white/40 bg-[#121215] text-xs font-mono-tabular text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="group gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full border border-white/15 hover:border-white/45 bg-[#121215] text-xs font-mono-tabular text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <RotateCcw className="w-3.5 h-3.5 transition-transform duration-500 ease-out group-hover:-rotate-180" />
               <span>Reset</span>
             </motion.button>
           </ScrollFadeUp>
@@ -217,7 +218,7 @@ export function GoalPlannerSection() {
           {/* Left Interactive Controls (7 Columns — Upward Vertical Parallax + Scroll Reveal) */}
           <ParallaxLayer offset={22} className="lg:col-span-7">
             <ScrollFadeUp delay={0.06} yOffset={34} className="h-full">
-              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] p-6 sm:p-8 space-y-7">
+              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] hover:border-white/[0.2] hover:shadow-[0_24px_64px_-24px_rgba(255,69,0,0.2)] transition-[border-color,box-shadow] duration-500 p-6 sm:p-8 space-y-7">
               {/* Shared-Layout Gliding Goal Selector */}
               <div>
                 <label className="block font-mono-tabular text-xs text-[#A1A1AA] mb-3">
@@ -402,7 +403,7 @@ export function GoalPlannerSection() {
           {/* Right Live Telemetry Readout (5 Columns — Opposing Vertical Parallax + Scroll Reveal) */}
           <ParallaxLayer offset={-22} className="lg:col-span-5">
             <ScrollFadeUp delay={0.16} yOffset={34} className="h-full">
-              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] p-6 sm:p-8 flex flex-col justify-between">
+              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] hover:border-white/[0.22] hover:shadow-[0_24px_64px_-24px_rgba(56,189,248,0.18)] transition-[border-color,box-shadow] duration-500 p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-3.5">
                   <span className="font-mono-tabular text-xs text-[#A1A1AA]">Daily Target</span>
@@ -527,9 +528,18 @@ export function GoalPlannerSection() {
                 {/* Matched Track */}
                 <div className="mt-6 pt-4 border-t border-white/[0.08] flex items-baseline justify-between gap-4">
                   <span className="font-mono-tabular text-[11px] text-[#71717A]">Matched Track</span>
-                  <span className="font-display text-base font-semibold text-white text-right">
-                    {results.recommendedTrack}
-                  </span>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={results.recommendedTrack}
+                      initial={{opacity: 0, y: 6}}
+                      animate={{opacity: 1, y: 0}}
+                      exit={{opacity: 0, y: -6}}
+                      transition={{duration: 0.25, ease: [0.22, 1, 0.36, 1]}}
+                      className="font-display text-base font-semibold text-white text-right"
+                    >
+                      {results.recommendedTrack}
+                    </motion.span>
+                  </AnimatePresence>
                 </div>
               </div>
 
@@ -542,12 +552,13 @@ export function GoalPlannerSection() {
                     rel="noopener noreferrer"
                     onClick={handleSendPlanClick}
                     data-cursor={planSent ? 'SENT' : 'SEND'}
-                    whileHover={{scale: 1.02}}
+                    whileHover={{y: -2, scale: 1.02}}
                     whileTap={{scale: 0.96}}
-                    className={`btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[50px] px-6 py-3 rounded-full text-white text-xs sm:text-sm font-semibold transition-colors duration-200 text-center ${
+                    transition={{type: 'spring', stiffness: 380, damping: 22}}
+                    className={`group btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[50px] px-6 py-3 rounded-full text-white text-xs sm:text-sm font-semibold transition-all duration-200 text-center ${
                       planSent
                         ? 'bg-[#18181C] border border-[#FF4500]/75'
-                        : 'bg-[#FF4500] hover:bg-[#E63E00]'
+                        : 'bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_14px_30px_-10px_rgba(255,69,0,0.6)]'
                     }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -573,7 +584,7 @@ export function GoalPlannerSection() {
                           className="inline-flex items-center gap-2"
                         >
                           <span>Send Plan to Coach on WhatsApp</span>
-                          <ArrowUpRight className="w-4 h-4 shrink-0" />
+                          <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                         </motion.span>
                       )}
                     </AnimatePresence>

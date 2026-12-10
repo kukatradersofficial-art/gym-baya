@@ -113,50 +113,70 @@ export function NutritionSection() {
 
                   {/* Macro Metrics Grid */}
                   <div className="mt-6 grid grid-cols-2 gap-3">
-                    <div className="rounded-xl border border-white/[0.08] bg-[#0A0A0C]/80 p-3.5">
+                    <motion.div
+                      whileHover={{y: -3, scale: 1.015}}
+                      transition={{type: 'spring', stiffness: 360, damping: 24}}
+                      className="group rounded-xl border border-white/[0.08] hover:border-[#FF4500]/45 bg-[#0A0A0C]/80 p-3.5 transition-colors duration-250"
+                    >
                       <span className="inline-flex items-center gap-1.5 font-mono-tabular text-[11px] text-[#A1A1AA]">
-                        <Flame className="w-3.5 h-3.5 text-[#FF4500]" />
+                        <Flame className="w-3.5 h-3.5 text-[#FF4500] transition-transform duration-250 group-hover:scale-115" />
                         <span>Calories</span>
                       </span>
                       <p className="mt-1 font-mono-tabular text-base sm:text-lg font-semibold text-white">
                         {activePlan.caloriesTarget}
                       </p>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.08] bg-[#0A0A0C]/80 p-3.5">
+                    </motion.div>
+                    <motion.div
+                      whileHover={{y: -3, scale: 1.015}}
+                      transition={{type: 'spring', stiffness: 360, damping: 24}}
+                      className="rounded-xl border border-white/[0.08] hover:border-[#F59E0B]/45 bg-[#0A0A0C]/80 p-3.5 transition-colors duration-250"
+                    >
                       <span className="block font-mono-tabular text-[11px] text-[#F59E0B]">
                         Daily Protein
                       </span>
                       <p className="mt-1 font-mono-tabular text-base sm:text-lg font-semibold text-white">
                         {activePlan.proteinTarget}
                       </p>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.08] bg-[#0A0A0C]/80 p-3.5">
+                    </motion.div>
+                    <motion.div
+                      whileHover={{y: -3, scale: 1.015}}
+                      transition={{type: 'spring', stiffness: 360, damping: 24}}
+                      className="rounded-xl border border-white/[0.08] hover:border-[#38BDF8]/45 bg-[#0A0A0C]/80 p-3.5 transition-colors duration-250"
+                    >
                       <span className="block font-mono-tabular text-[11px] text-[#38BDF8]">
                         Complex Carbs
                       </span>
                       <p className="mt-1 font-mono-tabular text-base font-semibold text-white">
                         {activePlan.carbsTarget}
                       </p>
-                    </div>
-                    <div className="rounded-xl border border-white/[0.08] bg-[#0A0A0C]/80 p-3.5">
+                    </motion.div>
+                    <motion.div
+                      whileHover={{y: -3, scale: 1.015}}
+                      transition={{type: 'spring', stiffness: 360, damping: 24}}
+                      className="rounded-xl border border-white/[0.08] hover:border-[#22C55E]/45 bg-[#0A0A0C]/80 p-3.5 transition-colors duration-250"
+                    >
                       <span className="block font-mono-tabular text-[11px] text-[#22C55E]">
                         Healthy Fats
                       </span>
                       <p className="mt-1 font-mono-tabular text-base font-semibold text-white">
                         {activePlan.fatsTarget}
                       </p>
-                    </div>
+                    </motion.div>
                   </div>
 
-                  <div className="mt-4 rounded-xl border border-white/[0.08] bg-[#0A0A0C]/70 px-4 py-3 flex items-center justify-between gap-3">
+                  <motion.div
+                    whileHover={{y: -2}}
+                    transition={{type: 'spring', stiffness: 360, damping: 24}}
+                    className="group mt-4 rounded-xl border border-white/[0.08] hover:border-[#38BDF8]/40 bg-[#0A0A0C]/70 px-4 py-3 flex items-center justify-between gap-3 transition-colors duration-250"
+                  >
                     <span className="inline-flex items-center gap-2 font-mono-tabular text-xs text-[#D4D4D8]">
-                      <Droplets className="w-4 h-4 text-[#38BDF8]" />
+                      <Droplets className="w-4 h-4 text-[#38BDF8] transition-transform duration-250 group-hover:scale-115" />
                       <span>Daily Hydration</span>
                     </span>
                     <span className="font-mono-tabular text-xs font-semibold text-white">
                       {activePlan.hydrationTarget}
                     </span>
-                  </div>
+                  </motion.div>
                 </div>
 
                 <div className="mt-7 pt-5 border-t border-white/[0.08]">
@@ -166,12 +186,13 @@ export function NutritionSection() {
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor="DIET"
-                      whileHover={{scale: 1.02}}
+                      whileHover={{y: -2, scale: 1.02}}
                       whileTap={{scale: 0.96}}
-                      className="btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-full bg-[#FF4500] hover:bg-[#E63E00] text-white text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap"
+                      transition={{type: 'spring', stiffness: 380, damping: 22}}
+                      className="group btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-full bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_14px_30px_-10px_rgba(255,69,0,0.6)] text-white text-xs sm:text-sm font-semibold transition-[background-color,box-shadow] duration-200 whitespace-nowrap"
                     >
                       <span>Get Custom Chart on WhatsApp</span>
-                      <ArrowUpRight className="w-4 h-4 shrink-0" />
+                      <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                     </motion.a>
                   </Magnetic>
                   <p className="mt-2.5 text-[11px] font-mono-tabular text-[#71717A] text-center">
@@ -197,12 +218,12 @@ export function NutritionSection() {
                   {activePlan.meals.map((meal, mIdx) => (
                     <motion.div
                       key={meal.timing}
-                      initial={{opacity: 0, x: -12}}
+                      initial={{opacity: 0, x: -16}}
                       animate={{opacity: 1, x: 0}}
+                      whileHover={{x: 6}}
                       transition={{
-                        delay: mIdx * 0.055,
-                        duration: 0.4,
-                        ease: STAGGER_EASE,
+                        opacity: {delay: mIdx * 0.06, duration: 0.45, ease: STAGGER_EASE},
+                        x: {type: 'spring', stiffness: 320, damping: 26},
                       }}
                       className={`p-5 sm:px-6 sm:py-5 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-6 ${
                         MEAL_SLOT_BACKGROUNDS[mIdx % MEAL_SLOT_BACKGROUNDS.length]
