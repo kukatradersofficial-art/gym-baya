@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import express, {type Request, type Response} from 'express';
 import {GoogleGenAI, Type} from '@google/genai';
@@ -386,10 +387,15 @@ async function createServer() {
     })
   );
 
+  const httpServer = http.createServer(app);
+
   if (!IS_PRODUCTION) {
     const {createServer: createViteServer} = await import('vite');
     const vite = await createViteServer({
-      server: {middlewareMode: true},
+      server: {
+        middlewareMode: true,
+        ws: {server: httpServer},
+      },
       appType: 'spa',
     });
     app.use(vite.middlewares);
@@ -406,7 +412,7 @@ async function createServer() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
+  httpServer.listen(PORT, '0.0.0.0', () => {
     console.log(`MAX FITNESS HIRIYUR server running on http://0.0.0.0:${PORT}`);
   });
 }
