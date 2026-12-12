@@ -1023,9 +1023,18 @@ function ActiveSectionFlowingLines({
     respectReducedMotion: false,
   });
   const canHover = useCanHoverPointer();
-  const {smoothProgress} = useTrackedScrollProgress(containerRef, 'section', SCROLL_SPRING_AMBIENT);
+  const perfTier = usePerformanceTier();
+  const isLite = perfTier === 'lite';
+  // On lite tier, ambient decorative lines/watermarks continue gliding smoothly on GPU CSS animations
+  // without 7+ per-frame JS inline style writes per section; upgrades automatically restore scroll-linked parallax.
+  const {smoothProgress} = useTrackedScrollProgress(
+    containerRef,
+    'section',
+    SCROLL_SPRING_AMBIENT,
+    !isLite
+  );
 
-  const depthScale = canHover ? 1 : 0.65;
+  const depthScale = isLite ? 0 : canHover ? 1 : 0.65;
   // Smooth, noticeable scroll-linked vertical parallax for decorative lines and ambient orbs
   const waveY = useTransform(smoothProgress, [0, 1], [-54 * depthScale, 54 * depthScale], {clamp: true});
   const counterWaveY = useTransform(smoothProgress, [0, 1], [54 * depthScale, -54 * depthScale], {clamp: true});
@@ -1046,7 +1055,7 @@ function ActiveSectionFlowingLines({
   const preset = watermark ? WATERMARK_DEPTH_PRESETS[watermark.toUpperCase()] : undefined;
   const midTrackText = preset?.mid ?? (watermark ? `${watermark} · MAX FITNESS HIRIYUR` : undefined);
   const nearTrackText = preset?.near ?? (watermark ? `MAX FITNESS · ${watermark} · HIRIYUR` : undefined);
-  const emberSpecs = [
+  const allEmberSpecs = [
     {left: '11%', bottom: '8%', size: 3.5, delay: '0s', duration: '17s'},
     {left: '27%', bottom: '18%', size: 3, delay: '-4s', duration: '20s'},
     {left: '48%', bottom: '6%', size: 4, delay: '-7s', duration: '18s'},
@@ -1054,6 +1063,7 @@ function ActiveSectionFlowingLines({
     {left: '84%', bottom: '10%', size: 3.5, delay: '-6s', duration: '19s'},
     {left: '92%', bottom: '24%', size: 3, delay: '-9s', duration: '20s'},
   ];
+  const emberSpecs = isLite ? allEmberSpecs.slice(0, 4) : allEmberSpecs;
 
   return (
     <div
@@ -2431,6 +2441,23 @@ export function ClipRevealFrame({children, className = '', delay = 0}: ClipRevea
     rootMargin: '0px 0px -6% 0px',
     once: true,
   });
+  const perfTier = usePerformanceTier();
+  const isLite = perfTier === 'lite';
+
+  if (isLite) {
+    // Pure GPU transform + opacity reveal on lite tier (avoids per-frame clip-path software rasterization)
+    return (
+      <motion.div
+        ref={ref}
+        initial={{opacity: 0.45, scale: 1.02, y: 16}}
+        animate={isInView ? {opacity: 1, scale: 1, y: 0} : {opacity: 0.45, scale: 1.02, y: 16}}
+        transition={{duration: 0.85, delay, ease: STAGGER_EASE}}
+        className={className}
+      >
+        {children}
+      </motion.div>
+    );
+  }
 
   const hiddenClip = 'inset(10% 0% 0% 0% round 18px)';
 

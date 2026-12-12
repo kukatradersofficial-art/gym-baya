@@ -46,6 +46,7 @@ let bodyResizeObserver: ResizeObserver | null = null;
 
 let lastFrameTime = 0;
 let lastScrollY = 0;
+let latestScrollY = 0;
 let cachedDocHeight = 1;
 let cachedViewportHeight = 800;
 
@@ -55,6 +56,7 @@ let globalVelocityCurrent = 0;
 let globalVelocityVel = 0;
 let lastScrollEventTime = 0;
 let rawScrollVelocity = 0;
+let bodyResizeTimerId: number | null = null;
 
 function clamp01(value: number): number {
   if (!Number.isFinite(value) || value <= 0) return 0;
@@ -140,6 +142,7 @@ function measureAllNow() {
   measureRafId = null;
   if (typeof window === 'undefined') return;
   const scrollY = window.scrollY;
+  latestScrollY = scrollY;
   cachedViewportHeight = window.innerHeight || 800;
   cachedDocHeight = Math.max(
     cachedViewportHeight + 1,
@@ -193,8 +196,8 @@ function tick(now: number) {
   const dt = lastFrameTime === 0 ? 0.016 : Math.min(0.05, Math.max(0.004, rawDeltaMs / 1000));
   lastFrameTime = now;
 
-  // SINGLE DOM layout read per frame for the entire application
-  const scrollY = window.scrollY;
+  // ZERO DOM layout reads inside rAF: latestScrollY is captured in the pre-rAF passive scroll event!
+  const scrollY = latestScrollY;
   const vh = cachedViewportHeight;
   const dy = scrollY - lastScrollY;
   lastScrollY = scrollY;
@@ -208,9 +211,9 @@ function tick(now: number) {
   }
 
   const isLite = getPerformanceTier() === 'lite';
-  const restEps = isLite ? 0.0012 : 0.0004;
-  const velEps = isLite ? 0.006 : 0.002;
-  const emitEps = isLite ? 0.001 : 0.0003;
+  const restEps = isLite ? 0.0014 : 0.0004;
+  const velEps = isLite ? 0.008 : 0.002;
+  const emitEps = isLite ? 0.0012 : 0.0003;
 
   let anyMoving = false;
 
@@ -279,7 +282,7 @@ function tick(now: number) {
   }
 
   // 4. Update ONLY sections/stages near the current viewport (pure math, zero DOM reads!)
-  const margin = isLite ? 160 : 320;
+  const margin = isLite ? 140 : 320;
   const viewTop = scrollY - margin;
   const viewBottom = scrollY + vh + margin;
 
@@ -343,10 +346,13 @@ function scheduleTick() {
 function ensureEngineStarted() {
   if (isStarted || typeof window === 'undefined') return;
   isStarted = true;
-  lastScrollY = window.scrollY;
+  latestScrollY = window.scrollY;
+  lastScrollY = latestScrollY;
   cachedViewportHeight = window.innerHeight || 800;
 
   const onScroll = () => {
+    // Capture scrollY during passive scroll event (pre-rAF, before any style writes = zero forced layout!)
+    latestScrollY = window.scrollY;
     scheduleTick();
   };
 
@@ -356,7 +362,7 @@ function ensureEngineStarted() {
       resizeTimerId = null;
       scheduleMeasureAll();
       scheduleTick();
-    }, 120);
+    }, 150);
   };
 
   window.addEventListener('scroll', onScroll, {passive: true});
@@ -365,7 +371,11 @@ function ensureEngineStarted() {
 
   if (typeof ResizeObserver !== 'undefined' && document.body) {
     bodyResizeObserver = new ResizeObserver(() => {
-      scheduleMeasureAll();
+      if (bodyResizeTimerId !== null) window.clearTimeout(bodyResizeTimerId);
+      bodyResizeTimerId = window.setTimeout(() => {
+        bodyResizeTimerId = null;
+        scheduleMeasureAll();
+      }, 180);
     });
     bodyResizeObserver.observe(document.body);
   }

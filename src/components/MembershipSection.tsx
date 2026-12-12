@@ -393,7 +393,7 @@ function DesktopMembershipPricingCard({
                 WebkitMaskComposite: 'xor',
                 maskComposite: 'exclude',
               }}
-              className="pointer-events-none absolute -inset-[2px] rounded-[18px] blur-[4px]"
+              className="pointer-events-none absolute -inset-[2px] rounded-[18px]"
             />
 
             <motion.div
@@ -501,7 +501,7 @@ function MembershipTierGrid({
             </h3>
           </ParallaxText>
           {sectionLabel && (
-            <span className="font-mono-tabular text-xs font-semibold uppercase tracking-[0.14em] text-[#E50914]">
+            <span className="text-xs sm:text-sm font-bold italic tracking-[0.04em] text-[#E50914]">
               {sectionLabel}
             </span>
           )}
@@ -600,7 +600,7 @@ export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
         {/* Personal Trainer Durations Grid */}
         <MembershipTierGrid
           title="Personal Trainer"
-          sectionLabel="3 TRAINERS AVAILABLE"
+          sectionLabel="Personal Training Available"
           subtitle="30 Days · 60 Days · 100 Days"
           tiers={PERSONAL_TRAINER_TIERS}
           onEnquire={handleEnquire}

@@ -71,7 +71,7 @@ function InstagramCtaButton({variant = 'nav'}: {variant?: 'nav' | 'drawer'}) {
       {/* Subtle diagonal glass sheen on hover */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/2 -skew-x-[22deg] bg-gradient-to-r from-transparent via-white/[0.16] to-transparent opacity-0 transition-all duration-700 ease-out group-hover:left-[125%] group-hover:opacity-100"
+        className="pointer-events-none absolute inset-y-0 left-0 w-1/2 -translate-x-full -skew-x-[22deg] bg-gradient-to-r from-transparent via-white/[0.16] to-transparent opacity-0 transition-[transform,opacity] duration-700 ease-out group-hover:translate-x-[350%] group-hover:opacity-100"
       />
 
       {/* Refined top accent hairline */}
@@ -287,11 +287,11 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
-            initial={{opacity: 0, height: 0}}
-            animate={{opacity: 1, height: 'auto'}}
-            exit={{opacity: 0, height: 0}}
-            transition={{duration: 0.32, ease: [0.22, 1, 0.36, 1]}}
-            className="md:hidden overflow-hidden border-t border-white/[0.08] bg-[#0A0A0C]/98 backdrop-blur-xl px-6 py-6"
+            initial={{opacity: 0, y: -10}}
+            animate={{opacity: 1, y: 0}}
+            exit={{opacity: 0, y: -8}}
+            transition={{duration: 0.26, ease: [0.22, 1, 0.36, 1]}}
+            className="modal-backdrop-blur md:hidden overflow-hidden border-t border-white/[0.08] bg-[#0A0A0C]/98 backdrop-blur-xl px-6 py-6"
           >
             <motion.div
               initial={{opacity: 0, y: -8}}

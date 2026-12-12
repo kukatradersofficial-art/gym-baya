@@ -323,7 +323,7 @@ export function CinemaLookbookSection() {
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.22}}
-            className="fixed inset-0 z-[85] bg-[#0A0A0C]/92 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-8"
+            className="modal-backdrop-blur fixed inset-0 z-[85] bg-[#0A0A0C]/92 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-8"
             onClick={() => setLightboxIdx(null)}
           >
             <motion.div

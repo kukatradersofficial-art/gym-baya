@@ -1,8 +1,27 @@
 @import "tailwindcss";
 
+/* Metric-matched fallback fonts minimize CLS while Outfit & Plus Jakarta Sans stream on slow networks */
+@font-face {
+  font-family: "Outfit Fallback";
+  src: local("Arial"), local("Roboto"), local("Helvetica Neue");
+  size-adjust: 101%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Arial"), local("Roboto"), local("Helvetica Neue");
+  size-adjust: 102%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
 @theme {
-  --font-display: "Outfit", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Outfit Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
   --color-obsidian: #0A0A0C;
@@ -666,10 +685,11 @@ html[data-perf-tier="lite"] .gloss-surface {
     0 10px 24px rgba(0, 0, 0, 0.45);
 }
 
-html[data-perf-tier="lite"] [role="dialog"] .backdrop-blur-md {
+html[data-perf-tier="lite"] [role="dialog"] .backdrop-blur-md,
+html[data-perf-tier="lite"] .modal-backdrop-blur {
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background-color: rgba(7, 7, 9, 0.92);
+  background-color: rgba(7, 7, 9, 0.94);
 }
 
 html[data-perf-tier="lite"] .animate-cinema-pan,

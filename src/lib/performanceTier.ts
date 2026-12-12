@@ -15,14 +15,17 @@ type NavigatorWithHints = Navigator & {
 };
 
 let currentTier: PerformanceTier = 'high';
+let baselineTier: PerformanceTier = 'high';
 let initialized = false;
 const listeners = new Set<() => void>();
 
 // Rolling frame-time telemetry window so struggling devices automatically adapt
-// based on REAL observed frame pacing rather than User-Agent assumptions.
+// AND restore richer effects if sustained smooth rendering returns.
 let slowFrameStreak = 0;
+let fastFrameStreak = 0;
 let totalSampledScrollFrames = 0;
 let slowSampledScrollFrames = 0;
+let dynamicallyDowngraded = false;
 
 function applyTierAttribute(tier: PerformanceTier) {
   if (typeof document !== 'undefined' && document.documentElement) {
@@ -37,7 +40,7 @@ function setTier(next: PerformanceTier) {
   listeners.forEach((cb) => cb());
 }
 
-function detectInitialTier(): PerformanceTier {
+function detectHardwareBaselineTier(): PerformanceTier {
   if (typeof window === 'undefined' || typeof navigator === 'undefined') {
     return 'balanced';
   }
@@ -56,8 +59,8 @@ function detectInitialTier(): PerformanceTier {
   const isTouchViewport =
     window.matchMedia?.('(hover: none) and (pointer: coarse)').matches || window.innerWidth < 768;
 
-  // Low-RAM (2GB–4GB), low-core, Save-Data, or 2G/3G devices immediately get lighter compositing
-  // while retaining ALL scroll-linked parallax, floating lines, and interactive motion.
+  // Low-RAM (2GB–4GB), low-core mobile, Save-Data, or 2G/3G start on 'lite' compositing
+  // while preserving ALL scroll-linked parallax, floating lines, and interactive motion.
   if (
     saveData ||
     isSlowNet ||
@@ -77,7 +80,8 @@ function detectInitialTier(): PerformanceTier {
 export function initPerformanceTier(): PerformanceTier {
   if (initialized) return currentTier;
   initialized = true;
-  currentTier = detectInitialTier();
+  baselineTier = detectHardwareBaselineTier();
+  currentTier = baselineTier;
   applyTierAttribute(currentTier);
 
   if (typeof window !== 'undefined') {
@@ -85,9 +89,24 @@ export function initPerformanceTier(): PerformanceTier {
     const conn = nav.connection || nav.mozConnection || nav.webkitConnection;
     if (conn && 'addEventListener' in conn && typeof (conn as EventTarget).addEventListener === 'function') {
       (conn as EventTarget).addEventListener('change', () => {
-        const next = detectInitialTier();
-        if (next === 'lite') setTier('lite');
+        baselineTier = detectHardwareBaselineTier();
+        if (baselineTier === 'lite') {
+          dynamicallyDowngraded = false;
+          setTier('lite');
+        } else if (!dynamicallyDowngraded) {
+          setTier(baselineTier);
+        }
       });
+    }
+
+    const reducedMql = window.matchMedia?.('(prefers-reduced-motion: reduce)');
+    if (reducedMql) {
+      const onReducedChange = () => {
+        baselineTier = detectHardwareBaselineTier();
+        dynamicallyDowngraded = false;
+        setTier(baselineTier);
+      };
+      reducedMql.addEventListener('change', onReducedChange);
     }
   }
 
@@ -96,18 +115,39 @@ export function initPerformanceTier(): PerformanceTier {
 
 /**
  * Called by scrollEngine during active scrolling with real rAF delta ms.
- * If a device consistently exceeds a 34ms frame budget (~<30 FPS) during real scrolling,
- * automatically steps down to 'lite' compositing while keeping all parallax motion active.
+ * - Steps down to 'lite' compositing if a device sustains slow scroll frames (>36ms).
+ * - Restores back to baselineTier ('balanced'/'high') if sustained smooth frames (<20ms) return
+ *   when the downgrade was triggered dynamically (never overrides prefers-reduced-motion or Save-Data).
  */
 export function reportScrollFrameDelta(deltaMs: number) {
-  if (currentTier === 'lite') return;
   // Ignore tab-switch, idle pauses, or isolated chunk-hydration pauses (> 120ms)
   if (deltaMs <= 0 || deltaMs > 120) return;
+
+  if (currentTier === 'lite') {
+    // Allow hysteresis-based restoration when performance genuinely recovers
+    if (dynamicallyDowngraded && baselineTier !== 'lite') {
+      if (deltaMs <= 20) {
+        fastFrameStreak += 1;
+        if (fastFrameStreak >= 45) {
+          dynamicallyDowngraded = false;
+          fastFrameStreak = 0;
+          slowFrameStreak = 0;
+          totalSampledScrollFrames = 0;
+          slowSampledScrollFrames = 0;
+          setTier(baselineTier);
+        }
+      } else if (deltaMs > 30) {
+        fastFrameStreak = 0;
+      }
+    }
+    return;
+  }
 
   totalSampledScrollFrames += 1;
   if (deltaMs > 36) {
     slowFrameStreak += 1;
     slowSampledScrollFrames += 1;
+    fastFrameStreak = 0;
   } else {
     slowFrameStreak = Math.max(0, slowFrameStreak - 1);
   }
@@ -122,6 +162,8 @@ export function reportScrollFrameDelta(deltaMs: number) {
     slowFrameStreak >= streakLimit ||
     (totalSampledScrollFrames >= sampleMin && slowSampledScrollFrames / totalSampledScrollFrames > 0.6)
   ) {
+    dynamicallyDowngraded = true;
+    fastFrameStreak = 0;
     setTier('lite');
   }
 }
