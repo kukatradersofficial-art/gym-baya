@@ -6,8 +6,12 @@ import {
   AnimatedHeading,
   ArchitecturalRule,
   ParallaxLayer,
+  ParallaxText,
   RevealLine,
   STAGGER_EASE,
+  ScrollCinemaStage,
+  SectionFlowingLines,
+  SectionReveal,
   useIntersectionObserver,
 } from './CinematicEffects';
 
@@ -18,11 +22,23 @@ interface LocationSectionProps {
 export function LocationSection({liveStatus}: LocationSectionProps) {
   const [copied, setCopied] = useState(false);
 
-  const {ref: sectionGridRef, isInView: gridInView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.04,
-    rootMargin: '0px 0px -2% 0px',
-    once: true,
+  const {ref: sectionRef, isInView: isLocationNearView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '200px 0px',
+    once: false,
+    respectReducedMotion: false,
   });
+
+  const {
+    ref: sectionGridRef,
+    isInView: gridInView,
+    enterFrom: gridEnterFrom,
+  } = useIntersectionObserver<HTMLDivElement>({
+    threshold: 0.06,
+    rootMargin: '0px 0px -6% 0px',
+    once: false,
+  });
+  const cardHiddenY = gridEnterFrom === 'top' ? -18 : 18;
 
   const handleCopyAddress = useCallback(async () => {
     try {
@@ -49,19 +65,25 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
   return (
     <section
       id="location"
-      className="relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
+      ref={sectionRef}
+      className={`relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+        isLocationNearView ? '' : 'offscreen-paused'
+      }`}
     >
+      <SectionFlowingLines variant="cool" watermark="HIRIYUR" />
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 right-[-10%] w-[420px] h-[420px] rounded-full bg-[#38BDF8]/[0.06] blur-[120px]"
       />
 
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 relative z-10">
-        {/* Heading powered by IntersectionObserver + Framer Motion */}
+      <SectionReveal className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Heading powered by IntersectionObserver + Framer Motion + Floating Typography */}
         <AnimatedHeading className="max-w-2xl">
-          <p className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
-            <span className="text-[#FF4500]">07.</span> Location &amp; Operating Hours
-          </p>
+          <ParallaxText speed="kicker-up" as="span">
+            <p className="animate-text-kicker font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
+              <span className="text-[#E50914]">07.</span> Location &amp; Operating Hours
+            </p>
+          </ParallaxText>
           <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
             <RevealLine>Find us in</RevealLine>
             <RevealLine delay={0.08} className="text-[#A1A1AA]">
@@ -72,27 +94,29 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* Two-Column Liquid Glass Split: Club Address & Direct Actions | Monday–Sunday Operating Hours */}
-        <div
-          ref={sectionGridRef}
-          className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
-        >
+        {/* Two-Column Liquid Glass Split with 3D Scroll Cinema Stage */}
+        <ScrollCinemaStage className="mt-10">
+          <div
+            ref={sectionGridRef}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+          >
           {/* Left 5 Columns: Address & Direct Contact Actions */}
-          <ParallaxLayer offset={16} className="lg:col-span-5">
+          <ParallaxLayer offset={64} surfX={22} className="lg:col-span-5">
             <motion.div
-              initial={{opacity: 0, x: -24, y: 24, scale: 0.97}}
+              initial={{opacity: 0, y: cardHiddenY, scale: 0.988}}
               animate={
                 gridInView
-                  ? {opacity: 1, x: 0, y: 0, scale: 1}
-                  : {opacity: 0, x: -24, y: 24, scale: 0.97}
+                  ? {opacity: 1, y: 0, scale: 1}
+                  : {opacity: 0, y: cardHiddenY, scale: 0.988}
               }
-              whileHover={{y: -4}}
+              whileHover={{y: -4, scale: 1.008}}
               transition={{
-                duration: 0.78,
+                duration: 0.95,
                 ease: STAGGER_EASE,
-                y: {type: 'spring', stiffness: 280, damping: 24},
+                y: {type: 'spring', stiffness: 190, damping: 24},
+                scale: {type: 'spring', stiffness: 190, damping: 24},
               }}
-              className="group liquid-glass liquid-glass-sheen h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#38BDF8]/45 hover:shadow-[0_24px_60px_-20px_rgba(56,189,248,0.2)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
+              className="group liquid-glass liquid-glass-sheen animate-float-a hover-float-pause h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#38BDF8]/55 hover:shadow-[0_28px_68px_-20px_rgba(56,189,248,0.26)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.09]">
@@ -106,15 +130,21 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   </span>
                 </div>
 
-                <h3 className="mt-5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                  {GYM_INFO.fullBrandName}
-                </h3>
+                <ParallaxText speed="split-top">
+                  <h3 className="mt-5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    <span className="text-[#E50914]">MAX</span>{' '}
+                    <span className="text-white">FITNESS</span>{' '}
+                    <span className="text-white/90">HIRIYUR</span>
+                  </h3>
+                </ParallaxText>
 
-                <address className="mt-3 not-italic text-base sm:text-lg leading-relaxed text-[#E4E4E7]">
-                  {GYM_INFO.addressShort}
-                  <br />
-                  <span className="text-[#A1A1AA]">{GYM_INFO.addressCity}</span>
-                </address>
+                <ParallaxText speed="split-bottom">
+                  <address className="mt-3 not-italic text-base sm:text-lg leading-relaxed text-[#E4E4E7]">
+                    {GYM_INFO.addressShort}
+                    <br />
+                    <span className="text-[#A1A1AA]">{GYM_INFO.addressCity}</span>
+                  </address>
+                </ParallaxText>
 
                 <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#A1A1AA]">
                   Visit Coach {GYM_INFO.coachName} directly on Sri Shyla Road near Jain Temple Road
@@ -182,23 +212,24 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
           </ParallaxLayer>
 
           {/* Right 7 Columns: Monday–Sunday IST Operating Hours (Timing) */}
-          <ParallaxLayer offset={-16} className="lg:col-span-7">
+          <ParallaxLayer offset={-62} surfX={-22} className="lg:col-span-7">
             <motion.div
               id="schedule"
-              initial={{opacity: 0, x: 24, y: 24, scale: 0.97}}
+              initial={{opacity: 0, y: cardHiddenY, scale: 0.988}}
               animate={
                 gridInView
-                  ? {opacity: 1, x: 0, y: 0, scale: 1}
-                  : {opacity: 0, x: 24, y: 24, scale: 0.97}
+                  ? {opacity: 1, y: 0, scale: 1}
+                  : {opacity: 0, y: cardHiddenY, scale: 0.988}
               }
-              whileHover={{y: -4}}
+              whileHover={{y: -4, scale: 1.008}}
               transition={{
-                duration: 0.78,
+                duration: 0.95,
                 delay: 0.08,
                 ease: STAGGER_EASE,
-                y: {type: 'spring', stiffness: 280, damping: 24},
+                y: {type: 'spring', stiffness: 190, damping: 24},
+                scale: {type: 'spring', stiffness: 190, damping: 24},
               }}
-              className="group liquid-glass liquid-glass-sheen scroll-mt-24 h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#F59E0B]/45 hover:shadow-[0_24px_60px_-20px_rgba(245,158,11,0.18)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
+              className="group liquid-glass liquid-glass-sheen animate-float-b hover-float-pause scroll-mt-24 h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#F59E0B]/55 hover:shadow-[0_28px_68px_-20px_rgba(245,158,11,0.24)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
             >
               <div>
                 <motion.div
@@ -226,14 +257,14 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                     return (
                       <motion.div
                         key={row.day}
-                        initial={{opacity: 0, x: -16}}
-                        animate={gridInView ? {opacity: 1, x: 0} : {opacity: 0, x: -16}}
+                        initial={{opacity: 0, y: 8}}
+                        animate={gridInView ? {opacity: 1, y: 0} : {opacity: 0, y: 8}}
                         transition={{
-                          delay: 0.2 + rIdx * 0.055,
-                          duration: 0.48,
+                          delay: 0.16 + rIdx * 0.05,
+                          duration: 0.65,
                           ease: STAGGER_EASE,
                         }}
-                        whileHover={{x: 4}}
+                        whileHover={{x: 2}}
                         className={`px-3.5 py-3 flex items-center justify-between gap-4 text-sm transition-colors hover:bg-white/[0.04] ${
                           isToday ? 'bg-white/[0.07] text-white font-medium' : 'text-[#A1A1AA]'
                         }`}
@@ -274,8 +305,9 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
               </motion.p>
             </motion.div>
           </ParallaxLayer>
-        </div>
-      </div>
+          </div>
+        </ScrollCinemaStage>
+      </SectionReveal>
     </section>
   );
 }

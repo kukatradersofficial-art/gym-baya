@@ -3,12 +3,11 @@ import {
   motion,
   useMotionTemplate,
   useMotionValue,
-  useReducedMotion,
   useSpring,
   useTransform,
   type Variants,
 } from 'motion/react';
-import {ArrowUpRight, Check} from 'lucide-react';
+import {ArrowUpRight} from 'lucide-react';
 import {
   PERSONAL_TRAINER_TIERS,
   STRENGTH_TRAINING_TIERS,
@@ -16,20 +15,32 @@ import {
   type MembershipTier,
 } from '../data/gymData';
 import {
+  AnimatedHeading,
   ArchitecturalRule,
   ParallaxLayer,
+  ParallaxText,
+  RevealLine,
   STAGGER_VIEWPORT,
+  ScrollCinemaStage,
+  ScrollSlideIn,
+  SectionFlowingLines,
+  SectionReveal,
   staggerContainerVariants,
   staggerFadeUpVariants,
+  useCanHoverPointer,
+  useIntersectionObserver,
 } from './CinematicEffects';
+import {EnquiryModal} from './EnquiryModal';
 
 interface MembershipSectionProps {
   onOpenTrialModal: () => void;
 }
 
-const TIER_OFFSETS = [20, -14, 24];
+const TIER_OFFSETS = [78, -74, 78];
+const TIER_SURF_X = [36, 0, -36];
+const TIER_FLOAT_CLASSES = ['animate-float-a', 'animate-float-b', 'animate-float-c'];
 
-const TILT_SPRING = {stiffness: 220, damping: 24, mass: 0.6};
+const TILT_SPRING = {stiffness: 140, damping: 26, mass: 0.7};
 const ENTRY_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const pricingGridVariants: Variants = {
@@ -42,53 +53,68 @@ const pricingGridVariants: Variants = {
   },
 };
 
-const pricingCardEntryVariants: Variants = {
+const pricingCardDesktopVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 44,
-    scale: 0.94,
-    rotateX: 8,
-    filter: 'blur(6px)',
+    y: 22,
+    scale: 0.985,
   },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    rotateX: 0,
-    filter: 'blur(0px)',
     transition: {
-      duration: 0.85,
+      duration: 0.95,
       ease: ENTRY_EASE,
-      staggerChildren: 0.045,
-      delayChildren: 0.14,
+      staggerChildren: 0.05,
+      delayChildren: 0.1,
     },
   },
 };
 
-const pricingReducedEntryVariants: Variants = {
-  hidden: {opacity: 0, y: 12},
+const pricingCardEntryVariants: Variants = {
+  hidden: {
+    opacity: 0,
+    y: 22,
+    scale: 0.985,
+  },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {duration: 0.45, ease: ENTRY_EASE},
+    scale: 1,
+    transition: {
+      duration: 0.92,
+      ease: ENTRY_EASE,
+      staggerChildren: 0.05,
+      delayChildren: 0.1,
+    },
   },
 };
 
 const pricingItemVariants: Variants = {
-  hidden: {opacity: 0, y: 12},
+  hidden: {opacity: 0, y: 10},
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.52,
+      duration: 0.65,
       ease: ENTRY_EASE,
     },
   },
 };
 
-function MembershipPricingCard({tier, index}: {tier: MembershipTier; index: number}) {
+function MembershipPricingCard({
+  tier,
+  index,
+  onEnquire,
+}: {
+  tier: MembershipTier;
+  index: number;
+  onEnquire: (tier: MembershipTier) => void;
+}) {
   const cardRef = useRef<HTMLDivElement>(null);
-  const prefersReducedMotion = useReducedMotion();
+  const cardRectRef = useRef<DOMRect | null>(null);
+  const canHoverPointer = useCanHoverPointer();
   const [isHovered, setIsHovered] = useState(false);
 
   const mouseX = useMotionValue(0);
@@ -96,37 +122,28 @@ function MembershipPricingCard({tier, index}: {tier: MembershipTier; index: numb
   const glareX = useMotionValue(50);
   const glareY = useMotionValue(30);
 
-  const smoothRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [7, -7]), TILT_SPRING);
-  const smoothRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-7, 7]), TILT_SPRING);
-  const smoothGlareX = useSpring(glareX, {stiffness: 190, damping: 25});
-  const smoothGlareY = useSpring(glareY, {stiffness: 190, damping: 25});
+  const smoothRotateX = useSpring(useTransform(mouseY, [-0.5, 0.5], [3.5, -3.5]), TILT_SPRING);
+  const smoothRotateY = useSpring(useTransform(mouseX, [-0.5, 0.5], [-3.5, 3.5]), TILT_SPRING);
+  const smoothGlareX = useSpring(glareX, {stiffness: 150, damping: 28});
+  const smoothGlareY = useSpring(glareY, {stiffness: 150, damping: 28});
 
   const tierAccent = tier.highlighted
     ? {
-        text: 'text-[#FF4500]',
-        border: 'border-[#FF4500]/75',
-        glowRgb: '255, 69, 0',
-        secondaryRgb: '245, 158, 11',
+        text: 'text-[#E50914]',
+        border: 'border-[#E50914]/80',
+        glowRgb: '229, 9, 20',
+        secondaryRgb: '255, 46, 59',
         shadowHover:
-          '0 32px 76px -18px rgba(255, 69, 0, 0.42), 0 0 28px -6px rgba(255, 69, 0, 0.28), 0 18px 36px -12px rgba(0, 0, 0, 0.8)',
+          '0 32px 76px -18px rgba(229, 9, 20, 0.48), 0 0 30px -6px rgba(229, 9, 20, 0.34), 0 18px 36px -12px rgba(0, 0, 0, 0.85)',
       }
-    : index === 0
-      ? {
-          text: 'text-[#38BDF8]',
-          border: 'border-white/[0.1] hover:border-[#38BDF8]/60',
-          glowRgb: '56, 189, 248',
-          secondaryRgb: '125, 211, 252',
-          shadowHover:
-            '0 30px 72px -18px rgba(56, 189, 248, 0.32), 0 0 26px -6px rgba(56, 189, 248, 0.22), 0 18px 36px -12px rgba(0, 0, 0, 0.78)',
-        }
-      : {
-          text: 'text-[#22C55E]',
-          border: 'border-white/[0.1] hover:border-[#22C55E]/60',
-          glowRgb: '34, 197, 94',
-          secondaryRgb: '134, 239, 172',
-          shadowHover:
-            '0 30px 72px -18px rgba(34, 197, 94, 0.32), 0 0 26px -6px rgba(34, 197, 94, 0.22), 0 18px 36px -12px rgba(0, 0, 0, 0.78)',
-        };
+    : {
+        text: 'text-[#E50914]',
+        border: 'border-white/[0.12] hover:border-[#E50914]/65',
+        glowRgb: '229, 9, 20',
+        secondaryRgb: '255, 255, 255',
+        shadowHover:
+          '0 30px 72px -18px rgba(229, 9, 20, 0.36), 0 0 26px -6px rgba(229, 9, 20, 0.24), 0 18px 36px -12px rgba(0, 0, 0, 0.82)',
+      };
 
   const spotlightBackground = useMotionTemplate`radial-gradient(420px circle at ${smoothGlareX}% ${smoothGlareY}%, rgba(${tierAccent.glowRgb}, 0.16) 0%, rgba(255, 255, 255, 0.05) 35%, transparent 72%)`;
 
@@ -137,8 +154,9 @@ function MembershipPricingCard({tier, index}: {tier: MembershipTier; index: numb
   const borderHaloBackground = useMotionTemplate`radial-gradient(260px circle at ${smoothGlareX}% ${smoothGlareY}%, rgba(${tierAccent.glowRgb}, 0.65) 0%, rgba(${tierAccent.secondaryRgb}, 0.28) 45%, transparent 78%)`;
 
   const handleMouseMove = (event: MouseEvent<HTMLDivElement>) => {
-    if (prefersReducedMotion || !cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
+    if (!canHoverPointer) return;
+    const rect = cardRectRef.current ?? cardRef.current?.getBoundingClientRect() ?? null;
+    if (!rect || rect.width === 0 || rect.height === 0) return;
     const xRatio = (event.clientX - rect.left) / rect.width;
     const yRatio = (event.clientY - rect.top) / rect.height;
     mouseX.set(xRatio - 0.5);
@@ -148,10 +166,14 @@ function MembershipPricingCard({tier, index}: {tier: MembershipTier; index: numb
   };
 
   const handleMouseEnter = () => {
+    if (!canHoverPointer) return;
+    cardRectRef.current = cardRef.current?.getBoundingClientRect() ?? null;
     setIsHovered(true);
   };
 
   const handleMouseLeave = () => {
+    cardRectRef.current = null;
+    if (!canHoverPointer) return;
     setIsHovered(false);
     mouseX.set(0);
     mouseY.set(0);
@@ -161,212 +183,199 @@ function MembershipPricingCard({tier, index}: {tier: MembershipTier; index: numb
 
   return (
     <motion.div
-      variants={prefersReducedMotion ? pricingReducedEntryVariants : pricingCardEntryVariants}
+      variants={canHoverPointer ? pricingCardDesktopVariants : pricingCardEntryVariants}
       className="flex [perspective:1200px]"
     >
-      <ParallaxLayer offset={TIER_OFFSETS[index] ?? 18} className="flex w-full">
+      <ParallaxLayer
+        offset={TIER_OFFSETS[index] ?? 42}
+        surfX={TIER_SURF_X[index] ?? 12}
+        className="flex w-full"
+      >
         <div
           ref={cardRef}
-          onMouseMove={handleMouseMove}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-          className="relative flex w-full [perspective:1150px]"
+          onMouseMove={canHoverPointer ? handleMouseMove : undefined}
+          onMouseEnter={canHoverPointer ? handleMouseEnter : undefined}
+          onMouseLeave={canHoverPointer ? handleMouseLeave : undefined}
+          className={`relative flex w-full ${TIER_FLOAT_CLASSES[index % TIER_FLOAT_CLASSES.length]} hover-float-pause ${
+            canHoverPointer ? '[perspective:1150px]' : ''
+          }`}
         >
-          {/* Ambient levitation floor aura that blooms as the card floats upward */}
-          <motion.div
-            aria-hidden="true"
-            animate={{
-              opacity: isHovered ? 1 : tier.highlighted ? 0.3 : 0,
-              scale: isHovered ? 1.03 : 0.92,
-              y: isHovered ? 12 : 4,
-            }}
-            transition={{duration: 0.55, ease: ENTRY_EASE}}
-            style={{
-              background: `radial-gradient(65% 55% at 50% 60%, rgba(${tierAccent.glowRgb}, 0.36) 0%, transparent 78%)`,
-            }}
-            className="pointer-events-none absolute -inset-2.5 rounded-3xl blur-2xl"
-          />
+          {/* Ambient levitation floor aura (desktop fine-pointer + subtle featured card glow) */}
+          {(canHoverPointer || tier.highlighted) && (
+            <motion.div
+              aria-hidden="true"
+              animate={{
+                opacity: isHovered ? 1 : tier.highlighted ? 0.36 : 0,
+                scale: isHovered ? 1.05 : 0.94,
+                y: isHovered ? 14 : 4,
+              }}
+              transition={{duration: 0.45, ease: ENTRY_EASE}}
+              style={{
+                background: `radial-gradient(65% 55% at 50% 60%, rgba(${tierAccent.glowRgb}, 0.42) 0%, transparent 78%)`,
+              }}
+              className="pointer-events-none absolute -inset-2 rounded-3xl blur-xl"
+            />
+          )}
 
-          {/* Cinematic floating + spring 3D tilt body */}
+          {/* Subtle hover elevation + restrained 3D spring tilt body */}
           <motion.div
             animate={
-              prefersReducedMotion
-                ? {y: isHovered ? -4 : 0}
-                : isHovered
-                  ? {
-                      y: [-10, -16, -10],
-                      scale: 1.018,
-                    }
-                  : {
-                      y: 0,
-                      scale: 1,
-                    }
-            }
-            transition={
-              isHovered && !prefersReducedMotion
+              canHoverPointer
                 ? {
-                    y: {
-                      duration: 3.4,
-                      repeat: Infinity,
-                      ease: 'easeInOut',
-                    },
-                    scale: {type: 'spring', stiffness: 260, damping: 22},
+                    y: isHovered ? -5 : 0,
+                    scale: isHovered ? 1.01 : 1,
                   }
-                : {
-                    y: {type: 'spring', stiffness: 240, damping: 24},
-                    scale: {type: 'spring', stiffness: 260, damping: 24},
-                  }
+                : undefined
             }
-            style={{
-              rotateX: prefersReducedMotion ? 0 : smoothRotateX,
-              rotateY: prefersReducedMotion ? 0 : smoothRotateY,
-              transformStyle: 'preserve-3d',
-              boxShadow: isHovered ? tierAccent.shadowHover : undefined,
+            whileTap={!canHoverPointer ? {scale: 0.985} : undefined}
+            transition={{
+              y: {type: 'spring', stiffness: 180, damping: 24},
+              scale: {type: 'spring', stiffness: 190, damping: 24},
             }}
+            style={
+              canHoverPointer
+                ? {
+                    rotateX: smoothRotateX,
+                    rotateY: smoothRotateY,
+                    transformStyle: 'preserve-3d',
+                    boxShadow: isHovered ? tierAccent.shadowHover : undefined,
+                  }
+                : undefined
+            }
             data-gloss="true"
-            className={`relative w-full rounded-2xl p-7 flex flex-col justify-between border transition-[border-color,box-shadow] duration-500 will-change-transform ${
+            className={`relative w-full rounded-2xl p-7 flex flex-col justify-between border transition-[border-color,box-shadow] duration-400 ${
               tier.highlighted
                 ? `liquid-glass ${tierAccent.border}`
                 : `gloss-surface ${tierAccent.border}`
             }`}
           >
-            {/* Outer soft rim glow synced to pointer border illumination */}
-            <motion.div
-              aria-hidden="true"
-              animate={{opacity: isHovered ? 0.85 : 0}}
-              transition={{duration: 0.35, ease: 'easeOut'}}
-              style={{
-                background: borderHaloBackground,
-                padding: '2px',
-                WebkitMask:
-                  'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                WebkitMaskComposite: 'xor',
-                maskComposite: 'exclude',
-              }}
-              className="pointer-events-none absolute -inset-[2px] rounded-[18px] blur-[5px]"
-            />
+            {/* Pointer-tracking luminous glowing interactive border highlight + soft outer halo */}
+            {canHoverPointer && (
+              <>
+                <motion.div
+                  aria-hidden="true"
+                  animate={{opacity: isHovered ? 0.85 : 0}}
+                  transition={{duration: 0.32, ease: 'easeOut'}}
+                  style={{
+                    background: borderHaloBackground,
+                    padding: '2px',
+                    WebkitMask:
+                      'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                    WebkitMaskComposite: 'xor',
+                    maskComposite: 'exclude',
+                  }}
+                  className="pointer-events-none absolute -inset-[2px] rounded-[18px] blur-[4px]"
+                />
 
-            {/* Crisp pointer-tracking glowing interactive border highlight */}
-            <motion.div
-              aria-hidden="true"
-              animate={{opacity: isHovered ? 1 : tier.highlighted ? 0.35 : 0}}
-              transition={{duration: 0.35, ease: 'easeOut'}}
-              style={{
-                background: borderGlowBackground,
-                padding: '1.5px',
-                WebkitMask:
-                  'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-                WebkitMaskComposite: 'xor',
-                maskComposite: 'exclude',
-              }}
-              className="pointer-events-none absolute -inset-[1px] z-20 rounded-2xl"
-            />
+                <motion.div
+                  aria-hidden="true"
+                  animate={{opacity: isHovered ? 1 : tier.highlighted ? 0.38 : 0}}
+                  transition={{duration: 0.32, ease: 'easeOut'}}
+                  style={{
+                    background: borderGlowBackground,
+                    padding: '1.5px',
+                    WebkitMask:
+                      'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
+                    WebkitMaskComposite: 'xor',
+                    maskComposite: 'exclude',
+                  }}
+                  className="pointer-events-none absolute -inset-[1px] z-20 rounded-2xl"
+                />
+              </>
+            )}
 
             {/* Clipped specular spotlight + diagonal sheen layer */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0 rounded-2xl overflow-hidden"
             >
-              <motion.div
-                style={{background: spotlightBackground}}
-                animate={{opacity: isHovered ? 1 : 0}}
-                transition={{duration: 0.35, ease: 'easeOut'}}
-                className="absolute inset-0"
-              />
-              {/* Cinematic diagonal specular sheen sweep on hover */}
-              <motion.div
-                initial={false}
-                animate={{x: isHovered ? '240%' : '-160%'}}
-                transition={{duration: 0.85, ease: [0.16, 1, 0.3, 1]}}
-                style={{
-                  background:
-                    'linear-gradient(108deg, transparent 0%, rgba(255, 255, 255, 0.13) 50%, transparent 100%)',
-                }}
-                className="absolute inset-y-0 left-0 w-1/2 -skew-x-[22deg]"
-              />
+              {canHoverPointer && (
+                <>
+                  <motion.div
+                    style={{background: spotlightBackground}}
+                    animate={{opacity: isHovered ? 1 : 0}}
+                    transition={{duration: 0.32, ease: 'easeOut'}}
+                    className="absolute inset-0"
+                  />
+                  {/* Cinematic diagonal specular sheen sweep on hover */}
+                  <motion.div
+                    initial={false}
+                    animate={{x: isHovered ? '240%' : '-160%'}}
+                    transition={{duration: 0.82, ease: [0.16, 1, 0.3, 1]}}
+                    style={{
+                      background:
+                        'linear-gradient(108deg, transparent 0%, rgba(255, 255, 255, 0.14) 50%, transparent 100%)',
+                    }}
+                    className="absolute inset-y-0 left-0 w-1/2 -skew-x-[22deg]"
+                  />
+                </>
+              )}
               {/* Subtle top specular rim highlight */}
-              <motion.div
-                animate={{opacity: isHovered ? 1 : 0.25}}
-                transition={{duration: 0.4}}
+              <div
                 style={{
-                  background: `linear-gradient(90deg, transparent 8%, rgba(${tierAccent.glowRgb}, 0.72) 50%, transparent 92%)`,
+                  background: `linear-gradient(90deg, transparent 8%, rgba(${tierAccent.glowRgb}, ${
+                    isHovered ? 0.9 : tier.highlighted ? 0.72 : 0.35
+                  }) 50%, transparent 92%)`,
                 }}
-                className="absolute inset-x-0 top-0 h-[1.5px]"
+                className="absolute inset-x-0 top-0 h-[1.5px] transition-opacity duration-300"
               />
             </div>
 
-            <div className="relative z-10 [transform:translateZ(20px)]">
-              <motion.div variants={pricingItemVariants} className="min-h-[20px]">
-                <span className={`font-mono-tabular text-xs font-medium ${tierAccent.text}`}>
-                  {tier.kicker ?? `Tier 0${index + 1}`}
-                </span>
-              </motion.div>
-
-              <motion.h4
-                variants={pricingItemVariants}
-                className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white"
-              >
-                {tier.name}
-              </motion.h4>
+            <div className={`relative z-10 ${canHoverPointer ? '[transform:translateZ(20px)]' : ''}`}>
+              {tier.kicker && (
+                <motion.div variants={pricingItemVariants} className="flex items-center justify-between gap-3">
+                  <ParallaxText speed={index % 2 === 0 ? 'split-top' : 'split-bottom'} as="span">
+                    <span className={`font-mono-tabular text-xs font-semibold uppercase tracking-[0.14em] ${tierAccent.text}`}>
+                      {tier.kicker}
+                    </span>
+                  </ParallaxText>
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full transition-transform duration-300 ${
+                      tier.highlighted || isHovered ? 'bg-[#E50914] scale-125 shadow-[0_0_10px_rgba(229,9,20,0.85)]' : 'bg-white/30'
+                    }`}
+                  />
+                </motion.div>
+              )}
 
               <motion.div
                 variants={pricingItemVariants}
-                className="mt-4 pb-5 border-b border-white/[0.08]"
+                className={`${tier.kicker ? 'mt-7' : 'flex items-center justify-between gap-3'} pb-6 border-b border-white/[0.1]`}
               >
-                <div className="flex items-baseline gap-2">
-                  <span className="font-mono-tabular text-4xl sm:text-5xl font-semibold text-white">
-                    {tier.priceInr}
-                  </span>
-                  <span className="font-mono-tabular text-xs text-[#A1A1AA]">
-                    {tier.cadence}
-                  </span>
-                </div>
-                <p className="mt-2 font-mono-tabular text-xs text-[#A1A1AA]">
-                  {tier.perMonthNote}
-                </p>
+                <ParallaxText speed={index % 2 === 0 ? 'split-bottom' : 'split-top'}>
+                  <h4 className="font-display text-4xl sm:text-[2.75rem] font-extrabold tracking-tight leading-none text-white">
+                    {tier.name}
+                  </h4>
+                </ParallaxText>
+                {!tier.kicker && (
+                  <span
+                    aria-hidden="true"
+                    className={`h-1.5 w-1.5 rounded-full shrink-0 transition-transform duration-300 ${
+                      tier.highlighted || isHovered ? 'bg-[#E50914] scale-125 shadow-[0_0_10px_rgba(229,9,20,0.85)]' : 'bg-white/30'
+                    }`}
+                  />
+                )}
               </motion.div>
-
-              <motion.p
-                variants={pricingItemVariants}
-                className="mt-4 text-sm leading-relaxed text-[#A1A1AA]"
-              >
-                {tier.summary}
-              </motion.p>
-
-              <ul className="mt-5 space-y-3">
-                {tier.features.map((feature) => (
-                  <motion.li
-                    key={feature}
-                    variants={pricingItemVariants}
-                    className="flex items-start gap-3 text-sm text-[#D4D4D8]"
-                  >
-                    <Check className={`w-4 h-4 mt-0.5 shrink-0 ${tierAccent.text}`} />
-                    <span>{feature}</span>
-                  </motion.li>
-                ))}
-              </ul>
             </div>
 
             <motion.div
               variants={pricingItemVariants}
-              className="relative z-10 mt-8 pt-5 border-t border-white/[0.08] [transform:translateZ(28px)]"
+              className={`relative z-10 mt-7 ${
+                canHoverPointer ? '[transform:translateZ(28px)]' : ''
+              }`}
             >
-              <motion.a
-                href={buildWhatsAppUrl(tier.whatsappMessage)}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-cursor="JOIN"
-                whileHover={{scale: 1.02}}
-                whileTap={{scale: 0.96}}
-                className={`btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-colors duration-150 whitespace-nowrap ${
-                  tier.highlighted
-                    ? 'bg-[#FF4500] hover:bg-[#E63E00] text-white'
-                    : 'border border-white/20 hover:border-white/55 text-white bg-white/[0.02]'
-                }`}
+              <motion.button
+                type="button"
+                onClick={() => onEnquire(tier)}
+                data-cursor="ENQUIRE"
+                whileHover={{y: -1.5, scale: 1.015}}
+                whileTap={{scale: 0.97}}
+                transition={{type: 'spring', stiffness: 240, damping: 24}}
+                className="group/btn btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[50px] px-5 py-3 rounded-full text-xs sm:text-sm font-bold tracking-[0.08em] uppercase bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_14px_32px_-8px_rgba(229,9,20,0.72)] text-white transition-all duration-200 whitespace-nowrap cursor-pointer"
               >
-                <span>Enquire on WhatsApp</span>
-                <ArrowUpRight className="w-4 h-4" />
-              </motion.a>
+                <span>ENQUIRE NOW</span>
+                <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
+              </motion.button>
             </motion.div>
           </motion.div>
         </div>
@@ -377,146 +386,173 @@ function MembershipPricingCard({tier, index}: {tier: MembershipTier; index: numb
 
 function MembershipTierGrid({
   title,
+  sectionLabel,
   subtitle,
   tiers,
+  onEnquire,
 }: {
   title: string;
+  sectionLabel?: string;
   subtitle: string;
   tiers: MembershipTier[];
+  onEnquire: (tier: MembershipTier) => void;
 }) {
   return (
     <div className="mt-10">
       <motion.div
-        initial={{opacity: 0, y: 18}}
+        initial={{opacity: 0, y: 14}}
         whileInView={{opacity: 1, y: 0}}
         viewport={STAGGER_VIEWPORT}
-        transition={{duration: 0.65, ease: ENTRY_EASE}}
+        transition={{duration: 0.9, ease: ENTRY_EASE}}
         className="flex flex-wrap items-baseline justify-between gap-2 mb-5"
       >
-        <h3 className="font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
-          {title}
-        </h3>
-        <span className="font-mono-tabular text-xs text-[#A1A1AA]">{subtitle}</span>
+        <div className="flex flex-wrap items-baseline gap-x-3.5 gap-y-1">
+          <ParallaxText speed="kicker-up" as="span" withFade>
+            <h3 className="animate-text-float font-display text-xl sm:text-2xl font-bold tracking-tight text-white">
+              {title}
+            </h3>
+          </ParallaxText>
+          {sectionLabel && (
+            <span className="font-mono-tabular text-xs font-semibold uppercase tracking-[0.14em] text-[#E50914]">
+              {sectionLabel}
+            </span>
+          )}
+        </div>
+        <ParallaxText speed="split-bottom" as="span" withFade>
+          <span className="animate-text-kicker font-mono-tabular text-xs text-[#A1A1AA]">{subtitle}</span>
+        </ParallaxText>
       </motion.div>
 
-      <motion.div
-        variants={pricingGridVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={STAGGER_VIEWPORT}
-        className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch"
-      >
-        {tiers.map((tier, index) => (
-          <MembershipPricingCard key={tier.id} tier={tier} index={index} />
-        ))}
-      </motion.div>
+      <ScrollCinemaStage>
+        <motion.div
+          variants={pricingGridVariants}
+          initial="hidden"
+          whileInView="visible"
+          viewport={STAGGER_VIEWPORT}
+          className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch"
+        >
+          {tiers.map((tier, index) => (
+            <MembershipPricingCard
+              key={tier.id}
+              tier={tier}
+              index={index}
+              onEnquire={onEnquire}
+            />
+          ))}
+        </motion.div>
+      </ScrollCinemaStage>
     </div>
   );
 }
 
 export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
+  const [selectedTier, setSelectedTier] = useState<MembershipTier | null>(null);
+  const {ref: sectionRef, isInView: isSectionNearView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '200px 0px',
+    once: false,
+    respectReducedMotion: false,
+  });
+
   return (
     <section
       id="membership"
-      className="relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
+      ref={sectionRef}
+      className={`relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+        isSectionNearView ? '' : 'offscreen-paused'
+      }`}
     >
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        {/* Staggered Entrance Header Text Blocks & Trial Action */}
-        <motion.div
-          variants={staggerContainerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={STAGGER_VIEWPORT}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-5"
-        >
-          <div className="max-w-2xl">
-            <motion.p
-              variants={staggerFadeUpVariants}
-              className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]"
-            >
-              <span className="text-[#FF4500]">01.</span> Transparent Membership
-            </motion.p>
+      <SectionFlowingLines variant="warm" watermark="MEMBERSHIP" />
+      <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+        {/* Heading powered by IntersectionObserver + Framer Motion + Floating Typography */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+          <AnimatedHeading className="max-w-2xl">
+            <ParallaxText speed="kicker-up" as="span">
+              <p className="animate-text-kicker font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
+                <span className="text-[#E50914]">01.</span> Membership Plans
+              </p>
+            </ParallaxText>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
-              <motion.span variants={staggerFadeUpVariants} className="block">
-                Zero hidden charges.
-              </motion.span>
-              <motion.span variants={staggerFadeUpVariants} className="block text-[#A1A1AA]">
+              <RevealLine>Strength &amp; Personal Training.</RevealLine>
+              <RevealLine delay={0.08} className="text-[#A1A1AA]">
                 Built for Hiriyur lifters.
-              </motion.span>
+              </RevealLine>
             </h2>
-          </div>
+          </AnimatedHeading>
 
-          <motion.button
-            type="button"
-            variants={staggerFadeUpVariants}
-            data-cursor="TRIAL"
-            whileHover={{scale: 1.03}}
-            whileTap={{scale: 0.96}}
-            onClick={onOpenTrialModal}
-            className="gloss-interactive inline-flex items-center gap-2 self-start md:self-auto min-h-[44px] px-5 py-2 rounded-full border border-white/20 hover:border-white/55 bg-[#121215] text-xs font-semibold text-white transition-colors cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <span>Try 3 Days Free First</span>
-            <ArrowUpRight className="w-3.5 h-3.5 text-[#FF4500]" />
-          </motion.button>
-        </motion.div>
+          <ScrollSlideIn direction="right" delay={0.14} className="self-start md:self-auto shrink-0">
+            <motion.button
+              type="button"
+              data-cursor="TRIAL"
+              whileHover={{y: -1.5, scale: 1.02}}
+              whileTap={{scale: 0.97}}
+              onClick={onOpenTrialModal}
+              className="gloss-interactive animate-surf-glide hover-float-pause inline-flex items-center gap-2 min-h-[44px] px-5 py-2 rounded-full border border-white/20 hover:border-[#E50914]/70 hover:shadow-[0_12px_28px_-10px_rgba(229,9,20,0.45)] bg-[#121215] text-xs font-semibold text-white transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <span>Try 3 Days Free First</span>
+              <ArrowUpRight className="w-3.5 h-3.5 text-[#E50914]" />
+            </motion.button>
+          </ScrollSlideIn>
+        </div>
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* Strength Training Pricing Grid */}
+        {/* Strength Training Durations Grid */}
         <MembershipTierGrid
           title="Strength Training"
           subtitle="3 Months · 6 Months · 12 Months"
           tiers={STRENGTH_TRAINING_TIERS}
+          onEnquire={setSelectedTier}
         />
 
-        {/* Personal Trainer Pricing Grid */}
+        {/* Personal Trainer Durations Grid */}
         <MembershipTierGrid
           title="Personal Trainer"
+          sectionLabel="3 TRAINERS AVAILABLE"
           subtitle="30 Days · 60 Days · 100 Days"
           tiers={PERSONAL_TRAINER_TIERS}
+          onEnquire={setSelectedTier}
         />
 
-        {/* Staggered Entrance Google Review Discount & Personal Training Callout */}
+        {/* Direct Consultation Callout */}
         <motion.div
           variants={staggerContainerVariants}
           initial="hidden"
           whileInView="visible"
           viewport={STAGGER_VIEWPORT}
-          className="gloss-surface mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#FACC15]/35 px-6 py-4"
+          className="gloss-surface mt-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-[#E50914]/35 hover:border-[#E50914]/65 px-6 py-4 transition-colors duration-300"
         >
-          <motion.div variants={staggerFadeUpVariants} className="text-sm text-[#D4D4D8]">
-            <span className="font-semibold text-[#FACC15]">
-              Google Maps Member Reward · Get Up to 5% Off:
-            </span>{' '}
-            Post a 5-star review (at least 2 lines) on Google Maps or enquire about custom 1-on-1
-            Personal Training with Coach Jeeva.
-          </motion.div>
-          <div className="flex flex-wrap items-center gap-4 shrink-0">
-            <motion.a
-              variants={staggerFadeUpVariants}
-              href="#google-review-reward"
-              data-cursor="5% OFF"
-              className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold text-white hover:text-[#22C55E] transition-colors whitespace-nowrap"
-            >
-              <span>Claim Up to 5% Off</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-[#22C55E]" />
-            </motion.a>
-            <motion.a
-              variants={staggerFadeUpVariants}
-              href={buildWhatsAppUrl(
-                'Hi MAX FITNESS HIRIYUR (Jeeva), please share your membership and 1-on-1 Personal Training package rates in Hiriyur.'
-              )}
-              target="_blank"
-              rel="noopener noreferrer"
-              data-cursor="RATES"
-              className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-medium text-[#38BDF8] hover:text-white transition-colors whitespace-nowrap"
-            >
-              <span>Request PT Rates</span>
-              <ArrowUpRight className="w-3.5 h-3.5" />
-            </motion.a>
-          </div>
+          <ParallaxText speed="split-top" className="min-w-0">
+            <motion.div variants={staggerFadeUpVariants} className="text-sm text-[#D4D4D8]">
+              <span className="font-semibold text-white">
+                Direct Club Enquiry · Coach Jeeva:
+              </span>{' '}
+              Select any duration above or reach out directly on WhatsApp for membership and
+              personal training details on Sri Shyla Road, Hiriyur.
+            </motion.div>
+          </ParallaxText>
+          <ParallaxText speed="split-bottom" className="shrink-0">
+            <div className="flex flex-wrap items-center gap-4 shrink-0">
+              <motion.a
+                variants={staggerFadeUpVariants}
+                href={buildWhatsAppUrl(
+                  'Hi MAX FITNESS HIRIYUR (Jeeva), I would like to enquire about membership and personal training in Hiriyur.'
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-cursor="ENQUIRE"
+                whileHover={{x: 2}}
+                whileTap={{scale: 0.96}}
+                className="group inline-flex items-center gap-1.5 font-mono-tabular text-xs font-semibold uppercase tracking-[0.08em] text-[#E50914] hover:text-white transition-colors whitespace-nowrap"
+              >
+                <span>Enquire Now</span>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </motion.a>
+            </div>
+          </ParallaxText>
         </motion.div>
-      </div>
+      </SectionReveal>
+      <EnquiryModal tier={selectedTier} onClose={() => setSelectedTier(null)} />
     </section>
   );
 }

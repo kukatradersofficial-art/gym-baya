@@ -66,8 +66,10 @@ export function PreloaderCurtain() {
           >
             <div className="w-full max-w-sm">
               <div className="flex items-baseline justify-between gap-4">
-                <span className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white">
-                  MAX FITNESS<span className="text-[#FF4500]">.</span>
+                <span className="font-display text-3xl sm:text-4xl font-bold tracking-tight">
+                  <span className="text-[#E50914]">MAX</span>{' '}
+                  <span className="text-white">FITNESS</span>
+                  <span className="text-[#E50914]">.</span>
                 </span>
                 <span className="font-mono-tabular text-xl font-medium text-[#A1A1AA]">
                   {String(percent).padStart(2, '0')}
@@ -77,7 +79,7 @@ export function PreloaderCurtain() {
               <div className="mt-4 h-[2px] w-full bg-white/10 overflow-hidden">
                 <div
                   style={{transform: `scaleX(${percent / 100})`, transformOrigin: 'left'}}
-                  className="h-full w-full bg-[#FF4500]"
+                  className="h-full w-full bg-[#E50914]"
                 />
               </div>
 

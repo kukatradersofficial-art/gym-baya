@@ -5,366 +5,373 @@ import {TRAINING_PROGRAMS, buildWhatsAppUrl} from '../data/gymData';
 import {
   AnimatedHeading,
   ArchitecturalRule,
+  ParallaxImageFrame,
   ParallaxLayer,
+  ParallaxText,
   RevealLine,
   ScrollCinemaStage,
   ScrollFadeUp,
+  ScrollSlideIn,
+  SectionFlowingLines,
+  SectionReveal,
+  StickyHorizontalStage,
+  useIntersectionObserver,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
 const DISCIPLINE_ACCENTS: Record<string, {text: string; bar: string}> = {
-  'strength-training': {text: 'text-[#FF4500]', bar: 'bg-[#FF4500]'},
-  'cardio-fat-loss': {text: 'text-[#38BDF8]', bar: 'bg-[#38BDF8]'},
-  'personal-training': {text: 'text-[#F59E0B]', bar: 'bg-[#F59E0B]'},
-  'diet-and-nutrition': {text: 'text-[#22C55E]', bar: 'bg-[#22C55E]'},
+  'strength-training': {text: 'text-[#E50914]', bar: 'bg-[#E50914]'},
+  'cardio-fat-loss': {text: 'text-[#FF2E3B]', bar: 'bg-[#FF2E3B]'},
+  'personal-training': {text: 'text-[#E50914]', bar: 'bg-[#E50914]'},
+  'diet-and-nutrition': {text: 'text-[#FF2E3B]', bar: 'bg-[#FF2E3B]'},
 };
 
 export function TrainingDisciplinesSection() {
+  const {ref: sectionRef, isInView: isTrainingNearView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '200px 0px',
+    once: false,
+    respectReducedMotion: false,
+  });
   const [activeId, setActiveId] = useState<string>(TRAINING_PROGRAMS[0].id);
+
+  const sectionHeader = (
+    <>
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
+        <AnimatedHeading className="max-w-2xl">
+          <ParallaxText speed="kicker-up" as="span">
+            <p className="animate-text-kicker font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
+              <span className="text-[#E50914]">03.</span> Training Disciplines
+            </p>
+          </ParallaxText>
+          <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
+            <RevealLine>Four disciplines built</RevealLine>
+            <RevealLine delay={0.08} className="text-[#A1A1AA]">
+              for measurable output.
+            </RevealLine>
+          </h2>
+        </AnimatedHeading>
+        <ScrollSlideIn direction="right" delay={0.14}>
+          <ParallaxText speed="split-bottom" withFade>
+            <p className="animate-text-float-rev text-sm text-[#A1A1AA] max-w-sm leading-relaxed">
+              Select any training track to inspect its intensity profile, weekly split, and direct
+              WhatsApp coaching enquiry.
+            </p>
+          </ParallaxText>
+        </ScrollSlideIn>
+      </div>
+      <ArchitecturalRule className="mt-7" />
+    </>
+  );
 
   return (
     <section
       id="training"
-      className="relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
+      ref={sectionRef}
+      className={`relative bg-[#0E0E11] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip ${
+        isTrainingNearView ? '' : 'offscreen-paused'
+      }`}
     >
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        {/* Heading powered by IntersectionObserver + Framer Motion */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
-          <AnimatedHeading className="max-w-2xl">
-            <p className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
-              <span className="text-[#FF4500]">03.</span> Training Disciplines
-            </p>
-            <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
-              <RevealLine>Four disciplines built</RevealLine>
-              <RevealLine delay={0.08} className="text-[#A1A1AA]">
-                for measurable output.
-              </RevealLine>
-            </h2>
-          </AnimatedHeading>
-          <ScrollFadeUp delay={0.14} yOffset={24}>
-            <p className="text-sm text-[#A1A1AA] max-w-sm leading-relaxed">
-              Select any training track to inspect its intensity profile, weekly split, and direct
-              WhatsApp coaching enquiry.
-            </p>
-          </ScrollFadeUp>
-        </div>
+      <SectionFlowingLines variant="warm" watermark="DISCIPLINES" />
 
-        <ArchitecturalRule className="mt-8" />
-
-        {/* Desktop Expanding Glossy Editorial Blades with Scroll Fade-Up + Vertical Depth */}
-        <ParallaxLayer offset={22} className="hidden lg:block mt-10">
-          <ScrollFadeUp delay={0.08} yOffset={36}>
-            <ScrollCinemaStage>
-              <div className="flex h-[520px] gap-3.5">
-              {TRAINING_PROGRAMS.map((program, bIdx) => {
-                const isActive = program.id === activeId;
-                const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS['strength-training'];
-                return (
-                  <motion.div
-                    key={program.id}
-                    layout
-                    initial={{opacity: 0, y: 24}}
-                    whileInView={{opacity: 1, y: 0}}
-                    viewport={{once: true, amount: 0.1}}
-                    data-cursor="EXPAND"
-                    data-gloss="true"
-                    onMouseEnter={() => setActiveId(program.id)}
-                    onClick={() => setActiveId(program.id)}
-                    whileTap={{scale: 0.99}}
-                    transition={{
-                      layout: {type: 'spring', stiffness: 180, damping: 26},
-                      opacity: {duration: 0.65, delay: bIdx * 0.08, ease: [0.22, 1, 0.36, 1]},
-                      y: {duration: 0.72, delay: bIdx * 0.08, ease: [0.22, 1, 0.36, 1]},
-                    }}
-                    style={{flex: isActive ? 3.2 : 0.92}}
-                    className={`gloss-interactive relative rounded-2xl overflow-hidden border cursor-pointer group transition-[border-color,box-shadow] duration-300 ${
+      {/* Tablet & Desktop Sticky Left-to-Right Horizontal Scroll Storytelling Stage (md+) */}
+      <div className="hidden md:block relative z-10">
+        <StickyHorizontalStage
+          direction="ltr"
+          header={sectionHeader}
+          bgStatement="STRENGTH · CARDIO · PERSONAL COACHING"
+          trackHeightClass="h-[250vh]"
+          railGapClass="gap-5 lg:gap-6"
+          progressLabel="← Scroll to glide disciplines · 01 — 04"
+        >
+          {TRAINING_PROGRAMS.map((program, bIdx) => {
+            const isActive = program.id === activeId;
+            const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS['strength-training'];
+            const floatClass =
+              bIdx % 3 === 0
+                ? 'animate-float-a'
+                : bIdx % 3 === 1
+                  ? 'animate-float-b'
+                  : 'animate-float-c';
+            return (
+              <motion.div
+                key={program.id}
+                data-cursor="FOCUS"
+                data-gloss="true"
+                onMouseEnter={() => setActiveId(program.id)}
+                onClick={() => setActiveId(program.id)}
+                whileHover={{y: -5, scale: 1.01}}
+                whileTap={{scale: 0.985}}
+                transition={{type: 'spring', stiffness: 190, damping: 24}}
+                className={`gloss-interactive ${floatClass} hover-float-pause group relative shrink-0 w-[410px] lg:w-[520px] xl:w-[580px] h-[440px] lg:h-[470px] xl:h-[490px] rounded-2xl overflow-hidden border cursor-pointer transition-[border-color,box-shadow] duration-350 ${
+                  bIdx % 2 === 1 ? 'mt-5' : 'mb-5'
+                } ${
+                  isActive
+                    ? 'border-[#E50914]/60 bg-[#0A0A0C] shadow-[0_28px_68px_-20px_rgba(229,9,20,0.34),0_20px_48px_-16px_rgba(0,0,0,0.9)]'
+                    : 'border-white/[0.11] bg-[#121215] hover:border-[#E50914]/50'
+                }`}
+              >
+                {/* Full-Bleed Authentic Gym Photography with Dual-Axis Zoom Parallax */}
+                <ParallaxImageFrame intensity={16} axis="both" className="absolute inset-0 w-full h-full">
+                  <ResilientImage
+                    src={program.image}
+                    alt={program.imageAlt}
+                    loading="lazy"
+                    className={`w-full h-full object-cover ${
+                      program.imagePosition ?? 'object-center'
+                    } transition-all duration-700 ease-out ${
                       isActive
-                        ? 'border-white/30 bg-[#0A0A0C] shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]'
-                        : 'border-white/[0.09] bg-[#121215] hover:border-white/30'
+                        ? 'opacity-80 scale-[1.04]'
+                        : 'opacity-58 group-hover:opacity-78 group-hover:scale-[1.05]'
+                    }`}
+                  />
+                </ParallaxImageFrame>
+
+                <div
+                  className={`absolute inset-0 pointer-events-none transition-opacity duration-300 ${
+                    isActive
+                      ? 'bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/68 to-[#0A0A0C]/20'
+                      : 'bg-gradient-to-t from-[#0A0A0C]/95 via-[#0A0A0C]/65 to-[#0A0A0C]/32'
+                  }`}
+                />
+
+                {/* Top Number & Duration */}
+                <div className="relative z-10 p-6 flex items-center justify-between">
+                  <span
+                    className={`font-mono-tabular text-sm font-semibold ${
+                      isActive ? accent.text : 'text-[#D4D4D8]'
                     }`}
                   >
-                    {/* Full-Bleed Authentic Gym Photography */}
-                    <ResilientImage
-                      src={program.image}
-                      alt={program.imageAlt}
-                      loading="lazy"
-                      className={`absolute inset-0 w-full h-full object-cover ${
-                        program.imagePosition ?? 'object-center'
-                      } transition-all duration-700 ease-out ${
-                        isActive
-                          ? 'scale-105 opacity-75'
-                          : 'scale-100 opacity-45 grayscale group-hover:opacity-60 group-hover:grayscale-0'
-                      }`}
-                    />
+                    {program.number}.
+                  </span>
+                  <span className="font-mono-tabular text-xs text-[#D4D4D8]">
+                    {program.sessionDuration}
+                  </span>
+                </div>
 
-                    <div
-                      className={`absolute inset-0 transition-opacity duration-300 ${
-                        isActive
-                          ? 'bg-gradient-to-t from-[#0A0A0C] via-[#0A0A0C]/65 to-[#0A0A0C]/20'
-                          : 'bg-gradient-to-t from-[#0A0A0C]/95 via-[#0A0A0C]/55 to-[#0A0A0C]/40'
-                      }`}
-                    />
+                {/* Full Storytelling Content */}
+                <div className="absolute inset-x-0 bottom-0 z-10 p-6 xl:p-7">
+                  <ParallaxText speed="split-top">
+                    <p className={`font-mono-tabular text-xs font-medium ${accent.text}`}>
+                      {program.subtitle}
+                    </p>
+                    <h3 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
+                      {program.title}
+                    </h3>
+                  </ParallaxText>
+                  <ParallaxText speed="split-bottom">
+                    <p className="mt-2 max-w-lg text-sm leading-[1.62] text-[#D4D4D8] line-clamp-2">
+                      {program.description}
+                    </p>
+                  </ParallaxText>
 
-                    {/* Top Number & Duration */}
-                    <div className="relative z-10 p-6 flex items-center justify-between">
-                      <span
-                        className={`font-mono-tabular text-sm font-semibold ${
-                          isActive ? accent.text : 'text-[#A1A1AA]'
-                        }`}
-                      >
-                        {program.number}.
+                  <div className="mt-4 pt-4 border-t border-white/12 grid grid-cols-3 gap-3">
+                    <div>
+                      <span className="block font-mono-tabular text-[11px] text-[#71717A]">
+                        Focus
                       </span>
-                      {isActive && (
-                        <motion.span
-                          initial={{opacity: 0, x: 6}}
-                          animate={{opacity: 1, x: 0}}
-                          transition={{duration: 0.24}}
-                          className="font-mono-tabular text-xs text-[#D4D4D8]"
-                        >
-                          {program.sessionDuration}
-                        </motion.span>
-                      )}
+                      <span className="mt-1 block text-xs font-medium text-white">
+                        {program.focus}
+                      </span>
                     </div>
-
-                    {/* Collapsed Vertical Title */}
-                    {!isActive && (
-                      <div className="absolute inset-x-0 bottom-8 z-10 flex flex-col items-center justify-end px-3">
-                        <span
-                          style={{writingMode: 'vertical-rl'}}
-                          className="rotate-180 font-display text-2xl font-semibold tracking-tight text-white/85 group-hover:text-white group-hover:-translate-y-2 transition-all duration-300 whitespace-nowrap"
-                        >
-                          {program.shortTitle}
-                        </span>
+                    <div>
+                      <span className="block font-mono-tabular text-[11px] text-[#71717A]">
+                        Intensity
+                      </span>
+                      <div
+                        className="mt-1.5 flex items-center gap-1"
+                        aria-label={program.intensity}
+                      >
+                        {[1, 2, 3, 4, 5].map((bar) => (
+                          <span
+                            key={bar}
+                            className={`h-1.5 w-4 rounded-full ${
+                              bar <= program.intensityLevel ? accent.bar : 'bg-white/15'
+                            }`}
+                          />
+                        ))}
                       </div>
-                    )}
+                      <span className="mt-1 block font-mono-tabular text-[11px] text-[#D4D4D8]">
+                        {program.intensity}
+                      </span>
+                    </div>
+                    <div>
+                      <span className="block font-mono-tabular text-[11px] text-[#71717A]">
+                        Weekly Split
+                      </span>
+                      <span className="mt-1 block text-xs font-medium text-white">
+                        {program.recommendedSplit}
+                      </span>
+                    </div>
+                  </div>
 
-                    {/* Expanded Content */}
-                    <AnimatePresence>
-                      {isActive && (
-                        <motion.div
-                          key={`expanded-${program.id}`}
-                          initial={{opacity: 0, y: 18}}
-                          animate={{opacity: 1, y: 0}}
-                          exit={{opacity: 0, y: 10}}
-                          transition={{duration: 0.3, delay: 0.04, ease: [0.16, 1, 0.3, 1]}}
-                          className="absolute inset-x-0 bottom-0 z-10 p-7"
-                        >
-                          <p className={`font-mono-tabular text-xs font-medium ${accent.text}`}>
-                            {program.subtitle}
-                          </p>
-                          <h3 className="mt-1.5 font-display text-3xl xl:text-4xl font-bold tracking-tight text-white">
-                            {program.title}
-                          </h3>
-                          <p className="mt-2.5 max-w-xl text-sm leading-[1.65] text-[#D4D4D8]">
-                            {program.description}
-                          </p>
+                  <div className="mt-4">
+                    <motion.a
+                      href={buildWhatsAppUrl(program.whatsappMessage)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      data-cursor="CHAT"
+                      whileHover={{y: -1.5, scale: 1.015}}
+                      whileTap={{scale: 0.97}}
+                      transition={{type: 'spring', stiffness: 240, damping: 24}}
+                      onClick={(e) => e.stopPropagation()}
+                      className="group/cta btn-kinetic inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_12px_28px_-8px_rgba(229,9,20,0.68)] text-white text-xs font-semibold tracking-[0.02em] transition-[background-color,box-shadow] duration-200 whitespace-nowrap"
+                    >
+                      <span>Start {program.shortTitle} on WhatsApp</span>
+                      <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
+                    </motion.a>
+                  </div>
+                </div>
+              </motion.div>
+            );
+          })}
+        </StickyHorizontalStage>
+      </div>
 
-                          <div className="mt-5 pt-4 border-t border-white/12 grid grid-cols-3 gap-4">
-                            <div>
-                              <span className="block font-mono-tabular text-[11px] text-[#71717A]">
-                                Focus
-                              </span>
-                              <span className="mt-1 block text-xs font-medium text-white">
-                                {program.focus}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="block font-mono-tabular text-[11px] text-[#71717A]">
-                                Intensity
-                              </span>
-                              <div
-                                className="mt-1.5 flex items-center gap-1"
-                                aria-label={program.intensity}
-                              >
-                                {[1, 2, 3, 4, 5].map((bar) => (
-                                  <motion.span
-                                    key={bar}
-                                    initial={{scaleX: 0}}
-                                    animate={{scaleX: 1}}
-                                    transition={{delay: 0.06 + bar * 0.035, duration: 0.24}}
-                                    style={{transformOrigin: 'left'}}
-                                    className={`h-1.5 w-5 rounded-full ${
-                                      bar <= program.intensityLevel ? accent.bar : 'bg-white/15'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              <span className="mt-1 block font-mono-tabular text-[11px] text-[#D4D4D8]">
-                                {program.intensity}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="block font-mono-tabular text-[11px] text-[#71717A]">
-                                Weekly Split
-                              </span>
-                              <span className="mt-1 block text-xs font-medium text-white">
-                                {program.recommendedSplit}
-                              </span>
-                            </div>
-                          </div>
+      {/* Mobile Glossy Cinematic Accordion (< md) */}
+      <SectionReveal className="md:hidden relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6">
+        {sectionHeader}
 
-                          <div className="mt-5">
-                            <motion.a
-                              href={buildWhatsAppUrl(program.whatsappMessage)}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              data-cursor="CHAT"
-                              whileHover={{y: -2, scale: 1.03}}
-                              whileTap={{scale: 0.96}}
-                              transition={{type: 'spring', stiffness: 380, damping: 22}}
-                              onClick={(e) => e.stopPropagation()}
-                              className="group/cta btn-kinetic inline-flex items-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_12px_28px_-8px_rgba(255,69,0,0.6)] text-white text-xs font-semibold tracking-[0.02em] transition-[background-color,box-shadow] duration-200 whitespace-nowrap"
-                            >
-                              <span>Start {program.shortTitle} on WhatsApp</span>
-                              <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
-                            </motion.a>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
-                );
-              })}
-            </div>
-          </ScrollCinemaStage>
-          </ScrollFadeUp>
-        </ParallaxLayer>
-
-        {/* Mobile & Tablet Glossy Cinematic Accordion (< lg) */}
-        <ParallaxLayer offset={16} className="lg:hidden mt-8">
+        <ScrollCinemaStage className="mt-8">
           <div className="space-y-3">
             {TRAINING_PROGRAMS.map((program, pIdx) => {
               const isActive = program.id === activeId;
               const accent =
                 DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS['strength-training'];
               return (
-                <ScrollFadeUp key={program.id} delay={pIdx * 0.08} yOffset={26}>
-                  <motion.div
-                    layout
-                    transition={{layout: {type: 'spring', stiffness: 260, damping: 28}}}
-                    className={`gloss-surface rounded-2xl border overflow-hidden transition-all duration-300 ${
+                <ParallaxLayer
+                  key={program.id}
+                  offset={pIdx % 2 === 0 ? 64 : -60}
+                  surfX={pIdx % 2 === 0 ? 24 : -24}
+                >
+                  <ScrollFadeUp delay={pIdx * 0.08} yOffset={36}>
+                  <div
+                    className={`gloss-surface rounded-2xl border overflow-hidden transition-[border-color,box-shadow] duration-300 ${
                       isActive
-                        ? 'border-white/30 shadow-[0_18px_42px_-16px_rgba(255,69,0,0.22)]'
+                        ? 'border-[#E50914]/55 shadow-[0_18px_42px_-16px_rgba(229,9,20,0.3)]'
                         : 'border-white/[0.09]'
                     }`}
                   >
-                  <motion.button
-                    type="button"
-                    data-gloss="true"
-                    whileTap={{scale: 0.975}}
-                    onClick={() => setActiveId(program.id)}
-                    aria-expanded={isActive}
-                    className="gloss-interactive w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
-                  >
-                    <div className="flex items-baseline gap-3 min-w-0">
-                      <span
-                        className={`font-mono-tabular text-sm ${
-                          isActive ? `${accent.text} font-semibold` : 'text-[#71717A]'
-                        }`}
-                      >
-                        {program.number}.
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="font-display text-xl font-semibold tracking-tight text-white">
-                          {program.title}
-                        </h3>
-                        <p className="text-xs text-[#A1A1AA] truncate">{program.subtitle}</p>
-                      </div>
-                    </div>
-                    <motion.span
-                      animate={{rotate: isActive ? 180 : 0}}
-                      transition={{type: 'spring', stiffness: 280, damping: 22}}
-                      className="shrink-0"
+                    <motion.button
+                      type="button"
+                      data-gloss="true"
+                      whileTap={{scale: 0.975}}
+                      onClick={() => setActiveId(program.id)}
+                      aria-expanded={isActive}
+                      className="gloss-interactive w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer"
                     >
-                      <ChevronDown
-                        className={`w-5 h-5 transition-colors duration-200 ${
-                          isActive ? accent.text : 'text-[#71717A]'
-                        }`}
-                      />
-                    </motion.span>
-                  </motion.button>
-
-                  <AnimatePresence initial={false}>
-                    {isActive && (
-                      <motion.div
-                        initial={{opacity: 0, height: 0}}
-                        animate={{opacity: 1, height: 'auto'}}
-                        exit={{opacity: 0, height: 0}}
-                        transition={{duration: 0.34, ease: [0.16, 1, 0.3, 1]}}
-                        className="overflow-hidden"
-                      >
-                        <div className="px-5 pb-5 space-y-4">
-                          <motion.div
-                            initial={{clipPath: 'inset(0% 0% 100% 0% round 12px)', scale: 1.06}}
-                            animate={{clipPath: 'inset(0% 0% 0% 0% round 12px)', scale: 1}}
-                            transition={{duration: 0.55, ease: [0.16, 1, 0.3, 1]}}
-                            className="aspect-[16/10] rounded-xl overflow-hidden border border-white/10"
-                          >
-                            <ResilientImage
-                              src={program.image}
-                              alt={program.imageAlt}
-                              loading="lazy"
-                              className={`w-full h-full object-cover ${
-                                program.imagePosition ?? 'object-center'
-                              }`}
-                            />
-                          </motion.div>
-                          <p className="text-sm leading-relaxed text-[#D4D4D8]">
-                            {program.description}
-                          </p>
-                          <div className="grid grid-cols-2 gap-4 pt-3 border-t border-white/[0.08] text-xs">
-                            <div>
-                              <span className="block font-mono-tabular text-[11px] text-[#71717A]">
-                                Intensity
-                              </span>
-                              <div className="mt-1.5 flex items-center gap-1">
-                                {[1, 2, 3, 4, 5].map((bar) => (
-                                  <motion.span
-                                    key={bar}
-                                    initial={{scaleX: 0}}
-                                    animate={{scaleX: 1}}
-                                    transition={{delay: 0.08 + bar * 0.04, duration: 0.24}}
-                                    style={{transformOrigin: 'left'}}
-                                    className={`h-1.5 w-4 rounded-full ${
-                                      bar <= program.intensityLevel ? accent.bar : 'bg-white/15'
-                                    }`}
-                                  />
-                                ))}
-                              </div>
-                              <span className="mt-1 block font-mono-tabular text-[#D4D4D8]">
-                                {program.intensity}
-                              </span>
-                            </div>
-                            <div>
-                              <span className="block font-mono-tabular text-[11px] text-[#71717A]">
-                                Split
-                              </span>
-                              <span className="mt-1 block text-white">
-                                {program.recommendedSplit}
-                              </span>
-                            </div>
-                          </div>
-                          <motion.a
-                            href={buildWhatsAppUrl(program.whatsappMessage)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            whileTap={{scale: 0.96}}
-                            className="btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[48px] rounded-full bg-[#FF4500] hover:bg-[#E63E00] text-white text-xs font-semibold transition-colors"
-                          >
-                            <span>Enquire on WhatsApp</span>
-                            <ArrowUpRight className="w-4 h-4" />
-                          </motion.a>
+                      <div className="flex items-baseline gap-3 min-w-0">
+                        <span
+                          className={`font-mono-tabular text-sm ${
+                            isActive ? `${accent.text} font-semibold` : 'text-[#71717A]'
+                          }`}
+                        >
+                          {program.number}.
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="font-display text-xl font-semibold tracking-tight text-white">
+                            {program.title}
+                          </h3>
+                          <p className="text-xs text-[#A1A1AA] truncate">{program.subtitle}</p>
                         </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </motion.div>
-                </ScrollFadeUp>
+                      </div>
+                      <motion.span
+                        animate={{rotate: isActive ? 180 : 0}}
+                        transition={{type: 'spring', stiffness: 280, damping: 22}}
+                        className="shrink-0"
+                      >
+                        <ChevronDown
+                          className={`w-5 h-5 transition-colors duration-200 ${
+                            isActive ? accent.text : 'text-[#71717A]'
+                          }`}
+                        />
+                      </motion.span>
+                    </motion.button>
+
+                    <AnimatePresence initial={false}>
+                      {isActive && (
+                        <motion.div
+                          initial={{opacity: 0, height: 0}}
+                          animate={{opacity: 1, height: 'auto'}}
+                          exit={{opacity: 0, height: 0}}
+                          transition={{duration: 0.3, ease: [0.22, 1, 0.36, 1]}}
+                          className="overflow-hidden"
+                        >
+                          <div className="px-5 pb-5 space-y-4">
+                            <motion.div
+                              initial={{clipPath: 'inset(0% 0% 100% 0% round 12px)', scale: 1.06}}
+                              animate={{clipPath: 'inset(0% 0% 0% 0% round 12px)', scale: 1}}
+                              transition={{duration: 0.52, ease: [0.16, 1, 0.3, 1]}}
+                              className="aspect-[16/10] rounded-xl overflow-hidden border border-white/10"
+                            >
+                              <ParallaxImageFrame intensity={16} axis="vertical" className="w-full h-full">
+                                <ResilientImage
+                                  src={program.image}
+                                  alt={program.imageAlt}
+                                  loading="lazy"
+                                  className={`w-full h-full object-cover ${
+                                    program.imagePosition ?? 'object-center'
+                                  }`}
+                                />
+                              </ParallaxImageFrame>
+                            </motion.div>
+                            <p className="text-sm leading-relaxed text-[#D4D4D8]">
+                              {program.description}
+                            </p>
+                            <div className="grid grid-cols-2 gap-4 pt-3 border-t border-white/[0.08] text-xs">
+                              <div>
+                                <span className="block font-mono-tabular text-[11px] text-[#71717A]">
+                                  Intensity
+                                </span>
+                                <div className="mt-1.5 flex items-center gap-1">
+                                  {[1, 2, 3, 4, 5].map((bar) => (
+                                    <motion.span
+                                      key={bar}
+                                      initial={{scaleX: 0}}
+                                      animate={{scaleX: 1}}
+                                      transition={{delay: 0.06 + bar * 0.035, duration: 0.22}}
+                                      style={{transformOrigin: 'left'}}
+                                      className={`h-1.5 w-4 rounded-full ${
+                                        bar <= program.intensityLevel ? accent.bar : 'bg-white/15'
+                                      }`}
+                                    />
+                                  ))}
+                                </div>
+                                <span className="mt-1 block font-mono-tabular text-[#D4D4D8]">
+                                  {program.intensity}
+                                </span>
+                              </div>
+                              <div>
+                                <span className="block font-mono-tabular text-[11px] text-[#71717A]">
+                                  Split
+                                </span>
+                                <span className="mt-1 block text-white">
+                                  {program.recommendedSplit}
+                                </span>
+                              </div>
+                            </div>
+                            <motion.a
+                              href={buildWhatsAppUrl(program.whatsappMessage)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              whileTap={{scale: 0.96}}
+                              className="btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[48px] rounded-full bg-[#E50914] hover:bg-[#B80710] text-white text-xs font-semibold transition-colors"
+                            >
+                              <span>Enquire on WhatsApp</span>
+                              <ArrowUpRight className="w-4 h-4" />
+                            </motion.a>
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                  </ScrollFadeUp>
+                </ParallaxLayer>
               );
             })}
           </div>
-        </ParallaxLayer>
-      </div>
+        </ScrollCinemaStage>
+      </SectionReveal>
     </section>
   );
 }

@@ -8,8 +8,14 @@ import {
   ArchitecturalRule,
   CinematicConfettiBurst,
   ParallaxLayer,
+  ParallaxText,
   RevealLine,
+  ScrollCinemaStage,
   ScrollFadeUp,
+  ScrollSlideIn,
+  SectionFlowingLines,
+  SectionReveal,
+  useIntersectionObserver,
   type ConfettiBurstOrigin,
 } from './CinematicEffects';
 import {Magnetic} from './Magnetic';
@@ -48,10 +54,16 @@ function classifyBmi(bmi: number): {label: string; toneClass: string} {
   if (bmi < 18.5) return {label: 'Underweight', toneClass: 'text-[#D4D4D8]'};
   if (bmi < 25) return {label: 'Optimal Range', toneClass: 'text-[#22C55E]'};
   if (bmi < 30) return {label: 'Overweight Range', toneClass: 'text-[#D4D4D8]'};
-  return {label: 'High Body-Mass Range', toneClass: 'text-[#FF4500]'};
+  return {label: 'High Body-Mass Range', toneClass: 'text-[#E50914]'};
 }
 
 export function GoalPlannerSection() {
+  const {ref: sectionRef, isInView: isPlannerNearView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '200px 0px',
+    once: false,
+    respectReducedMotion: false,
+  });
   const [gender, setGender] = useState<Gender>('male');
   const [age, setAge] = useState<number>(26);
   const [heightCm, setHeightCm] = useState<number>(175);
@@ -178,15 +190,21 @@ export function GoalPlannerSection() {
   return (
     <section
       id="planner"
-      className="relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
+      ref={sectionRef}
+      className={`relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+        isPlannerNearView ? '' : 'offscreen-paused'
+      }`}
     >
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        {/* Heading powered by IntersectionObserver + Framer Motion */}
+      <SectionFlowingLines variant="cool" watermark="PLANNER" />
+      <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+        {/* Heading powered by IntersectionObserver + Framer Motion + Floating Typography */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5">
           <AnimatedHeading className="max-w-2xl">
-            <p className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
-              <span className="text-[#FF4500]">04.</span> BMI &amp; Calorie Planner
-            </p>
+            <ParallaxText speed="kicker-up" as="span">
+              <p className="animate-text-kicker font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
+                <span className="text-[#E50914]">04.</span> BMI &amp; Calorie Planner
+              </p>
+            </ParallaxText>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
               <RevealLine>Dial in your calories,</RevealLine>
               <RevealLine delay={0.08} className="text-[#A1A1AA]">
@@ -195,30 +213,31 @@ export function GoalPlannerSection() {
             </h2>
           </AnimatedHeading>
 
-          <ScrollFadeUp delay={0.14} yOffset={20} className="self-start md:self-auto shrink-0">
+          <ScrollSlideIn direction="right" delay={0.14} className="self-start md:self-auto shrink-0">
             <motion.button
               type="button"
               data-cursor="RESET"
-              whileHover={{y: -1, scale: 1.03}}
+              whileHover={{y: -2, scale: 1.04}}
               whileTap={{scale: 0.95}}
               transition={{type: 'spring', stiffness: 380, damping: 22}}
               onClick={handleReset}
-              className="group gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full border border-white/15 hover:border-white/45 bg-[#121215] text-xs font-mono-tabular text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
+              className="group gloss-interactive animate-surf-glide hover-float-pause inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full border border-white/15 hover:border-white/45 bg-[#121215] text-xs font-mono-tabular text-[#D4D4D8] hover:text-white transition-colors cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="w-3.5 h-3.5 transition-transform duration-500 ease-out group-hover:-rotate-180" />
               <span>Reset</span>
             </motion.button>
-          </ScrollFadeUp>
+          </ScrollSlideIn>
         </div>
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* Vertical Scroll-Parallax Split Glossy Console */}
-        <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          {/* Left Interactive Controls (7 Columns — Upward Vertical Parallax + Scroll Reveal) */}
-          <ParallaxLayer offset={22} className="lg:col-span-7">
-            <ScrollFadeUp delay={0.06} yOffset={34} className="h-full">
-              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] hover:border-white/[0.2] hover:shadow-[0_24px_64px_-24px_rgba(255,69,0,0.2)] transition-[border-color,box-shadow] duration-500 p-6 sm:p-8 space-y-7">
+        {/* Vertical Scroll-Parallax Split Glossy Console with 3D Scroll Cinema Entrance */}
+        <ScrollCinemaStage className="mt-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          {/* Left Interactive Controls (7 Columns — Upward Surfing Parallax + Floating Console) */}
+          <ParallaxLayer offset={64} surfX={22} className="lg:col-span-7">
+            <ScrollFadeUp delay={0.06} yOffset={52} className="h-full">
+              <div className="gloss-surface animate-float-a hover-float-pause h-full rounded-2xl border border-white/[0.1] hover:border-[#E50914]/45 hover:shadow-[0_28px_68px_-24px_rgba(229,9,20,0.3)] transition-[border-color,box-shadow] duration-500 p-6 sm:p-8 space-y-7">
               {/* Shared-Layout Gliding Goal Selector */}
               <div>
                 <label className="block font-mono-tabular text-xs text-[#A1A1AA] mb-3">
@@ -242,7 +261,7 @@ export function GoalPlannerSection() {
                           <motion.span
                             layoutId="planner-goal-pill"
                             transition={{type: 'spring', stiffness: 360, damping: 28}}
-                            className="btn-kinetic absolute inset-0 rounded-lg bg-[#FF4500]"
+                            className="btn-kinetic absolute inset-0 rounded-lg bg-[#E50914]"
                           />
                         )}
                         <span className="relative z-10">{opt.label}</span>
@@ -400,24 +419,28 @@ export function GoalPlannerSection() {
             </ScrollFadeUp>
           </ParallaxLayer>
 
-          {/* Right Live Telemetry Readout (5 Columns — Opposing Vertical Parallax + Scroll Reveal) */}
-          <ParallaxLayer offset={-22} className="lg:col-span-5">
-            <ScrollFadeUp delay={0.16} yOffset={34} className="h-full">
-              <div className="gloss-surface h-full rounded-2xl border border-white/[0.1] hover:border-white/[0.22] hover:shadow-[0_24px_64px_-24px_rgba(56,189,248,0.18)] transition-[border-color,box-shadow] duration-500 p-6 sm:p-8 flex flex-col justify-between">
+          {/* Right Live Telemetry Readout (5 Columns — Opposing Surfing Parallax + Floating Console) */}
+          <ParallaxLayer offset={-62} surfX={-22} className="lg:col-span-5">
+            <ScrollFadeUp delay={0.16} yOffset={52} className="h-full">
+              <div className="gloss-surface animate-float-b hover-float-pause h-full rounded-2xl border border-white/[0.1] hover:border-white/[0.26] hover:shadow-[0_28px_68px_-24px_rgba(56,189,248,0.24)] transition-[border-color,box-shadow] duration-500 p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-3.5">
-                  <span className="font-mono-tabular text-xs text-[#A1A1AA]">Daily Target</span>
-                  <span className="font-mono-tabular text-xs text-[#A1A1AA]">
-                    BMI {results.bmi.toFixed(1)} ·{' '}
-                    <span className={`font-medium ${results.bmiMeta.toneClass}`}>
-                      {results.bmiMeta.label}
+                  <ParallaxText speed="split-top" as="span">
+                    <span className="font-mono-tabular text-xs text-[#A1A1AA]">Daily Target</span>
+                  </ParallaxText>
+                  <ParallaxText speed="split-bottom" as="span">
+                    <span className="font-mono-tabular text-xs text-[#A1A1AA]">
+                      BMI {results.bmi.toFixed(1)} ·{' '}
+                      <span className={`font-medium ${results.bmiMeta.toneClass}`}>
+                        {results.bmiMeta.label}
+                      </span>
                     </span>
-                  </span>
+                  </ParallaxText>
                 </div>
 
-                {/* Spring-Animated Monochrome + Vermilion Macro Ring */}
+                {/* Spring-Animated Monochrome + Vermilion Macro Ring with Zero-Gravity Levitation */}
                 <div className="mt-6 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-6">
-                  <div className="relative w-[192px] h-[192px] shrink-0">
+                  <div className="relative w-[192px] h-[192px] shrink-0 animate-float-ring hover-float-pause">
                     <svg
                       viewBox="0 0 200 200"
                       className="w-full h-full -rotate-90"
@@ -436,7 +459,7 @@ export function GoalPlannerSection() {
                         cy="100"
                         r={radius}
                         fill="none"
-                        stroke="#FF4500"
+                        stroke="#E50914"
                         strokeWidth="11"
                         animate={{
                           strokeDasharray: `${proteinLen} ${circumference}`,
@@ -489,7 +512,7 @@ export function GoalPlannerSection() {
                   <div className="w-full space-y-3.5">
                     <div className="flex items-center justify-between border-b border-white/[0.08] pb-2.5">
                       <div>
-                        <span className="block text-xs font-mono-tabular font-medium text-[#FF4500]">
+                        <span className="block text-xs font-mono-tabular font-medium text-[#E50914]">
                           Protein
                         </span>
                         <span className="text-[11px] text-[#71717A]">{results.proteinPct}% kcal</span>
@@ -557,8 +580,8 @@ export function GoalPlannerSection() {
                     transition={{type: 'spring', stiffness: 380, damping: 22}}
                     className={`group btn-kinetic w-full inline-flex items-center justify-center gap-2 min-h-[50px] px-6 py-3 rounded-full text-white text-xs sm:text-sm font-semibold transition-all duration-200 text-center ${
                       planSent
-                        ? 'bg-[#18181C] border border-[#FF4500]/75'
-                        : 'bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_14px_30px_-10px_rgba(255,69,0,0.6)]'
+                        ? 'bg-[#18181C] border border-[#E50914]/75'
+                        : 'bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_14px_30px_-10px_rgba(229,9,20,0.68)]'
                     }`}
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -571,7 +594,7 @@ export function GoalPlannerSection() {
                           transition={{duration: 0.25, ease: [0.16, 1, 0.3, 1]}}
                           className="inline-flex items-center gap-2"
                         >
-                          <CheckCircle2 className="w-4 h-4 text-[#FF4500] shrink-0" />
+                          <CheckCircle2 className="w-4 h-4 text-[#E50914] shrink-0" />
                           <span>Plan Sent to Coach on WhatsApp</span>
                         </motion.span>
                       ) : (
@@ -592,7 +615,7 @@ export function GoalPlannerSection() {
                 </Magnetic>
                 <p
                   className={`mt-2.5 text-xs text-center transition-colors duration-200 ${
-                    planSent ? 'text-[#FF7A45]' : 'text-[#71717A]'
+                    planSent ? 'text-[#FF2E3B]' : 'text-[#71717A]'
                   }`}
                 >
                   {planSent
@@ -603,8 +626,9 @@ export function GoalPlannerSection() {
               </div>
             </ScrollFadeUp>
           </ParallaxLayer>
-        </div>
-      </div>
+          </div>
+        </ScrollCinemaStage>
+      </SectionReveal>
 
       <CinematicConfettiBurst bursts={confettiBursts} />
     </section>

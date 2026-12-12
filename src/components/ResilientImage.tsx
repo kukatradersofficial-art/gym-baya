@@ -73,7 +73,7 @@ export function ResilientImage({
         aria-label={alt}
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#141418] via-[#0F0F13] to-[#0A0A0C] border border-white/10 text-[#A1A1AA] p-6 ${className}`}
       >
-        <Dumbbell className="w-8 h-8 text-[#FF4500] mb-3 opacity-80" strokeWidth={1.5} />
+        <Dumbbell className="w-8 h-8 text-[#E50914] mb-3 opacity-80" strokeWidth={1.5} />
         <span className="font-display text-sm tracking-[0.18em] text-[#F5F5F7]/80 text-center">
           {fallbackLabel}
         </span>

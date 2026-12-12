@@ -11,23 +11,41 @@ import {
 } from 'motion/react';
 import {FACILITY_CHAPTERS} from '../data/gymData';
 import {
+  AnimatedHeading,
   ArchitecturalRule,
   ParallaxImageFrame,
   ParallaxLayer,
+  ParallaxText,
+  RevealLine,
   STAGGER_EASE,
   STAGGER_VIEWPORT,
+  ScrollCinemaStage,
+  ScrollSlideIn,
+  SectionFlowingLines,
+  SectionReveal,
   staggerContainerVariants,
   staggerFadeUpVariants,
   useIntersectionObserver,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
+const facilitySplitStageVariants: Variants = {
+  hidden: {opacity: 0},
+  visible: {
+    opacity: 1,
+    transition: {
+      staggerChildren: 0.16,
+      delayChildren: 0.04,
+    },
+  },
+};
+
 const showcaseFrameVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 32,
-    scale: 0.97,
-    clipPath: 'inset(12% 0% 0% 0% round 16px)',
+    y: 22,
+    scale: 0.985,
+    clipPath: 'inset(6% 0% 0% 0% round 16px)',
   },
   visible: {
     opacity: 1,
@@ -35,36 +53,36 @@ const showcaseFrameVariants: Variants = {
     scale: 1,
     clipPath: 'inset(0% 0% 0% 0% round 16px)',
     transition: {
-      duration: 0.86,
+      duration: 0.95,
       ease: STAGGER_EASE,
-      when: 'beforeChildren',
-      staggerChildren: 0.12,
+      staggerChildren: 0.14,
+      delayChildren: 0.12,
     },
   },
 };
 
 const frameOverlayVariants: Variants = {
-  hidden: {opacity: 0, y: 18},
+  hidden: {opacity: 0, y: 22},
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.58,
+      duration: 0.62,
       ease: STAGGER_EASE,
     },
   },
 };
 
 const metricsGridVariants: Variants = {
-  hidden: {opacity: 0, y: 12},
+  hidden: {opacity: 0, y: 24},
   visible: {
     opacity: 1,
     y: 0,
     transition: {
-      duration: 0.28,
+      duration: 0.54,
       ease: STAGGER_EASE,
-      staggerChildren: 0.06,
-      delayChildren: 0.02,
+      staggerChildren: 0.1,
+      delayChildren: 0.06,
     },
   },
 };
@@ -84,7 +102,7 @@ function MetricCounter({
   target,
   decimals = 0,
   suffix = '',
-  accentClass = 'text-[#FF4500]',
+  accentClass = 'text-[#E50914]',
   animateCount = false,
   delayIndex = 0,
   label,
@@ -130,40 +148,35 @@ function MetricCounter({
     return () => controls.stop();
   }, [animateCount, count, delayIndex, isInView, target]);
 
-  const content = (
+  const numberReadout = (
+    <motion.div
+      animate={animateCount && hasSettled ? {scale: [1, 1.06, 1]} : {scale: 1}}
+      transition={{duration: 0.36, ease: STAGGER_EASE}}
+      style={{transformOrigin: 'left center'}}
+      className="font-mono-tabular text-3xl sm:text-4xl font-semibold tracking-tight text-white"
+    >
+      <motion.span>{formattedCount}</motion.span>
+      <span className={accentClass}>{suffix}</span>
+    </motion.div>
+  );
+
+  return (
     <motion.div
       ref={ref}
-      whileHover={{y: -3}}
-      transition={{type: 'spring', stiffness: 360, damping: 24}}
+      variants={staggerFadeUpVariants}
+      whileHover={{y: -2}}
+      transition={{type: 'spring', stiffness: 240, damping: 24}}
       className="p-6 sm:p-7 transition-colors duration-300 hover:bg-white/[0.02]"
     >
-      <motion.div
-        variants={animateCount ? undefined : staggerFadeUpVariants}
-        initial={animateCount ? {opacity: 1, y: 0} : undefined}
-        animate={animateCount ? {opacity: 1, y: 0} : undefined}
-      >
-        <motion.div
-          animate={animateCount && hasSettled ? {scale: [1, 1.06, 1]} : {scale: 1}}
-          transition={{duration: 0.36, ease: STAGGER_EASE}}
-          style={{transformOrigin: 'left center'}}
-          className="font-mono-tabular text-3xl sm:text-4xl font-semibold tracking-tight text-white"
-        >
-          <motion.span>{formattedCount}</motion.span>
-          <span className={accentClass}>{suffix}</span>
-        </motion.div>
+      <ParallaxText speed={delayIndex % 2 === 0 ? 'split-top' : 'split-bottom'}>
+        {animateCount ? <MotionConfig reducedMotion="never">{numberReadout}</MotionConfig> : numberReadout}
         <div className="mt-2 font-display text-base font-semibold tracking-tight text-white">
           {label}
         </div>
         <div className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{sublabel}</div>
-      </motion.div>
+      </ParallaxText>
     </motion.div>
   );
-
-  if (animateCount) {
-    return <MotionConfig reducedMotion="never">{content}</MotionConfig>;
-  }
-
-  return content;
 }
 
 export function FacilitySection() {
@@ -195,57 +208,55 @@ export function FacilitySection() {
     <section
       id="facility"
       ref={sectionRef}
-      className="relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
+      className={`relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+        isSectionNearView ? '' : 'offscreen-paused'
+      }`}
     >
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        {/* Staggered Entrance Header Reveal (fade + transform up) */}
-        <motion.div
-          variants={staggerContainerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={STAGGER_VIEWPORT}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end"
-        >
-          <div className="lg:col-span-8">
-            <motion.p
-              variants={staggerFadeUpVariants}
-              className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]"
-            >
-              <span className="text-[#FF4500]">02.</span> The Facility &amp; Philosophy
-            </motion.p>
+      <SectionFlowingLines variant="cool" watermark="FACILITY" />
+      <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+        {/* Heading powered by IntersectionObserver + Framer Motion + Floating Typography */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <AnimatedHeading className="lg:col-span-8">
+            <ParallaxText speed="kicker-up" as="span">
+              <p className="animate-text-kicker font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
+                <span className="text-[#E50914]">02.</span> The Facility &amp; Philosophy
+              </p>
+            </ParallaxText>
             <h2 className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]">
-              <motion.span variants={staggerFadeUpVariants} className="block">
-                Four dedicated training zones.
-              </motion.span>
-              <motion.span variants={staggerFadeUpVariants} className="block text-[#A1A1AA]">
+              <RevealLine>Four dedicated training zones.</RevealLine>
+              <RevealLine delay={0.08} className="text-[#A1A1AA]">
                 One uncompromising standard.
-              </motion.span>
+              </RevealLine>
             </h2>
-          </div>
+          </AnimatedHeading>
 
-          <motion.div variants={staggerFadeUpVariants} className="lg:col-span-4">
-            <p className="text-sm sm:text-base leading-[1.68] text-[#A1A1AA]">
-              Explore MAX FITNESS HIRIYUR on Sri Shyla Road—from heavy free weights and strength
-              machines to cardio, personal training, and daily nutrition guidance.
-            </p>
-          </motion.div>
-        </motion.div>
+          <ScrollSlideIn direction="right" delay={0.14} className="lg:col-span-4">
+            <ParallaxText speed="split-bottom" withFade>
+              <p className="animate-text-float-rev text-sm sm:text-base leading-[1.68] text-[#A1A1AA]">
+                Explore MAX FITNESS HIRIYUR on Sri Shyla Road—from heavy free weights and strength
+                machines to cardio, personal training, and daily nutrition guidance.
+              </p>
+            </ParallaxText>
+          </ScrollSlideIn>
+        </div>
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* Vertical Scroll-Parallax Split Stage with Staggered Fade + Up Entrance */}
-        <div
-          onMouseEnter={() => setPaused(true)}
-          onMouseLeave={() => setPaused(false)}
-          className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
-        >
+        {/* Vertical Scroll-Parallax Split Stage with Orchestrated Framer Motion Variant Reveal */}
+        <ScrollCinemaStage>
+          <motion.div
+            variants={facilitySplitStageVariants}
+            initial="hidden"
+            whileInView="visible"
+            viewport={STAGGER_VIEWPORT}
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch"
+          >
           {/* Left 5 Columns: Upward Vertical Parallax + Staggered Chapter Cascade */}
-          <ParallaxLayer offset={24} className="lg:col-span-5">
+          <ParallaxLayer offset={68} surfX={24} className="lg:col-span-5">
             <motion.div
               variants={staggerContainerVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={STAGGER_VIEWPORT}
               className="flex flex-col divide-y divide-white/[0.08] border-t border-b border-white/[0.08]"
             >
               {FACILITY_CHAPTERS.map((item, idx) => {
@@ -257,9 +268,9 @@ export function FacilitySection() {
                     variants={staggerFadeUpVariants}
                     data-cursor="VIEW"
                     data-gloss="true"
-                    whileHover={isActive ? undefined : {x: 5}}
-                    whileTap={{scale: 0.975}}
-                    transition={{type: 'spring', stiffness: 360, damping: 24}}
+                    whileHover={isActive ? undefined : {x: 3}}
+                    whileTap={{scale: 0.985}}
+                    transition={{type: 'spring', stiffness: 240, damping: 24}}
                     onClick={() => setActiveIdx(idx)}
                     className={`gloss-interactive relative w-full text-left px-4 py-5 transition-colors duration-200 cursor-pointer ${
                       isActive ? 'bg-[#141418]' : 'bg-transparent hover:bg-white/[0.03]'
@@ -270,7 +281,7 @@ export function FacilitySection() {
                         layoutId="facility-active-marker"
                         transition={{type: 'spring', stiffness: 320, damping: 28}}
                         aria-hidden="true"
-                        className="absolute top-5 right-4 font-mono-tabular text-xs font-semibold text-[#FF4500]"
+                        className="absolute top-5 right-4 font-mono-tabular text-xs font-semibold text-[#E50914]"
                       >
                         Active
                       </motion.span>
@@ -281,7 +292,7 @@ export function FacilitySection() {
                         <div className="flex items-center gap-2 font-mono-tabular text-xs">
                           <span
                             className={
-                              isActive ? 'text-[#FF4500] font-semibold' : 'text-[#71717A]'
+                              isActive ? 'text-[#E50914] font-semibold' : 'text-[#71717A]'
                             }
                           >
                             {item.number}.
@@ -292,7 +303,7 @@ export function FacilitySection() {
                         </div>
                         <h3 className="mt-1.5 font-display text-xl sm:text-2xl font-semibold tracking-tight text-white">
                           {item.title}{' '}
-                          <span className={isActive ? 'text-[#FF4500]' : 'text-[#A1A1AA]'}>
+                          <span className={isActive ? 'text-[#E50914]' : 'text-[#A1A1AA]'}>
                             {item.headlineAccent}
                           </span>
                         </h3>
@@ -332,7 +343,7 @@ export function FacilitySection() {
                           animate={{scaleX: 1}}
                           transition={{duration: paused ? 0.2 : 4.8, ease: 'linear'}}
                           style={{transformOrigin: 'left'}}
-                          className="h-full w-full bg-[#FF4500]"
+                          className="h-full w-full bg-[#E50914]"
                         />
                       </div>
                     )}
@@ -342,13 +353,10 @@ export function FacilitySection() {
             </motion.div>
           </ParallaxLayer>
 
-          {/* Right 7 Columns: Opposing Vertical Parallax + Shutter Variant Frame Reveal */}
-          <ParallaxLayer offset={-22} className="lg:col-span-7">
+          {/* Right 7 Columns: Opposing Vertical Parallax + Floating Shutter Variant Frame Reveal */}
+          <ParallaxLayer offset={-66} surfX={-24} className="lg:col-span-7">
             <motion.div
               variants={showcaseFrameVariants}
-              initial="hidden"
-              whileInView="visible"
-              viewport={STAGGER_VIEWPORT}
               drag="x"
               dragConstraints={{left: 0, right: 0}}
               dragElastic={0.16}
@@ -363,16 +371,16 @@ export function FacilitySection() {
                   );
                 }
               }}
-              className="gloss-surface relative h-[360px] sm:h-[440px] lg:h-full min-h-[440px] w-full rounded-2xl overflow-hidden border border-white/[0.11] hover:border-white/[0.24] transition-colors duration-300 touch-pan-y cursor-grab active:cursor-grabbing"
+              className="gloss-surface animate-float-b hover-float-pause relative h-[360px] sm:h-[440px] lg:h-full min-h-[440px] w-full rounded-2xl overflow-hidden border border-white/[0.11] hover:border-[#E50914]/55 hover:shadow-[0_28px_64px_-20px_rgba(229,9,20,0.3)] transition-[border-color,box-shadow] duration-300 touch-pan-y cursor-grab active:cursor-grabbing"
             >
-              <ParallaxImageFrame intensity={8} className="w-full h-full">
+              <ParallaxImageFrame intensity={18} axis="both" className="w-full h-full">
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={chapter.id}
-                    initial={{clipPath: 'inset(0% 0% 100% 0%)', scale: 1.08}}
+                    initial={{clipPath: 'inset(0% 0% 100% 0%)', scale: 1.12}}
                     animate={{clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0}}
-                    exit={{clipPath: 'inset(100% 0% 0% 0%)', scale: 0.97}}
-                    transition={{duration: 0.62, ease: [0.76, 0, 0.24, 1]}}
+                    exit={{clipPath: 'inset(100% 0% 0% 0%)', scale: 0.96}}
+                    transition={{duration: 0.68, ease: [0.76, 0, 0.24, 1]}}
                     className="absolute inset-0"
                   >
                     <ResilientImage
@@ -382,7 +390,11 @@ export function FacilitySection() {
                       className={`w-full h-full ${
                         chapter.contain ? 'object-contain bg-[#0A0A0C] px-2 pb-16 pt-12' : 'object-cover'
                       } ${chapter.imagePosition ?? 'object-center'} ${
-                        chapter.isOwner ? 'transition-transform duration-700 ease-out hover:scale-[1.03]' : ''
+                        chapter.isOwner
+                          ? 'transition-transform duration-700 ease-out hover:scale-[1.03]'
+                          : !chapter.contain
+                            ? 'animate-image-breathe'
+                            : ''
                       }`}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
@@ -392,47 +404,56 @@ export function FacilitySection() {
 
               <motion.div
                 variants={frameOverlayVariants}
-                className="absolute top-5 left-6 right-6 z-10 flex items-center justify-between font-mono-tabular text-xs pointer-events-none"
+                className="absolute top-5 left-6 right-6 z-10 pointer-events-none"
               >
-                <span className="text-white/90">MAX FITNESS · Hiriyur Floor</span>
-                <span className="text-[#FF4500] font-medium">
-                  {chapter.number} / 0{FACILITY_CHAPTERS.length}
-                </span>
+                <ParallaxText speed="split-top" className="flex items-center justify-between font-mono-tabular text-xs">
+                  <span className="font-semibold">
+                    <span className="text-[#E50914]">MAX</span>{' '}
+                    <span className="text-white">FITNESS</span>{' '}
+                    <span className="text-white/75 font-normal">· Hiriyur Floor</span>
+                  </span>
+                  <span className="text-[#E50914] font-medium">
+                    {chapter.number} / 0{FACILITY_CHAPTERS.length}
+                  </span>
+                </ParallaxText>
               </motion.div>
 
               <motion.div
                 variants={frameOverlayVariants}
                 className="absolute bottom-6 left-6 right-6 z-10 pointer-events-none"
               >
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={`caption-${chapter.id}`}
-                    initial={{opacity: 0, y: 16}}
-                    animate={{opacity: 1, y: 0}}
-                    exit={{opacity: 0, y: -10}}
-                    transition={{duration: 0.42, ease: STAGGER_EASE}}
-                  >
-                    <p className="font-mono-tabular text-xs text-[#FF4500] font-medium">
-                      {chapter.kicker}
-                    </p>
-                    <p className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                      {chapter.title} {chapter.headlineAccent}
-                    </p>
-                  </motion.div>
-                </AnimatePresence>
+                <ParallaxText speed="split-bottom">
+                  <AnimatePresence mode="wait">
+                    <motion.div
+                      key={`caption-${chapter.id}`}
+                      initial={{opacity: 0, y: 16}}
+                      animate={{opacity: 1, y: 0}}
+                      exit={{opacity: 0, y: -10}}
+                      transition={{duration: 0.42, ease: STAGGER_EASE}}
+                    >
+                      <p className="font-mono-tabular text-xs text-[#E50914] font-medium">
+                        {chapter.kicker}
+                      </p>
+                      <p className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                        {chapter.title} {chapter.headlineAccent}
+                      </p>
+                    </motion.div>
+                  </AnimatePresence>
+                </ParallaxText>
               </motion.div>
             </motion.div>
           </ParallaxLayer>
-        </div>
+          </motion.div>
+        </ScrollCinemaStage>
 
-        {/* Staggered Variant Metric Strip with Vertical Parallax */}
-        <ParallaxLayer offset={16} className="mt-10">
+        {/* Staggered Variant Metric Strip with Vertical Surfing Parallax */}
+        <ParallaxLayer offset={48} surfX={16} className="mt-10">
           <motion.div
             variants={metricsGridVariants}
             initial="hidden"
             whileInView="visible"
             viewport={STAGGER_VIEWPORT}
-            className="gloss-surface rounded-2xl border border-white/[0.1] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]"
+            className="gloss-surface animate-surf-glide hover-float-pause rounded-2xl border border-white/[0.1] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/[0.08]"
           >
             <MetricCounter
               target={5.0}
@@ -458,7 +479,7 @@ export function FacilitySection() {
               target={6}
               decimals={0}
               suffix=" Days"
-              accentClass="text-[#FF4500]"
+              accentClass="text-[#E50914]"
               animateCount
               delayIndex={2}
               label="Training Week"
@@ -475,7 +496,7 @@ export function FacilitySection() {
             />
           </motion.div>
         </ParallaxLayer>
-      </div>
+      </SectionReveal>
     </section>
   );
 }

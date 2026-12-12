@@ -24,78 +24,78 @@ export interface OptimizedImageMeta {
 }
 
 export const ASSETS = {
-  ownerPortraitMain: '/assets/optimized/owner-main-960.jpg',
-  ownerPortraitFlex: '/assets/optimized/owner-flex-960.jpg',
-  strengthFloor: '/assets/optimized/strength-floor-1280.jpg',
-  cardioTreadmills: '/assets/optimized/cardio-treadmills-1280.jpg',
-  spinBikes: '/assets/optimized/spin-bikes-960.jpg',
-  brandBanner: '/assets/optimized/brand-banner-1280.jpg',
+  ownerPortraitMain: '/assets/optimized/owner-main-800.jpg',
+  ownerPortraitFlex: '/assets/optimized/owner-flex-800.jpg',
+  strengthFloor: '/assets/optimized/strength-floor-1080.jpg',
+  cardioTreadmills: '/assets/optimized/cardio-treadmills-1024.jpg',
+  spinBikes: '/assets/optimized/spin-bikes-800.jpg',
+  brandBanner: '/assets/optimized/brand-banner-960.jpg',
   brandLogoEmblem: '/assets/optimized/brand-logo-160.jpg',
-  servicesBanner: '/assets/optimized/services-banner-1280.jpg',
+  servicesBanner: '/assets/optimized/services-banner-960.jpg',
 } as const;
 
 export const IMAGE_MEDIA_REGISTRY: Record<string, OptimizedImageMeta> = {
   [ASSETS.ownerPortraitMain]: {
     webpSrcSet:
-      '/assets/optimized/owner-main-480.webp 480w, /assets/optimized/owner-main-960.webp 960w',
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 70vw, 44vw',
-    width: 960,
-    height: 1280,
+      '/assets/optimized/owner-main-360.webp 360w, /assets/optimized/owner-main-640.webp 640w, /assets/optimized/owner-main-800.webp 800w',
+    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 62vw, 40vw',
+    width: 800,
+    height: 1067,
     originalFallback: '/assets/aistudio/Gemini_Generated_Image_8b54lb8b54lb8b54_0f4284cc.png',
   },
   [ASSETS.ownerPortraitFlex]: {
     webpSrcSet:
-      '/assets/optimized/owner-flex-480.webp 480w, /assets/optimized/owner-flex-960.webp 960w',
-    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 60vw, 42vw',
-    width: 960,
-    height: 1280,
+      '/assets/optimized/owner-flex-360.webp 360w, /assets/optimized/owner-flex-640.webp 640w, /assets/optimized/owner-flex-800.webp 800w',
+    sizes: '(max-width: 640px) 84vw, (max-width: 1024px) 56vw, 38vw',
+    width: 800,
+    height: 1067,
     originalFallback: '/assets/aistudio/Gemini_Generated_Image_7jl5g37jl5g37jl5_9f522a59.png',
   },
   [ASSETS.strengthFloor]: {
     webpSrcSet:
-      '/assets/optimized/strength-floor-640.webp 640w, /assets/optimized/strength-floor-960.webp 960w, /assets/optimized/strength-floor-1280.webp 1280w',
-    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 85vw, 60vw',
-    width: 1280,
-    height: 1707,
+      '/assets/optimized/strength-floor-480.webp 480w, /assets/optimized/strength-floor-768.webp 768w, /assets/optimized/strength-floor-1080.webp 1080w',
+    sizes: '(max-width: 640px) 96vw, (max-width: 1024px) 80vw, 56vw',
+    width: 1080,
+    height: 1440,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.08_PM__1__df1f20eb.jpeg',
   },
   [ASSETS.cardioTreadmills]: {
     webpSrcSet:
-      '/assets/optimized/cardio-treadmills-640.webp 640w, /assets/optimized/cardio-treadmills-960.webp 960w, /assets/optimized/cardio-treadmills-1280.webp 1280w',
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 75vw, 55vw',
-    width: 1280,
-    height: 1707,
+      '/assets/optimized/cardio-treadmills-480.webp 480w, /assets/optimized/cardio-treadmills-768.webp 768w, /assets/optimized/cardio-treadmills-1024.webp 1024w',
+    sizes: '(max-width: 640px) 90vw, (max-width: 1024px) 72vw, 52vw',
+    width: 1024,
+    height: 1365,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.07_PM_970f5622.jpeg',
   },
   [ASSETS.spinBikes]: {
     webpSrcSet:
-      '/assets/optimized/spin-bikes-480.webp 480w, /assets/optimized/spin-bikes-960.webp 960w',
-    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 60vw, 42vw',
-    width: 960,
-    height: 1280,
+      '/assets/optimized/spin-bikes-360.webp 360w, /assets/optimized/spin-bikes-640.webp 640w, /assets/optimized/spin-bikes-800.webp 800w',
+    sizes: '(max-width: 640px) 84vw, (max-width: 1024px) 56vw, 38vw',
+    width: 800,
+    height: 1067,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.12_PM_cbb8a911.jpeg',
   },
   [ASSETS.brandBanner]: {
     webpSrcSet:
-      '/assets/optimized/brand-banner-640.webp 640w, /assets/optimized/brand-banner-1280.webp 1280w',
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 80vw, 58vw',
-    width: 1280,
-    height: 814,
+      '/assets/optimized/brand-banner-480.webp 480w, /assets/optimized/brand-banner-960.webp 960w',
+    sizes: '(max-width: 640px) 90vw, (max-width: 1024px) 76vw, 54vw',
+    width: 960,
+    height: 611,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.46_PM__1__8f71b1b4.jpeg',
   },
   [ASSETS.brandLogoEmblem]: {
-    webpSrcSet: '/assets/optimized/brand-logo-160.webp 160w',
+    webpSrcSet: '/assets/optimized/brand-logo-160.webp 128w',
     sizes: '48px',
-    width: 160,
-    height: 160,
+    width: 128,
+    height: 128,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.46_PM_ee81f806.jpeg',
   },
   [ASSETS.servicesBanner]: {
     webpSrcSet:
-      '/assets/optimized/services-banner-640.webp 640w, /assets/optimized/services-banner-1280.webp 1280w',
-    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 80vw, 58vw',
-    width: 1280,
-    height: 396,
+      '/assets/optimized/services-banner-480.webp 480w, /assets/optimized/services-banner-960.webp 960w',
+    sizes: '(max-width: 640px) 90vw, (max-width: 1024px) 76vw, 54vw',
+    width: 960,
+    height: 297,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.47_PM_dcc0c113.jpeg',
   },
 };
@@ -520,13 +520,8 @@ export interface MembershipTier {
   id: string;
   category: 'strength' | 'personal';
   name: string;
-  cadence: string;
-  priceInr: string;
-  perMonthNote: string;
   kicker?: string;
   highlighted?: boolean;
-  summary: string;
-  features: string[];
   whatsappMessage: string;
 }
 
@@ -535,59 +530,26 @@ export const STRENGTH_TRAINING_TIERS: MembershipTier[] = [
     id: 'strength-3-months',
     category: 'strength',
     name: '3 Months',
-    cadence: '/ 3 months',
-    priceInr: '₹3,000',
-    perMonthNote: 'Strength Training · 3 Months Plan',
     kicker: 'Strength · 01',
-    summary: 'Full access to weights, plate-loaded machines, and cardio floor for a focused 90-day cycle.',
-    features: [
-      '6-day full access (Mon–Sat: 5 AM – 9 PM)',
-      'Free weights, dumbbell rack & strength machines',
-      'Dedicated cardio & core conditioning floor',
-      'Initial posture check & floor orientation',
-      'Basic Diet & Nutrition starter guidance',
-    ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR, I want to join the Strength Training 3 Months plan (₹3,000) on Sri Shyla Road, Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR, I want to enquire about the Strength Training 3 Months membership on Sri Shyla Road, Hiriyur.',
   },
   {
     id: 'strength-6-months',
     category: 'strength',
     name: '6 Months',
-    cadence: '/ 6 months',
-    priceInr: '₹5,000',
-    perMonthNote: 'Strength Training · 6 Months Plan',
-    kicker: 'Most Popular',
+    kicker: 'Strength · 02',
     highlighted: true,
-    summary: 'Engineered for members committing to a 6-month strength, stamina, or fat-loss goal.',
-    features: [
-      'Everything included in 3 Months plan',
-      'Structured workout split & cardio progression',
-      'Custom Diet & Nutrition protein/calorie chart',
-      'Monthly progress & body check-ins with Jeeva',
-      'Up to 5% Off on 5★ 2-line Google Maps review',
-    ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR, I want to join the Strength Training 6 Months plan (₹5,000) at Sri Shyla Road, Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR, I want to enquire about the Strength Training 6 Months membership at Sri Shyla Road, Hiriyur.',
   },
   {
     id: 'strength-12-months',
     category: 'strength',
     name: '12 Months',
-    cadence: '/ 12 months',
-    priceInr: '₹9,000',
-    perMonthNote: 'Strength Training · 12 Months Plan',
-    kicker: 'Best Value',
-    summary: 'Year-round consistency with progressive workout phases and ongoing diet adjustments.',
-    features: [
-      'Everything included in 6 Months plan',
-      'Year-round progressive strength & hypertrophy cycles',
-      'Seasonal Diet & Nutrition recalibration',
-      'Priority floor guidance (5 AM – 9 PM)',
-      'Up to 5% Off with 5★ 2-line Google Maps review',
-    ],
+    kicker: 'Strength · 03',
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR, I want to join the Strength Training 12 Months plan (₹9,000) in Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR, I want to enquire about the Strength Training 12 Months membership in Hiriyur.',
   },
 ];
 
@@ -596,59 +558,23 @@ export const PERSONAL_TRAINER_TIERS: MembershipTier[] = [
     id: 'pt-30-days',
     category: 'personal',
     name: '30 Days',
-    cadence: '/ 30 days',
-    priceInr: '₹5,000',
-    perMonthNote: 'Personal Trainer · 30 Days Coaching',
-    kicker: 'Personal Trainer · 01',
-    summary: 'Intensive 30-day one-on-one coaching with Coach Jeeva to master form and kickstart results.',
-    features: [
-      'Dedicated 1-on-1 floor sessions with Coach Jeeva',
-      'Real-time exercise form & tempo correction',
-      'Custom workout split tailored to your body type',
-      'Personalized daily Diet & Nutrition guidance',
-      'Weekly progress & accountability tracking',
-    ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to book the Personal Trainer 30 Days plan (₹5,000) in Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to enquire about the Personal Trainer 30 Days option in Hiriyur.',
   },
   {
     id: 'pt-60-days',
     category: 'personal',
     name: '60 Days',
-    cadence: '/ 60 days',
-    priceInr: '₹9,000',
-    perMonthNote: 'Personal Trainer · 60 Days Coaching',
-    kicker: 'Most Popular',
     highlighted: true,
-    summary: 'Structured 60-day transformation program pairing dedicated personal coaching with diet tracking.',
-    features: [
-      'Everything included in 30 Days PT plan',
-      'Progressive strength & fat-loss load tracking',
-      'Bi-weekly body composition & calorie adjustments',
-      'Mobility, injury prevention & recovery guidance',
-      'Priority WhatsApp nutrition check-ins with Jeeva',
-    ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to book the Personal Trainer 60 Days plan (₹9,000) in Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to enquire about the Personal Trainer 60 Days option in Hiriyur.',
   },
   {
     id: 'pt-100-days',
     category: 'personal',
     name: '100 Days',
-    cadence: '/ 100 days',
-    priceInr: '₹13,000',
-    perMonthNote: 'Personal Trainer · 100 Days Transformation',
-    kicker: 'Complete Transformation',
-    summary: 'Complete 100-day physique transformation with continuous 1-on-1 coaching and meal recalibration.',
-    features: [
-      'Everything included in 60 Days PT plan',
-      'Full 100-day periodized strength & conditioning plan',
-      'Complete custom Karnataka home-meal diet roadmap',
-      'Dedicated spotter, rep-pacing & plateau-breaking',
-      'End-to-end transformation tracking with Coach Jeeva',
-    ],
     whatsappMessage:
-      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to book the Personal Trainer 100 Days plan (₹13,000) in Hiriyur.',
+      'Hi MAX FITNESS HIRIYUR (Jeeva), I want to enquire about the Personal Trainer 100 Days option in Hiriyur.',
   },
 ];
 

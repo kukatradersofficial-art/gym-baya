@@ -31,20 +31,17 @@ export function MobileStickyBar() {
           damping: 24,
           delay: 0.65,
         }}
-        className="pointer-events-auto liquid-glass-bar liquid-glass-sheen w-full max-w-[440px] md:w-auto md:max-w-none border border-white/[0.2] hover:border-white/[0.32] px-2.5 py-2 md:px-4 md:py-2 rounded-full flex items-center justify-between gap-2 md:gap-3 overflow-hidden shadow-[0_18px_42px_-12px_rgba(0,0,0,0.85)] transition-colors duration-300 will-change-transform"
+        className="pointer-events-auto liquid-glass-bar liquid-glass-sheen w-full max-w-[440px] md:w-auto md:max-w-none border border-white/[0.2] hover:border-white/[0.32] px-2.5 py-2 md:px-4 md:py-2 rounded-full flex items-center justify-between gap-2 md:gap-3 overflow-hidden shadow-[0_18px_42px_-12px_rgba(0,0,0,0.85)] transition-colors duration-300"
       >
         {/* Desktop direct club identity & phone number */}
         <div className="hidden md:flex items-center gap-2.5 pl-2 pr-3 border-r border-white/[0.1] whitespace-nowrap">
           <span className="relative flex h-2 w-2" aria-hidden="true">
-            <motion.span
-              animate={{scale: [1, 2.2, 1], opacity: [0.7, 0, 0.7]}}
-              transition={{duration: 2.2, repeat: Infinity, ease: 'easeInOut'}}
-              className="absolute inline-flex h-full w-full rounded-full bg-[#FF4500]"
-            />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#FF4500]" />
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E50914] opacity-70" />
+            <span className="relative inline-flex rounded-full h-2 w-2 bg-[#E50914]" />
           </span>
-          <span className="font-display text-xs font-bold tracking-[0.06em] uppercase text-white">
-            {GYM_INFO.brandName}
+          <span className="font-display text-xs font-bold tracking-[0.06em] uppercase">
+            <span className="text-[#E50914]">MAX</span>{' '}
+            <span className="text-white">FITNESS</span>
           </span>
           <span className="font-mono-tabular text-xs text-[#A1A1AA]">
             {GYM_INFO.phoneDisplay}

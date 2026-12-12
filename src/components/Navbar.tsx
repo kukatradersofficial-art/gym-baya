@@ -60,7 +60,7 @@ function InstagramCtaButton({variant = 'nav'}: {variant?: 'nav' | 'drawer'}) {
         y: {type: 'spring', stiffness: 360, damping: 24},
         scale: {type: 'spring', stiffness: 380, damping: 24},
       }}
-      className={`group relative overflow-hidden inline-flex items-center rounded-xl border border-white/[0.16] hover:border-[#F58529]/70 bg-gradient-to-b from-white/[0.08] via-[#151519]/90 to-[#0E0E12]/95 hover:from-white/[0.12] hover:via-[#1C161A]/95 hover:to-[#120E12]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_24px_-10px_rgba(0,0,0,0.75)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_30px_-10px_rgba(221,42,123,0.34),0_8px_20px_-8px_rgba(255,69,0,0.26)] transition-[border-color,box-shadow,background] duration-300 whitespace-nowrap shrink-0 ${
+      className={`group relative overflow-hidden inline-flex items-center rounded-xl border border-white/[0.16] hover:border-[#E50914]/70 bg-gradient-to-b from-white/[0.08] via-[#151519]/90 to-[#0E0E12]/95 hover:from-white/[0.12] hover:via-[#1C1214]/95 hover:to-[#120D0E]/95 shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_10px_24px_-10px_rgba(0,0,0,0.75)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_14px_30px_-10px_rgba(229,9,20,0.42),0_8px_20px_-8px_rgba(229,9,20,0.28)] transition-[border-color,box-shadow,background] duration-300 whitespace-nowrap shrink-0 ${
         isDrawer
           ? 'w-full justify-between px-4 py-3 min-h-[54px]'
           : 'gap-2 sm:gap-2.5 md:gap-0 lg:gap-2.5 px-2.5 sm:px-3.5 md:px-2 lg:px-3.5 py-1.5 min-h-[40px] sm:min-h-[44px]'
@@ -75,15 +75,15 @@ function InstagramCtaButton({variant = 'nav'}: {variant?: 'nav' | 'drawer'}) {
       {/* Refined top accent hairline */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-x-3 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#F58529]/55 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300"
+        className="pointer-events-none absolute inset-x-3 top-0 h-[1px] bg-gradient-to-r from-transparent via-[#E50914]/65 to-transparent opacity-60 group-hover:opacity-100 transition-opacity duration-300"
       />
 
       <span className="relative z-10 inline-flex items-center gap-2 sm:gap-2.5">
         {/* Official Instagram icon tile with refined gradient illumination on hover */}
-        <span className="relative inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-tr from-[#F58529]/22 via-[#DD2A7B]/20 to-[#8134AF]/22 border border-white/[0.14] group-hover:border-white/30 transition-all duration-300 overflow-hidden shrink-0">
+        <span className="relative inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-gradient-to-tr from-[#B80710]/28 via-[#E50914]/22 to-[#FF2E3B]/20 border border-white/[0.14] group-hover:border-white/35 transition-all duration-300 overflow-hidden shrink-0">
           <span
             aria-hidden="true"
-            className="absolute inset-0 bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            className="absolute inset-0 bg-gradient-to-tr from-[#99060D] via-[#E50914] to-[#FF2E3B] opacity-0 group-hover:opacity-100 transition-opacity duration-300"
           />
           <OfficialInstagramGlyph className="relative z-10 w-4 h-4 text-white transition-transform duration-300 ease-out group-hover:scale-110 group-hover:-rotate-6" />
         </span>
@@ -94,7 +94,7 @@ function InstagramCtaButton({variant = 'nav'}: {variant?: 'nav' | 'drawer'}) {
             <span className="font-display text-[9px] font-bold tracking-[0.08em] uppercase text-white">
               FOLLOW ON
             </span>
-            <span className="mt-0.5 font-display text-[9px] font-bold tracking-[0.08em] uppercase text-[#FF8A50]">
+            <span className="mt-0.5 font-display text-[9px] font-bold tracking-[0.08em] uppercase text-[#FF2E3B]">
               INSTAGRAM
             </span>
           </span>
@@ -209,12 +209,12 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
                     layoutId="nav-active-underline"
                     aria-hidden="true"
                     transition={{type: 'spring', stiffness: 360, damping: 28}}
-                    className="absolute left-0 bottom-0 h-[2px] w-full bg-gradient-to-r from-[#FF4500] via-[#F59E0B] to-[#38BDF8] shadow-[0_0_8px_rgba(255,69,0,0.65)]"
+                    className="absolute left-0 bottom-0 h-[2px] w-full bg-gradient-to-r from-[#E50914] via-[#FF2E3B] to-white shadow-[0_0_10px_rgba(229,9,20,0.75)]"
                   />
                 ) : (
                   <span
                     aria-hidden="true"
-                    className="absolute left-0 bottom-0 h-[1.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#FF4500] via-[#F59E0B] to-[#38BDF8] transition-transform duration-200 ease-out group-hover:scale-x-100"
+                    className="absolute left-0 bottom-0 h-[1.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#E50914] via-[#FF2E3B] to-white transition-transform duration-200 ease-out group-hover:scale-x-100"
                   />
                 )}
               </motion.a>
@@ -236,7 +236,7 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
               whileTap={{scale: 0.95}}
               transition={{type: 'spring', stiffness: 420, damping: 22}}
               data-cursor="BOOK"
-              className="btn-kinetic hidden sm:inline-flex items-center justify-center min-h-[40px] sm:min-h-[44px] px-5 py-2 rounded-full bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_10px_24px_-8px_rgba(255,69,0,0.65)] text-white text-xs font-semibold tracking-[0.02em] transition-[background-color,box-shadow] duration-200 whitespace-nowrap shrink-0 cursor-pointer"
+              className="btn-kinetic hidden sm:inline-flex items-center justify-center min-h-[40px] sm:min-h-[44px] px-5 py-2 rounded-full bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_12px_28px_-8px_rgba(229,9,20,0.72)] text-white text-xs font-semibold tracking-[0.02em] transition-[background-color,box-shadow] duration-200 whitespace-nowrap shrink-0 cursor-pointer"
             >
               Book Free Trial
             </motion.button>
@@ -250,7 +250,7 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-expanded={mobileMenuOpen}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="gloss-interactive md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full text-white hover:text-[#FF4500] transition-colors cursor-pointer"
+            className="gloss-interactive md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full text-white hover:text-[#E50914] transition-colors cursor-pointer"
           >
             <AnimatePresence mode="wait" initial={false}>
               {mobileMenuOpen ? (
@@ -318,16 +318,16 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
                 <motion.a
                   key={link.label}
                   href={link.href}
-                  initial={{opacity: 0, x: -16, filter: 'blur(4px)'}}
-                  animate={{opacity: 1, x: 0, filter: 'blur(0px)'}}
+                  initial={{opacity: 0, x: -16}}
+                  animate={{opacity: 1, x: 0}}
                   whileTap={{scale: 0.97, x: 8}}
                   transition={{
-                    delay: idx * 0.035,
-                    duration: 0.3,
+                    delay: idx * 0.03,
+                    duration: 0.26,
                     ease: [0.22, 1, 0.36, 1],
                   }}
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2.5 font-display text-2xl font-semibold tracking-tight text-white hover:text-[#FF4500] transition-colors"
+                  className="py-2.5 font-display text-2xl font-semibold tracking-tight text-white hover:text-[#E50914] transition-colors"
                 >
                   {link.label}
                 </motion.a>
@@ -347,7 +347,7 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
                   setMobileMenuOpen(false);
                   onOpenTrialModal();
                 }}
-                className="btn-kinetic w-full min-h-[48px] rounded-full bg-[#FF4500] hover:bg-[#E63E00] text-white text-sm font-semibold transition-colors cursor-pointer"
+                className="btn-kinetic w-full min-h-[48px] rounded-full bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_12px_28px_-8px_rgba(229,9,20,0.65)] text-white text-sm font-semibold transition-all cursor-pointer"
               >
                 Claim 3-Day Free Pass
               </motion.button>

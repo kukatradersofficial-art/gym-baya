@@ -19,21 +19,29 @@ import {
 } from 'lucide-react';
 import {GYM_INFO, MEMBER_SUCCESS_STORIES, buildWhatsAppUrl} from '../data/gymData';
 import {
+  AnimatedHeading,
   ArchitecturalRule,
   CinematicConfettiBurst,
+  ParallaxImageFrame,
   ParallaxLayer,
+  ParallaxText,
+  RevealLine,
   STAGGER_EASE,
-  STAGGER_VIEWPORT,
+  ScrollCinemaStage,
   ScrollFadeUp,
-  staggerContainerVariants,
-  staggerFadeUpVariants,
+  ScrollSlideIn,
+  SectionFlowingLines,
+  SectionReveal,
+  useIntersectionObserver,
   type ConfettiBurstOrigin,
 } from './CinematicEffects';
 import {Magnetic} from './Magnetic';
 import {ResilientImage} from './ResilientImage';
 
 const CARDS_PER_VIEW = 3;
-const CARD_PARALLAX_OFFSETS = [16, -12, 18];
+const CARD_PARALLAX_OFFSETS = [78, -74, 78];
+const CARD_SURF_X = [34, 0, -34];
+const CARD_FLOAT_CLASSES = ['animate-float-a', 'animate-float-b', 'animate-float-c'];
 
 interface CardMotionCustom {
   direction: number;
@@ -43,9 +51,9 @@ interface CardMotionCustom {
 const rotatingCardVariants: Variants = {
   enter: ({direction}: CardMotionCustom) => ({
     opacity: 0,
-    y: 26,
-    x: direction >= 0 ? 28 : -28,
-    scale: 0.975,
+    y: 20,
+    x: direction >= 0 ? 18 : -18,
+    scale: 0.98,
   }),
   center: ({index}: CardMotionCustom) => ({
     opacity: 1,
@@ -53,18 +61,18 @@ const rotatingCardVariants: Variants = {
     x: 0,
     scale: 1,
     transition: {
-      duration: 0.62,
+      duration: 0.85,
       delay: index * 0.08,
       ease: STAGGER_EASE,
     },
   }),
   exit: ({direction}: CardMotionCustom) => ({
     opacity: 0,
-    y: -14,
-    x: direction >= 0 ? -24 : 24,
-    scale: 0.98,
+    y: -12,
+    x: direction >= 0 ? -16 : 16,
+    scale: 0.985,
     transition: {
-      duration: 0.32,
+      duration: 0.4,
       ease: STAGGER_EASE,
     },
   }),
@@ -74,6 +82,12 @@ export function MemberSuccessStoriesSection() {
   const [startIndex, setStartIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
+  const {ref: sectionRef, isInView: isStoriesInView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '200px 0px',
+    once: false,
+    respectReducedMotion: false,
+  });
 
   // Google Maps 5-Star (2+ lines) Review -> Up to 5% Off Verification State
   const [hasOpenedMaps, setHasOpenedMaps] = useState(false);
@@ -101,9 +115,10 @@ export function MemberSuccessStoriesSection() {
   const totalStories = MEMBER_SUCCESS_STORIES.length;
   const totalPages = Math.ceil(totalStories / CARDS_PER_VIEW);
   const currentPage = Math.floor(startIndex / CARDS_PER_VIEW);
+  const rotationPaused = paused || !isStoriesInView;
 
   useEffect(() => {
-    if (paused) return;
+    if (rotationPaused) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -117,7 +132,7 @@ export function MemberSuccessStoriesSection() {
     }, 6500);
 
     return () => window.clearInterval(timer);
-  }, [paused, totalStories]);
+  }, [rotationPaused, totalStories]);
 
   useEffect(() => {
     return () => {
@@ -486,42 +501,40 @@ export function MemberSuccessStoriesSection() {
   return (
     <section
       id="stories"
+      ref={sectionRef}
       aria-labelledby="member-stories-heading"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className="relative bg-[#0C0C0F] py-16 md:py-24 border-b border-white/[0.08] overflow-hidden"
+      className={`relative bg-[#0C0C0F] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+        isStoriesInView ? '' : 'offscreen-paused'
+      }`}
     >
-      <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
-        {/* Staggered Entrance Header + Rotation Controls */}
-        <motion.div
-          variants={staggerContainerVariants}
-          initial="hidden"
-          whileInView="visible"
-          viewport={STAGGER_VIEWPORT}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-6"
-        >
-          <div className="max-w-2xl">
-            <motion.p
-              variants={staggerFadeUpVariants}
-              className="font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]"
-            >
-              <span className="text-[#FF4500]">Google Maps Reviews</span> · MAX FITNESS HIRIYUR
-            </motion.p>
+      <SectionFlowingLines variant="gold" watermark="REVIEWS" />
+      <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
+        {/* Heading powered by IntersectionObserver + Framer Motion + Floating Typography */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <AnimatedHeading className="max-w-2xl">
+            <ParallaxText speed="kicker-up" as="span">
+              <p className="animate-text-kicker font-mono-tabular text-xs font-medium tracking-[0.14em] text-[#A1A1AA]">
+                <span className="text-[#E50914]">Google Maps Reviews</span> ·{' '}
+                <span className="text-[#E50914] font-semibold">MAX</span>{' '}
+                <span className="text-white font-semibold">FITNESS</span> HIRIYUR
+              </p>
+            </ParallaxText>
             <h2
               id="member-stories-heading"
               className="mt-3 font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.06] text-white [text-wrap:balance]"
             >
-              <motion.span variants={staggerFadeUpVariants} className="block">
-                Member Success &amp; Reviews.
-              </motion.span>
-              <motion.span variants={staggerFadeUpVariants} className="block text-[#A1A1AA]">
+              <RevealLine>Member Success &amp; Reviews.</RevealLine>
+              <RevealLine delay={0.08} className="text-[#A1A1AA]">
                 Real Hiriyur feedback on Google Maps.
-              </motion.span>
+              </RevealLine>
             </h2>
-          </div>
+          </AnimatedHeading>
 
-          <motion.div
-            variants={staggerFadeUpVariants}
+          <ScrollSlideIn
+            direction="right"
+            delay={0.14}
             className="flex items-center justify-between md:justify-end gap-4 shrink-0"
           >
             <div className="font-mono-tabular text-xs text-[#A1A1AA]">
@@ -534,9 +547,9 @@ export function MemberSuccessStoriesSection() {
               <motion.button
                 type="button"
                 onClick={handlePrev}
-                whileHover={{scale: 1.07}}
-                whileTap={{scale: 0.92}}
-                transition={{type: 'spring', stiffness: 380, damping: 22}}
+                whileHover={{scale: 1.04}}
+                whileTap={{scale: 0.94}}
+                transition={{type: 'spring', stiffness: 240, damping: 24}}
                 data-cursor="PREV"
                 aria-label="Previous Google Maps reviews"
                 className="group gloss-surface gloss-interactive inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 hover:border-white/50 text-white transition-colors cursor-pointer"
@@ -546,24 +559,25 @@ export function MemberSuccessStoriesSection() {
               <motion.button
                 type="button"
                 onClick={handleNext}
-                whileHover={{scale: 1.07}}
-                whileTap={{scale: 0.92}}
-                transition={{type: 'spring', stiffness: 380, damping: 22}}
+                whileHover={{scale: 1.04}}
+                whileTap={{scale: 0.94}}
+                transition={{type: 'spring', stiffness: 240, damping: 24}}
                 data-cursor="NEXT"
                 aria-label="Next Google Maps reviews"
-                className="group gloss-surface gloss-interactive inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 hover:border-[#FF4500]/80 text-white transition-colors cursor-pointer"
+                className="group gloss-surface gloss-interactive inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 hover:border-[#E50914]/80 text-white transition-colors cursor-pointer"
               >
-                <ChevronRight className="w-4 h-4 text-[#FF4500] transition-transform duration-200 group-hover:translate-x-0.5" />
+                <ChevronRight className="w-4 h-4 text-[#E50914] transition-transform duration-200 group-hover:translate-x-0.5" />
               </motion.button>
             </div>
-          </motion.div>
-        </motion.div>
+          </ScrollSlideIn>
+        </div>
 
         <ArchitecturalRule className="mt-8" />
 
-        {/* 3 Rotating Google Maps Review Cards with Scroll Fade-Up + Vertical Parallax + Mobile Swipe */}
-        <ScrollFadeUp delay={0.06} yOffset={36} className="mt-10">
-          <AnimatePresence mode="wait" custom={direction}>
+        {/* 3 Rotating Google Maps Review Cards with 3D Scroll Cinema Stage + Vertical Parallax + Mobile Swipe */}
+        <ScrollCinemaStage className="mt-10">
+          <ScrollFadeUp delay={0.06} yOffset={36}>
+            <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={`stories-page-${startIndex}`}
               drag="x"
@@ -583,7 +597,8 @@ export function MemberSuccessStoriesSection() {
               {visibleStories.map((story, idx) => (
                 <ParallaxLayer
                   key={story.id}
-                  offset={CARD_PARALLAX_OFFSETS[idx] ?? 14}
+                  offset={CARD_PARALLAX_OFFSETS[idx] ?? 36}
+                  surfX={CARD_SURF_X[idx] ?? 12}
                   className="flex"
                 >
                   <motion.article
@@ -592,11 +607,13 @@ export function MemberSuccessStoriesSection() {
                     initial="enter"
                     animate="center"
                     exit="exit"
-                    whileHover={{y: -8, scale: 1.012}}
+                    whileHover={{y: -5, scale: 1.01}}
                     whileTap={{scale: 0.985}}
-                    transition={{type: 'spring', stiffness: 280, damping: 24}}
+                    transition={{type: 'spring', stiffness: 190, damping: 24}}
                     data-gloss="true"
-                    className="group liquid-glass gloss-interactive w-full rounded-2xl border border-white/[0.14] hover:border-[#FACC15]/45 hover:shadow-[0_26px_64px_-20px_rgba(250,204,21,0.16),0_18px_36px_-14px_rgba(0,0,0,0.8)] p-7 flex flex-col justify-between transition-[border-color,box-shadow] duration-350"
+                    className={`group liquid-glass gloss-interactive ${
+                      CARD_FLOAT_CLASSES[idx % CARD_FLOAT_CLASSES.length]
+                    } hover-float-pause w-full rounded-2xl border border-white/[0.14] hover:border-[#FACC15]/55 hover:shadow-[0_32px_72px_-20px_rgba(250,204,21,0.22),0_20px_42px_-14px_rgba(0,0,0,0.85)] p-7 flex flex-col justify-between transition-[border-color,box-shadow] duration-350`}
                   >
                     <div>
                       {/* Top Row: Program + 5.0 Verified Google Stars */}
@@ -634,7 +651,7 @@ export function MemberSuccessStoriesSection() {
                             {story.achievementSummary}
                           </span>
                         </div>
-                        <p className="mt-1.5 font-mono-tabular text-xs text-[#FF4500]">
+                        <p className="mt-1.5 font-mono-tabular text-xs text-[#E50914]">
                           {story.postedWhen}
                         </p>
                       </div>
@@ -643,7 +660,7 @@ export function MemberSuccessStoriesSection() {
                       <div className="mt-5 relative">
                         <Quote
                           aria-hidden="true"
-                          className="w-5 h-5 text-[#FF4500]/55 mb-2.5 transition-transform duration-300 group-hover:scale-110"
+                          className="w-5 h-5 text-[#E50914]/60 mb-2.5 transition-transform duration-300 group-hover:scale-110"
                           strokeWidth={1.6}
                         />
                         <p className="text-sm sm:text-[15px] leading-[1.7] text-[#D4D4D8]">
@@ -653,14 +670,17 @@ export function MemberSuccessStoriesSection() {
 
                       {/* Optional Real Google Maps Photo Proof Thumbnail */}
                       {story.photoProof && (
-                        <div className="mt-4 rounded-xl overflow-hidden border border-white/[0.1] bg-[#0A0A0C]">
+                        <ParallaxImageFrame
+                          intensity={8}
+                          className="mt-4 rounded-xl border border-white/[0.1] bg-[#0A0A0C]"
+                        >
                           <ResilientImage
                             src={story.photoProof}
                             alt={story.photoProofAlt ?? `${story.name} Google review proof`}
                             loading="lazy"
                             className="w-full h-44 object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                           />
-                        </div>
+                        </ParallaxImageFrame>
                       )}
                     </div>
 
@@ -687,8 +707,9 @@ export function MemberSuccessStoriesSection() {
                 </ParallaxLayer>
               ))}
             </motion.div>
-          </AnimatePresence>
-        </ScrollFadeUp>
+            </AnimatePresence>
+          </ScrollFadeUp>
+        </ScrollCinemaStage>
 
         {/* Rotation Progress Rail & Page Dots */}
         <ScrollFadeUp delay={0.14} yOffset={20} className="mt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
@@ -712,12 +733,12 @@ export function MemberSuccessStoriesSection() {
                 >
                   {active && (
                     <motion.span
-                      key={`story-progress-${startIndex}-${paused ? 'paused' : 'running'}`}
+                      key={`story-progress-${startIndex}-${rotationPaused ? 'paused' : 'running'}`}
                       initial={{scaleX: 0}}
-                      animate={{scaleX: 1}}
-                      transition={{duration: paused ? 0.2 : 6.5, ease: 'linear'}}
+                      animate={{scaleX: rotationPaused ? 0 : 1}}
+                      transition={{duration: rotationPaused ? 0.2 : 6.5, ease: 'linear'}}
                       style={{transformOrigin: 'left'}}
-                      className="absolute inset-0 bg-[#FF4500] rounded-full"
+                      className="absolute inset-0 bg-[#E50914] rounded-full"
                     />
                   )}
                 </button>
@@ -729,37 +750,50 @@ export function MemberSuccessStoriesSection() {
             href={GYM_INFO.googleMapsShareUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 font-mono-tabular text-xs text-[#FF4500] hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 font-mono-tabular text-xs text-[#E50914] hover:text-white transition-colors"
           >
-            <span>Read all MAX FITNESS HIRIYUR reviews on Google Maps</span>
+            <span>
+              Read all <span className="text-[#E50914] font-semibold">MAX</span>{' '}
+              <span className="text-white font-semibold">FITNESS</span> HIRIYUR reviews on Google
+              Maps
+            </span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </ScrollFadeUp>
 
         {/* Interactive Feature: 5-Star + 2-Line Google Maps Review -> Up to 5% Off Membership */}
-        <ScrollFadeUp delay={0.1} yOffset={38} className="mt-14 pt-12 border-t border-white/[0.08]">
-          <div
-            id="google-review-reward"
-            className="scroll-mt-24"
-          >
-            <div className="liquid-glass liquid-glass-sheen rounded-2xl border border-[#FACC15]/40 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start overflow-hidden">
-              {/* Left Info & Verified Steps (5 cols) */}
-              <div className="lg:col-span-5 space-y-5">
-                <div className="inline-flex items-center gap-2 font-mono-tabular text-xs font-semibold text-[#FACC15]">
-                  <Award className="w-4 h-4" />
-                  <span>VERIFIED GOOGLE MAPS REWARD</span>
-                </div>
+        <ScrollCinemaStage className="mt-14 pt-12 border-t border-white/[0.08]">
+          <ScrollFadeUp delay={0.08} yOffset={38}>
+            <div
+              id="google-review-reward"
+              className="scroll-mt-24"
+            >
+              <div className="liquid-glass liquid-glass-sheen rounded-2xl border border-[#FACC15]/40 p-6 sm:p-8 lg:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start overflow-hidden">
+                {/* Left Info & Verified Steps (5 cols) */}
+                <ParallaxLayer offset={58} surfX={18} className="lg:col-span-5">
+                  <div className="space-y-5">
+                  <ParallaxText speed="kicker-up">
+                    <div className="animate-float-badge inline-flex items-center gap-2 font-mono-tabular text-xs font-semibold text-[#FACC15]">
+                      <Award className="w-4 h-4" />
+                      <span>VERIFIED GOOGLE MAPS REWARD</span>
+                    </div>
+                  </ParallaxText>
 
-                <h3 className="font-display text-2xl sm:text-4xl font-bold tracking-tight leading-[1.08] text-white">
-                  Give a Real 5★ Review (2+ Lines) &amp; Get{' '}
-                  <span className="text-[#FF4500]">Up to 5% Off.</span>
-                </h3>
+                  <ParallaxText speed="split-top">
+                    <h3 className="animate-text-float font-display text-2xl sm:text-4xl font-bold tracking-tight leading-[1.08] text-white">
+                      Give a Real 5★ Review (2+ Lines) &amp; Get{' '}
+                      <span className="text-[#E50914]">Up to 5% Off.</span>
+                    </h3>
+                  </ParallaxText>
 
-                <p className="text-sm leading-relaxed text-[#A1A1AA]">
-                  Discount unlocks only after you publish a real 5-star review (minimum 2 lines) on
-                  MAX FITNESS HIRIYUR&apos;s Google Maps profile and upload a screenshot that passes
-                  automated Google Maps verification.
-                </p>
+                  <ParallaxText speed="split-bottom" withFade>
+                    <p className="text-sm leading-relaxed text-[#A1A1AA]">
+                      Discount unlocks only after you publish a real 5-star review (minimum 2 lines) on{' '}
+                      <span className="text-[#E50914] font-semibold">MAX</span>{' '}
+                      <span className="text-white font-semibold">FITNESS</span> HIRIYUR&apos;s Google Maps profile and upload a screenshot that passes
+                      automated Google Maps verification.
+                    </p>
+                  </ParallaxText>
 
                 <div className="space-y-3 pt-2">
                   <div className="flex items-start gap-2.5 text-xs sm:text-sm text-[#D4D4D8]">
@@ -815,7 +849,7 @@ export function MemberSuccessStoriesSection() {
                     className={`btn-kinetic inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-full border text-xs sm:text-sm font-semibold transition-colors ${
                       hasOpenedMaps
                         ? 'border-[#22C55E]/60 bg-[#22C55E]/10 text-white'
-                        : 'border-[#FF4500]/75 bg-[#FF4500] hover:bg-[#E63E00] text-white'
+                        : 'border-[#E50914]/75 bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_12px_28px_-8px_rgba(229,9,20,0.65)] text-white'
                     }`}
                   >
                     <span>
@@ -831,10 +865,12 @@ export function MemberSuccessStoriesSection() {
                     </p>
                   )}
                 </div>
-              </div>
+                  </div>
+                </ParallaxLayer>
 
               {/* Right Interactive Verification & Proof Submission Form (7 cols) */}
-              <div className="lg:col-span-7 rounded-2xl border border-white/[0.1] bg-[#0A0A0C]/85 p-5 sm:p-7 space-y-5">
+              <ParallaxLayer offset={-56} surfX={-18} className="lg:col-span-7">
+              <div className="rounded-2xl border border-white/[0.1] bg-[#0A0A0C]/85 p-5 sm:p-7 space-y-5">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label
@@ -853,7 +889,7 @@ export function MemberSuccessStoriesSection() {
                         setFormError('');
                       }}
                       placeholder="e.g., Naveen S"
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#121215] border border-white/12 focus:border-[#FF4500] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#121215] border border-white/12 focus:border-[#E50914] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
                     />
                   </div>
 
@@ -866,9 +902,9 @@ export function MemberSuccessStoriesSection() {
                         <motion.button
                           key={starVal}
                           type="button"
-                          whileHover={{scale: 1.22, rotate: -6}}
-                          whileTap={{scale: 0.84}}
-                          transition={{type: 'spring', stiffness: 420, damping: 18}}
+                          whileHover={{scale: 1.12}}
+                          whileTap={{scale: 0.9}}
+                          transition={{type: 'spring', stiffness: 260, damping: 24}}
                           onClick={() => {
                             setStarRating(starVal);
                             resetVerification();
@@ -903,7 +939,7 @@ export function MemberSuccessStoriesSection() {
                     </label>
                     <span
                       className={`font-mono-tabular text-[11px] font-medium whitespace-nowrap ${
-                        reviewValidation.hasTwoLines ? 'text-[#22C55E]' : 'text-[#FF4500]'
+                        reviewValidation.hasTwoLines ? 'text-[#22C55E]' : 'text-[#E50914]'
                       }`}
                     >
                       {reviewValidation.hasTwoLines
@@ -921,7 +957,7 @@ export function MemberSuccessStoriesSection() {
                       setFormError('');
                     }}
                     placeholder="Paste the exact 2+ line review you posted on Google Maps..."
-                    className="w-full px-4 py-3 rounded-lg bg-[#121215] border border-white/12 focus:border-[#FF4500] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors resize-none"
+                    className="w-full px-4 py-3 rounded-lg bg-[#121215] border border-white/12 focus:border-[#E50914] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors resize-none"
                   />
                 </div>
 
@@ -929,7 +965,7 @@ export function MemberSuccessStoriesSection() {
                 <div className="rounded-xl border border-white/[0.1] bg-[#121215]/90 p-4 space-y-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono-tabular text-xs font-medium text-white">
-                      <ShieldCheck className="w-4 h-4 text-[#FF4500]" />
+                      <ShieldCheck className="w-4 h-4 text-[#E50914]" />
                       <span>Required Proof: Google Maps Review Screenshot</span>
                     </span>
                     <span
@@ -938,7 +974,7 @@ export function MemberSuccessStoriesSection() {
                           ? 'text-[#22C55E]'
                           : verificationStatus === 'verifying'
                             ? 'text-[#FBBF24]'
-                            : 'text-[#FF4500]'
+                            : 'text-[#E50914]'
                       }`}
                     >
                       {reviewValidation.isScreenshotVerified
@@ -966,7 +1002,7 @@ export function MemberSuccessStoriesSection() {
                             reviewValidation.isScreenshotVerified
                               ? 'border-[#22C55E]/60'
                               : verificationStatus === 'rejected'
-                                ? 'border-[#FF4500]/60'
+                                ? 'border-[#E50914]/60'
                                 : 'border-white/20'
                           }`}
                         >
@@ -995,9 +1031,9 @@ export function MemberSuccessStoriesSection() {
                         <label
                           htmlFor="reward-screenshot-upload"
                           data-cursor="UPLOAD"
-                          className="gloss-interactive flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg border border-dashed border-white/25 hover:border-[#FF4500] bg-[#0A0A0C] text-xs font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
+                          className="gloss-interactive flex items-center justify-center gap-2 min-h-[44px] px-3.5 py-2 rounded-lg border border-dashed border-white/25 hover:border-[#E50914] bg-[#0A0A0C] text-xs font-medium text-[#D4D4D8] hover:text-white transition-colors cursor-pointer"
                         >
-                          <Upload className="w-3.5 h-3.5 text-[#FF4500] shrink-0" />
+                          <Upload className="w-3.5 h-3.5 text-[#E50914] shrink-0" />
                           <span>Upload Review Screenshot</span>
                         </label>
                       )}
@@ -1024,7 +1060,7 @@ export function MemberSuccessStoriesSection() {
                               reviewValidation.hasFiveStars &&
                               reviewValidation.hasTwoLines &&
                               verificationStatus !== 'verifying'
-                            ? 'bg-[#FF4500] hover:bg-[#E63E00] text-white cursor-pointer'
+                            ? 'bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_10px_24px_-8px_rgba(229,9,20,0.65)] text-white cursor-pointer'
                             : 'bg-white/[0.06] border border-white/10 text-[#71717A] cursor-not-allowed'
                       }`}
                     >
@@ -1056,15 +1092,15 @@ export function MemberSuccessStoriesSection() {
                           ? 'bg-[#22C55E]/10 border-[#22C55E]/40 text-[#86EFAC]'
                           : verificationStatus === 'verifying'
                             ? 'bg-white/[0.04] border-white/15 text-[#D4D4D8]'
-                            : 'bg-[#FF4500]/10 border-[#FF4500]/45 text-[#FCA5A5]'
+                            : 'bg-[#E50914]/10 border-[#E50914]/45 text-[#FCA5A5]'
                       }`}
                     >
                       {verificationStatus === 'verified' ? (
                         <CheckCircle2 className="w-4 h-4 text-[#22C55E] shrink-0 mt-0.5" />
                       ) : verificationStatus === 'verifying' ? (
-                        <Loader2 className="w-4 h-4 text-[#FF4500] animate-spin shrink-0 mt-0.5" />
+                        <Loader2 className="w-4 h-4 text-[#E50914] animate-spin shrink-0 mt-0.5" />
                       ) : (
-                        <AlertTriangle className="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5" />
+                        <AlertTriangle className="w-4 h-4 text-[#E50914] shrink-0 mt-0.5" />
                       )}
                       <span>{verificationMessage}</span>
                     </div>
@@ -1083,7 +1119,7 @@ export function MemberSuccessStoriesSection() {
                       }}
                       placeholder="Optional: Paste your Google Maps review share link"
                       aria-label="Optional Google Maps review share link"
-                      className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-xs text-white placeholder:text-[#71717A] outline-none transition-colors"
+                      className="w-full min-h-[42px] pl-9 pr-3 py-2 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#E50914] text-xs text-white placeholder:text-[#71717A] outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -1097,7 +1133,7 @@ export function MemberSuccessStoriesSection() {
                       setConfirmedLiveReview(e.target.checked);
                       setFormError('');
                     }}
-                    className="mt-0.5 h-4 w-4 rounded accent-[#FF4500] cursor-pointer shrink-0"
+                    className="mt-0.5 h-4 w-4 rounded accent-[#E50914] cursor-pointer shrink-0"
                   />
                   <span className="leading-relaxed">
                     I posted this 5★ review live on Google Maps and will attach the screenshot in
@@ -1107,7 +1143,7 @@ export function MemberSuccessStoriesSection() {
                 </label>
 
                 {formError && (
-                  <p role="alert" className="font-mono-tabular text-xs font-medium text-[#FF4500]">
+                  <p role="alert" className="font-mono-tabular text-xs font-medium text-[#E50914]">
                     {formError}
                   </p>
                 )}
@@ -1143,7 +1179,7 @@ export function MemberSuccessStoriesSection() {
                       aria-disabled={!reviewValidation.canSubmit}
                       className={`btn-kinetic inline-flex items-center justify-center gap-2 min-h-[46px] px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold transition-all whitespace-nowrap ${
                         reviewValidation.canSubmit
-                          ? 'bg-[#FF4500] hover:bg-[#E63E00] text-white cursor-pointer'
+                          ? 'bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_12px_28px_-8px_rgba(229,9,20,0.65)] text-white cursor-pointer'
                           : 'bg-white/[0.06] border border-white/10 text-[#71717A] cursor-not-allowed'
                       }`}
                     >
@@ -1157,10 +1193,12 @@ export function MemberSuccessStoriesSection() {
                   </Magnetic>
                 </div>
               </div>
+              </ParallaxLayer>
             </div>
           </div>
-        </ScrollFadeUp>
-      </div>
+          </ScrollFadeUp>
+        </ScrollCinemaStage>
+      </SectionReveal>
 
       <CinematicConfettiBurst bursts={confettiBursts} />
     </section>

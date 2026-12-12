@@ -228,7 +228,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="e.g., Arjun Sharma"
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#E50914] text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
                     />
                   </div>
 
@@ -246,7 +246,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="e.g., +91 98765 43210"
-                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] font-mono-tabular text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
+                      className="w-full min-h-[44px] px-4 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#E50914] font-mono-tabular text-sm text-white placeholder:text-[#71717A] outline-none transition-colors"
                     />
                   </div>
 
@@ -262,7 +262,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                         id="trial-goal"
                         value={goal}
                         onChange={(e) => setGoal(e.target.value)}
-                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white outline-none transition-colors"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#E50914] text-sm text-white outline-none transition-colors"
                       >
                         {GOALS.map((g) => (
                           <option key={g} value={g} className="bg-[#0A0A0C]">
@@ -283,7 +283,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                         id="trial-slot"
                         value={slot}
                         onChange={(e) => setSlot(e.target.value)}
-                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#FF4500] text-sm text-white outline-none transition-colors"
+                        className="w-full min-h-[44px] px-3.5 py-2.5 rounded-lg bg-[#0A0A0C] border border-white/12 focus:border-[#E50914] text-sm text-white outline-none transition-colors"
                       >
                         {TIME_SLOTS.map((s) => (
                           <option key={s} value={s} className="bg-[#0A0A0C]">
@@ -300,7 +300,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                       animate={{opacity: 1, x: [0, -4, 4, -2, 0]}}
                       transition={{duration: 0.3}}
                       role="alert"
-                      className="text-xs font-medium text-[#FF4500]"
+                      className="text-xs font-medium text-[#E50914]"
                     >
                       {error}
                     </motion.p>
@@ -313,7 +313,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
                       whileTap={{scale: 0.96}}
                       transition={{type: 'spring', stiffness: 400, damping: 22}}
                       data-cursor="BOOK"
-                      className="btn-kinetic w-full min-h-[48px] rounded-full bg-[#FF4500] hover:bg-[#E63E00] hover:shadow-[0_12px_28px_-8px_rgba(255,69,0,0.6)] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
+                      className="btn-kinetic w-full min-h-[48px] rounded-full bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_14px_30px_-8px_rgba(229,9,20,0.68)] text-white text-xs sm:text-sm font-semibold transition-all cursor-pointer"
                     >
                       Generate My 3-Day Pass
                     </motion.button>

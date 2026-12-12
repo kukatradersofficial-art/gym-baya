@@ -4,7 +4,9 @@ import {
   AmbientCursorSpotlight,
   CustomMagneticCursor,
   GlobalClickGloss,
+  ScrollEnergyAura,
   ScrollProgressRail,
+  ScrollSurfProvider,
 } from './components/CinematicEffects';
 import {CinemaLookbookSection} from './components/CinemaLookbookSection';
 import {FacilitySection} from './components/FacilitySection';
@@ -34,38 +36,41 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[#0A0A0C] text-[#FAFAFA]">
-        <AmbientCursorSpotlight />
-        <CustomMagneticCursor />
-        <GlobalClickGloss />
-        <ScrollProgressRail />
+    <MotionConfig reducedMotion="never">
+      <ScrollSurfProvider>
+        <div className="relative min-h-screen bg-[#0A0A0C] text-[#FAFAFA]">
+          <AmbientCursorSpotlight />
+          <CustomMagneticCursor />
+          <GlobalClickGloss />
+          <ScrollProgressRail />
+          <ScrollEnergyAura />
 
-        <PreloaderCurtain />
+          <PreloaderCurtain />
 
-        <Navbar liveStatus={liveStatus} onOpenTrialModal={() => setTrialModalOpen(true)} />
+          <Navbar liveStatus={liveStatus} onOpenTrialModal={() => setTrialModalOpen(true)} />
 
-        <main className="relative z-10 overflow-x-clip">
-          <HeroSection
-            liveStatus={liveStatus}
-            onOpenTrialModal={() => setTrialModalOpen(true)}
-          />
-          <MembershipSection onOpenTrialModal={() => setTrialModalOpen(true)} />
-          <FacilitySection />
-          <CinemaLookbookSection />
-          <TrainingDisciplinesSection />
-          <GoalPlannerSection />
-          <NutritionSection />
-          <MemberSuccessStoriesSection />
-          <LocationSection liveStatus={liveStatus} />
-        </main>
+          <main className="relative z-10 overflow-x-clip">
+            <HeroSection
+              liveStatus={liveStatus}
+              onOpenTrialModal={() => setTrialModalOpen(true)}
+            />
+            <MembershipSection onOpenTrialModal={() => setTrialModalOpen(true)} />
+            <FacilitySection />
+            <CinemaLookbookSection />
+            <TrainingDisciplinesSection />
+            <GoalPlannerSection />
+            <NutritionSection />
+            <MemberSuccessStoriesSection />
+            <LocationSection liveStatus={liveStatus} />
+          </main>
 
-        <Footer />
+          <Footer />
 
-        <MobileStickyBar />
+          <MobileStickyBar />
 
-        <TrialModal open={trialModalOpen} onClose={() => setTrialModalOpen(false)} />
-      </div>
+          <TrialModal open={trialModalOpen} onClose={() => setTrialModalOpen(false)} />
+        </div>
+      </ScrollSurfProvider>
     </MotionConfig>
   );
 }
