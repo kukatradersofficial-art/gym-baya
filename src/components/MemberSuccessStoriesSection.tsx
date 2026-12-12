@@ -677,7 +677,7 @@ export function MemberSuccessStoriesSection() {
                           <ResilientImage
                             src={story.photoProof}
                             alt={story.photoProofAlt ?? `${story.name} Google review proof`}
-                            loading="lazy"
+                            loading="eager"
                             className="w-full h-44 object-contain transition-transform duration-500 ease-out group-hover:scale-[1.03]"
                           />
                         </ParallaxImageFrame>

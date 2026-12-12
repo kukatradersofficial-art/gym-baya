@@ -365,7 +365,26 @@ async function createServer() {
     }
   });
 
-  // Serve static image assets with aggressive immutable browser caching in both dev and prod
+  // Serve static image assets with explicit modern MIME types (.avif/.webp) and immutable browser caching.
+  // Express 4's bundled mime table omits .avif and falls back to application/octet-stream, which breaks
+  // <source type="image/avif"> under Safari, mobile WebViews, and X-Content-Type-Options: nosniff proxies.
+  const IMAGE_MIME_BY_EXT: Record<string, string> = {
+    '.avif': 'image/avif',
+    '.webp': 'image/webp',
+    '.jpg': 'image/jpeg',
+    '.jpeg': 'image/jpeg',
+    '.png': 'image/png',
+    '.svg': 'image/svg+xml; charset=utf-8',
+  };
+
+  const applyImageMimeHeader = (res: Response, filePath: string) => {
+    const ext = path.extname(filePath).toLowerCase();
+    const mime = IMAGE_MIME_BY_EXT[ext];
+    if (mime) {
+      res.setHeader('Content-Type', mime);
+    }
+  };
+
   const staticAssetsRoot = IS_PRODUCTION
     ? path.resolve(import.meta.dirname, 'dist', 'assets')
     : path.resolve(import.meta.dirname, 'public', 'assets');
@@ -377,6 +396,7 @@ async function createServer() {
       immutable: true,
       etag: true,
       lastModified: true,
+      setHeaders: applyImageMimeHeader,
     })
   );
   app.use(
@@ -385,6 +405,7 @@ async function createServer() {
       maxAge: '30d',
       etag: true,
       lastModified: true,
+      setHeaders: applyImageMimeHeader,
     })
   );
 
@@ -471,6 +492,7 @@ async function createServer() {
       express.static(distDir, {
         maxAge: '1h',
         etag: true,
+        setHeaders: applyImageMimeHeader,
       })
     );
     app.get('*', (_req: Request, res: Response) => {

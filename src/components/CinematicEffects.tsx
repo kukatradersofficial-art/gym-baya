@@ -143,11 +143,6 @@ export function useCanHoverPointer(): boolean {
 }
 
 /**
- * Backwards-compatible alias for desktop hover motion capability.
- */
-export const useCanRunDesktopMotion = useCanHoverPointer;
-
-/**
  * Tracks user's prefers-reduced-motion accessibility preference via shared singleton listener.
  */
 export function usePrefersReducedMotion(): boolean {
@@ -195,39 +190,6 @@ export const staggerFadeUpVariants: Variants = {
     scale: 1,
     transition: {
       duration: 0.78,
-      ease: STAGGER_EASE,
-    },
-  },
-};
-
-/**
- * Architectural card variant with cinematic lift, scale settle, and nested child stagger.
- */
-export const staggerCardVariants: Variants = {
-  hidden: {opacity: 0, y: 52, scale: 0.93},
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      duration: 0.82,
-      ease: STAGGER_EASE,
-      staggerChildren: 0.055,
-      delayChildren: 0.06,
-    },
-  },
-};
-
-/**
- * Fine-grained nested item reveal (feature bullets, metadata rows, CTAs) inside cards.
- */
-export const staggerFeatureItemVariants: Variants = {
-  hidden: {opacity: 0, y: 18},
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.56,
       ease: STAGGER_EASE,
     },
   },
@@ -2039,40 +2001,6 @@ export function ScrollSlideIn({
 }
 
 /**
- * Gently grounded text wrapper (keeps text stable without idle wandering).
- */
-interface FloatingTextProps {
-  children: React.ReactNode;
-  variant?: 'slow' | 'reverse' | 'kicker';
-  className?: string;
-}
-
-const FLOAT_TEXT_CLASS: Record<NonNullable<FloatingTextProps['variant']>, string> = {
-  slow: 'animate-text-float',
-  reverse: 'animate-text-float-rev',
-  kicker: 'animate-text-kicker',
-};
-
-export function FloatingText({
-  children,
-  variant = 'slow',
-  className = '',
-}: FloatingTextProps) {
-  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.01,
-    rootMargin: '140px 0px',
-    once: false,
-    respectReducedMotion: false,
-  });
-
-  return (
-    <div ref={ref} className={`${isInView ? '' : 'offscreen-paused'} ${className}`}>
-      <div className={FLOAT_TEXT_CLASS[variant]}>{children}</div>
-    </div>
-  );
-}
-
-/**
  * Calm, smooth scroll-linked section stage wrapper (subtle scale and opacity, zero tilt or skew).
  * Provides tightly-scoped local stage progress via StageScrollProgressContext so all nested cards,
  * ParallaxLayers, and ParallaxImageFrames glide smoothly from ONE gated scroll spring.
@@ -2215,50 +2143,6 @@ export function GlobalClickGloss() {
           />
         ))}
       </AnimatePresence>
-    </div>
-  );
-}
-
-/**
- * Pure GPU-composited floating/surfing wrapper that automatically pauses when scrolled off-screen.
- */
-interface FloatingElementProps {
-  children: React.ReactNode;
-  variant?: 'a' | 'b' | 'c' | 'surf' | 'image';
-  pauseOnHover?: boolean;
-  className?: string;
-}
-
-const FLOAT_VARIANT_CLASS: Record<NonNullable<FloatingElementProps['variant']>, string> = {
-  a: 'animate-float-a',
-  b: 'animate-float-b',
-  c: 'animate-float-c',
-  surf: 'animate-surf-glide',
-  image: 'animate-image-breathe',
-};
-
-export function FloatingElement({
-  children,
-  variant = 'a',
-  pauseOnHover = true,
-  className = '',
-}: FloatingElementProps) {
-  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.01,
-    rootMargin: '140px 0px',
-    once: false,
-    respectReducedMotion: false,
-  });
-
-  return (
-    <div ref={ref} className={`${isInView ? '' : 'offscreen-paused'} ${className}`}>
-      <div
-        className={`h-full w-full ${FLOAT_VARIANT_CLASS[variant]} ${
-          pauseOnHover ? 'hover-float-pause' : ''
-        }`}
-      >
-        {children}
-      </div>
     </div>
   );
 }
@@ -2423,63 +2307,6 @@ export function ParallaxImageFrame({
     <StandaloneParallaxImageFrame intensity={scaledIntensity} axis={axis} className={className}>
       {children}
     </StandaloneParallaxImageFrame>
-  );
-}
-
-/**
- * Smooth, subtle vertical frame reveal container.
- */
-interface ClipRevealFrameProps {
-  children: React.ReactNode;
-  className?: string;
-  delay?: number;
-}
-
-export function ClipRevealFrame({children, className = '', delay = 0}: ClipRevealFrameProps) {
-  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.08,
-    rootMargin: '0px 0px -6% 0px',
-    once: true,
-  });
-  const perfTier = usePerformanceTier();
-  const isLite = perfTier === 'lite';
-
-  if (isLite) {
-    // Pure GPU transform + opacity reveal on lite tier (avoids per-frame clip-path software rasterization)
-    return (
-      <motion.div
-        ref={ref}
-        initial={{opacity: 0.45, scale: 1.02, y: 16}}
-        animate={isInView ? {opacity: 1, scale: 1, y: 0} : {opacity: 0.45, scale: 1.02, y: 16}}
-        transition={{duration: 0.85, delay, ease: STAGGER_EASE}}
-        className={className}
-      >
-        {children}
-      </motion.div>
-    );
-  }
-
-  const hiddenClip = 'inset(10% 0% 0% 0% round 18px)';
-
-  return (
-    <motion.div
-      ref={ref}
-      initial={{
-        clipPath: hiddenClip,
-        opacity: 0.45,
-        scale: 1.02,
-        y: 16,
-      }}
-      animate={
-        isInView
-          ? {clipPath: 'inset(0% 0% 0% 0% round 18px)', opacity: 1, scale: 1, y: 0}
-          : {clipPath: hiddenClip, opacity: 0.45, scale: 1.02, y: 16}
-      }
-      transition={{duration: 1.05, delay, ease: STAGGER_EASE}}
-      className={className}
-    >
-      {children}
-    </motion.div>
   );
 }
 

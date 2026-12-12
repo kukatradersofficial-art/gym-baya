@@ -12,10 +12,16 @@ interface ResilientImageProps {
   fetchPriority?: 'high' | 'low' | 'auto';
 }
 
-// Session-level caches so remounted slides/chapters render immediately without flashing
-// and genuinely broken URLs never retry in an infinite loop.
+// Track successfully decoded URLs in this session so remounted slides/lightboxes skip placeholder paint.
+// Never cache failures permanently so transient mobile/3G hiccups can recover cleanly.
 const LOADED_IMAGE_URLS = new Set<string>();
-const FAILED_IMAGE_URLS = new Set<string>();
+
+// Progressive fallback stages:
+// 0 = <picture> with responsive AVIF + WebP + compressed JPEG <img>
+// 1 = direct compressed JPEG <img> (bypasses <picture> if AVIF/WebP fails on an older WebView/proxy)
+// 2 = original source asset fallback
+// 3 = genuine load failure UI
+type FallbackStage = 0 | 1 | 2 | 3;
 
 export function ResilientImage({
   src,
@@ -30,55 +36,42 @@ export function ResilientImage({
   const prevSrcRef = useRef<string>(src);
   const mediaMeta = IMAGE_MEDIA_REGISTRY[src];
 
-  const [useFallbackSrc, setUseFallbackSrc] = useState(false);
-  const activeSrc = useFallbackSrc && mediaMeta?.originalFallback ? mediaMeta.originalFallback : src;
+  const [stage, setStage] = useState<FallbackStage>(() => (mediaMeta ? 0 : 1));
+  const activeSrc =
+    stage === 2 && mediaMeta?.originalFallback ? mediaMeta.originalFallback : src;
 
-  const [loadedUrl, setLoadedUrl] = useState<string | null>(() =>
-    LOADED_IMAGE_URLS.has(activeSrc) ? activeSrc : null
-  );
-  const [failedUrl, setFailedUrl] = useState<string | null>(() =>
-    FAILED_IMAGE_URLS.has(activeSrc) ? activeSrc : null
-  );
+  const [isLoaded, setIsLoaded] = useState<boolean>(() => LOADED_IMAGE_URLS.has(activeSrc));
 
-  // Reset one-shot fallback flag only when parent actually switches to a different image src
+  // Reset stage cleanly only when parent switches to a different logical image src
   useEffect(() => {
     if (prevSrcRef.current === src) return;
     prevSrcRef.current = src;
-    setUseFallbackSrc(false);
-    setLoadedUrl(LOADED_IMAGE_URLS.has(src) ? src : null);
-    setFailedUrl(FAILED_IMAGE_URLS.has(src) ? src : null);
+    const initialStage: FallbackStage = IMAGE_MEDIA_REGISTRY[src] ? 0 : 1;
+    setStage(initialStage);
+    setIsLoaded(LOADED_IMAGE_URLS.has(src));
   }, [src]);
 
-  // Synchronously detect already-cached images or already-errored images on mount/refresh
+  // Only detect already-decoded cached images synchronously.
+  // NEVER infer an error from `img.complete && img.naturalWidth === 0` because lazy-loaded and
+  // <picture> images legitimately report `complete === true, naturalWidth === 0` before fetching starts.
   useLayoutEffect(() => {
-    if (LOADED_IMAGE_URLS.has(activeSrc)) return;
+    if (isLoaded) return;
     const img = imgRef.current;
-    if (!img) return;
-    if (img.complete) {
-      if (img.naturalWidth > 0) {
-        LOADED_IMAGE_URLS.add(activeSrc);
-        setLoadedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
-      } else if (!useFallbackSrc && mediaMeta?.originalFallback && mediaMeta.originalFallback !== src) {
-        setUseFallbackSrc(true);
-      } else {
-        FAILED_IMAGE_URLS.add(activeSrc);
-        setFailedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
-      }
+    if (img && img.complete && img.naturalWidth > 0) {
+      LOADED_IMAGE_URLS.add(activeSrc);
+      setIsLoaded(true);
     }
-  }, [activeSrc, mediaMeta?.originalFallback, src, useFallbackSrc]);
+  }, [activeSrc, isLoaded, stage]);
 
-  const isLoaded = loadedUrl === activeSrc || LOADED_IMAGE_URLS.has(activeSrc);
-  const hasError = failedUrl === activeSrc || FAILED_IMAGE_URLS.has(activeSrc);
-
-  if (hasError) {
+  if (stage === 3) {
     return (
       <div
         role="img"
         aria-label={alt}
-        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#141418] via-[#0F0F13] to-[#0A0A0C] border border-white/10 text-[#A1A1AA] p-6 ${className}`}
+        className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#18181D] via-[#121216] to-[#0A0A0C] border border-white/12 text-[#A1A1AA] p-6 ${className}`}
       >
-        <Dumbbell className="w-8 h-8 text-[#E50914] mb-3 opacity-80" strokeWidth={1.5} />
-        <span className="font-display text-sm tracking-[0.18em] text-[#F5F5F7]/80 text-center">
+        <Dumbbell className="w-8 h-8 text-[#E50914] mb-3 opacity-85" strokeWidth={1.5} />
+        <span className="font-display text-sm tracking-[0.18em] text-[#F5F5F7]/85 text-center">
           {fallbackLabel}
         </span>
       </div>
@@ -87,20 +80,26 @@ export function ResilientImage({
 
   const handleLoad = () => {
     LOADED_IMAGE_URLS.add(activeSrc);
-    setLoadedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
+    setIsLoaded(true);
   };
 
   const handleError = () => {
-    if (!useFallbackSrc && mediaMeta?.originalFallback && mediaMeta.originalFallback !== src) {
-      setUseFallbackSrc(true);
+    if (stage === 0) {
+      // Fall back to direct compressed JPEG without <picture> AVIF/WebP sources
+      setStage(1);
       return;
     }
-    FAILED_IMAGE_URLS.add(activeSrc);
-    setFailedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
+    if (stage === 1 && mediaMeta?.originalFallback && mediaMeta.originalFallback !== src) {
+      // Fall back to original source asset
+      setStage(2);
+      return;
+    }
+    setStage(3);
   };
 
-  const resolvedPriority = fetchPriority ?? (loading === 'eager' ? 'high' : 'low');
-  const placeholderBg = isLoaded ? '' : 'bg-[#121215]';
+  // Avoid starving visible gallery images with fetchPriority="low"; default to "auto" unless eager/explicit
+  const resolvedPriority = fetchPriority ?? (loading === 'eager' ? 'auto' : 'auto');
+  const placeholderBg = isLoaded ? '' : 'bg-[#16161B]';
 
   const imgElement = (
     <img
@@ -119,7 +118,7 @@ export function ResilientImage({
     />
   );
 
-  if (mediaMeta && !useFallbackSrc) {
+  if (mediaMeta && stage === 0) {
     const resolvedSizes = sizes ?? mediaMeta.sizes;
     return (
       <picture className="contents">

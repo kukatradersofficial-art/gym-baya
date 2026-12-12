@@ -67,6 +67,34 @@ interface DeferredSectionProps {
   children: React.ReactNode;
 }
 
+// Shared single listener hub so 9 DeferredSections never register 18 duplicate global listeners
+const deferredActivators = new Map<string, () => void>();
+let deferredGlobalBound = false;
+
+function ensureDeferredNavigationListeners() {
+  if (deferredGlobalBound || typeof window === 'undefined') return;
+  deferredGlobalBound = true;
+
+  window.addEventListener('hashchange', () => {
+    const hashId = window.location.hash.replace(/^#/, '');
+    if (hashId) {
+      deferredActivators.get(hashId)?.();
+    }
+  });
+
+  document.addEventListener(
+    'click',
+    (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      const anchor = target?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+      // Mount all sections when navigating via in-page anchor so scroll targets always exist
+      deferredActivators.forEach((activate) => activate());
+    },
+    {passive: true, capture: true}
+  );
+}
+
 /**
  * Reserves exact section anchor & dark obsidian height so anchor jumps (#membership, #location, etc.)
  * work immediately with zero CLS, while deferring chunk download + React hydration until the visitor
@@ -88,23 +116,8 @@ function DeferredSection({
     if (shouldMount) return;
 
     const activate = () => setShouldMount(true);
-
-    // Activate immediately if user clicks an anchor pointing to this section or below
-    const onHashChange = () => {
-      if (window.location.hash === `#${id}`) {
-        activate();
-      }
-    };
-    const onAnchorClick = (e: MouseEvent) => {
-      const target = e.target as HTMLElement | null;
-      const anchor = target?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
-      if (anchor) {
-        activate();
-      }
-    };
-
-    window.addEventListener('hashchange', onHashChange);
-    document.addEventListener('click', onAnchorClick, {passive: true, capture: true});
+    ensureDeferredNavigationListeners();
+    deferredActivators.set(id, activate);
 
     let observer: IntersectionObserver | null = null;
     if (hostRef.current && typeof IntersectionObserver !== 'undefined') {
@@ -132,8 +145,7 @@ function DeferredSection({
     }
 
     return () => {
-      window.removeEventListener('hashchange', onHashChange);
-      document.removeEventListener('click', onAnchorClick, true);
+      deferredActivators.delete(id);
       observer?.disconnect();
       if (timerId !== null) window.clearTimeout(timerId);
     };

@@ -163,9 +163,8 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
           <ResilientImage
             src={ASSETS.strengthFloor}
             alt="MAX FITNESS HIRIYUR strength training floor on Sri Shyla Road"
-            loading="lazy"
-            sizes="(max-width: 640px) 55vw, 100vw"
-            fetchPriority="low"
+            loading="eager"
+            fetchPriority="auto"
             className="w-full h-full object-cover object-center animate-cinema-pan opacity-35"
           />
         </motion.div>

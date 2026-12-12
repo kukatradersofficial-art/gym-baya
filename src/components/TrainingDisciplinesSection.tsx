@@ -119,7 +119,7 @@ export function TrainingDisciplinesSection() {
                   <ResilientImage
                     src={program.image}
                     alt={program.imageAlt}
-                    loading="lazy"
+                    loading="eager"
                     className={`w-full h-full object-cover ${
                       program.imagePosition ?? 'object-center'
                     } transition-all duration-700 ease-out ${
@@ -311,7 +311,7 @@ export function TrainingDisciplinesSection() {
                                 <ResilientImage
                                   src={program.image}
                                   alt={program.imageAlt}
-                                  loading="lazy"
+                                  loading="eager"
                                   className={`w-full h-full object-cover ${
                                     program.imagePosition ?? 'object-center'
                                   }`}

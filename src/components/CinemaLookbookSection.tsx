@@ -179,7 +179,7 @@ export function CinemaLookbookSection() {
                   <ResilientImage
                     src={shot.image}
                     alt={shot.imageAlt}
-                    loading="lazy"
+                    loading="eager"
                     className={`w-full h-full ${
                       isContain ? 'object-contain bg-[#0A0A0C]' : 'object-cover'
                     } ${shot.objectPosition ?? 'object-center'} ${
@@ -259,7 +259,7 @@ export function CinemaLookbookSection() {
                       <ResilientImage
                         src={shot.image}
                         alt={shot.imageAlt}
-                        loading="lazy"
+                        loading="eager"
                         className={`w-full h-full ${isContain ? 'object-contain' : 'object-cover'} ${shot.objectPosition ?? 'object-center'}`}
                       />
                     </ParallaxImageFrame>
@@ -379,7 +379,8 @@ export function CinemaLookbookSection() {
                     <ResilientImage
                       src={activePhoto.image}
                       alt={activePhoto.imageAlt}
-                      loading="lazy"
+                      loading="eager"
+                      fetchPriority="high"
                       className="w-full max-h-[68vh] object-contain pointer-events-none select-none"
                     />
                   </motion.div>

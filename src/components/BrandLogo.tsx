@@ -89,7 +89,16 @@ export function BrandLogo({size = 'nav', animated = true}: BrandLogoProps) {
         }`}
       >
         <picture className="contents">
-          <source type="image/webp" srcSet="/assets/optimized/brand-logo-160.webp" />
+          <source
+            type="image/avif"
+            srcSet="/assets/optimized/brand-logo-80.avif 80w, /assets/optimized/brand-logo-128.avif 128w"
+            sizes="48px"
+          />
+          <source
+            type="image/webp"
+            srcSet="/assets/optimized/brand-logo-80.webp 80w, /assets/optimized/brand-logo-160.webp 160w"
+            sizes="48px"
+          />
           <img
             src={ASSETS.brandLogoEmblem}
             alt="MAX FITNESS logo"

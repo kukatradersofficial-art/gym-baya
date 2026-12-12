@@ -98,8 +98,8 @@ export const IMAGE_MEDIA_REGISTRY: Record<string, OptimizedImageMeta> = {
   },
   [ASSETS.brandLogoEmblem]: {
     avifSrcSet: '/assets/optimized/brand-logo-80.avif 80w, /assets/optimized/brand-logo-128.avif 128w',
-    webpSrcSet: '/assets/optimized/brand-logo-80.webp 80w, /assets/optimized/brand-logo-160.webp 128w',
-    sizes: '44px',
+    webpSrcSet: '/assets/optimized/brand-logo-80.webp 80w, /assets/optimized/brand-logo-160.webp 160w',
+    sizes: '48px',
     width: 128,
     height: 128,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.46_PM_ee81f806.jpeg',

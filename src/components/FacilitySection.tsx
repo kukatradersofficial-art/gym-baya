@@ -378,32 +378,39 @@ export function FacilitySection() {
               className="gloss-surface animate-float-b hover-float-pause relative h-[360px] sm:h-[440px] lg:h-full min-h-[440px] w-full rounded-2xl overflow-hidden border border-white/[0.11] hover:border-[#E50914]/55 hover:shadow-[0_28px_64px_-20px_rgba(229,9,20,0.3)] transition-[border-color,box-shadow] duration-300 touch-pan-y cursor-grab active:cursor-grabbing"
             >
               <ParallaxImageFrame intensity={18} axis="both" className="w-full h-full">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={chapter.id}
-                    initial={{clipPath: 'inset(0% 0% 100% 0%)', scale: 1.12}}
-                    animate={{clipPath: 'inset(0% 0% 0% 0%)', scale: 1.0}}
-                    exit={{clipPath: 'inset(100% 0% 0% 0%)', scale: 0.96}}
-                    transition={{duration: 0.68, ease: [0.76, 0, 0.24, 1]}}
-                    className="absolute inset-0"
-                  >
-                    <ResilientImage
-                      src={chapter.image}
-                      alt={chapter.imageAlt}
-                      loading="lazy"
-                      className={`w-full h-full ${
-                        chapter.contain ? 'object-contain bg-[#0A0A0C] px-2 pb-16 pt-12' : 'object-cover'
-                      } ${chapter.imagePosition ?? 'object-center'} ${
-                        chapter.isOwner
-                          ? 'transition-transform duration-700 ease-out hover:scale-[1.03]'
-                          : !chapter.contain
-                            ? 'animate-image-breathe'
-                            : ''
-                      }`}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
-                  </motion.div>
-                </AnimatePresence>
+                {FACILITY_CHAPTERS.map((item, idx) => {
+                  const isCurrent = idx === activeIdx;
+                  return (
+                    <motion.div
+                      key={item.id}
+                      initial={false}
+                      animate={{
+                        opacity: isCurrent ? 1 : 0,
+                        scale: isCurrent ? 1 : 1.05,
+                        zIndex: isCurrent ? 2 : 1,
+                      }}
+                      transition={{duration: 0.62, ease: [0.22, 1, 0.36, 1]}}
+                      aria-hidden={!isCurrent}
+                      className="absolute inset-0 pointer-events-none"
+                    >
+                      <ResilientImage
+                        src={item.image}
+                        alt={item.imageAlt}
+                        loading="eager"
+                        className={`w-full h-full ${
+                          item.contain ? 'object-contain bg-[#0A0A0C] px-2 pb-16 pt-12' : 'object-cover'
+                        } ${item.imagePosition ?? 'object-center'} ${
+                          item.isOwner
+                            ? 'transition-transform duration-700 ease-out hover:scale-[1.03]'
+                            : !item.contain
+                              ? 'animate-image-breathe'
+                              : ''
+                        }`}
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />
+                    </motion.div>
+                  );
+                })}
               </ParallaxImageFrame>
 
               <motion.div
