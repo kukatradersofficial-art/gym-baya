@@ -32,7 +32,7 @@ import {
   ScrollSlideIn,
   SectionFlowingLines,
   SectionReveal,
-  useIntersectionObserver,
+  useOffscreenPause,
   type ConfettiBurstOrigin,
 } from './CinematicEffects';
 import {Magnetic} from './Magnetic';
@@ -82,11 +82,9 @@ export function MemberSuccessStoriesSection() {
   const [startIndex, setStartIndex] = useState(0);
   const [direction, setDirection] = useState(1);
   const [paused, setPaused] = useState(false);
-  const {ref: sectionRef, isInView: isStoriesInView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const swipeStartXRef = useRef<number | null>(null);
+  const {ref: sectionRef, inViewRef: isStoriesInViewRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '200px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
 
   // Google Maps 5-Star (2+ lines) Review -> Up to 5% Off Verification State
@@ -115,10 +113,9 @@ export function MemberSuccessStoriesSection() {
   const totalStories = MEMBER_SUCCESS_STORIES.length;
   const totalPages = Math.ceil(totalStories / CARDS_PER_VIEW);
   const currentPage = Math.floor(startIndex / CARDS_PER_VIEW);
-  const rotationPaused = paused || !isStoriesInView;
 
   useEffect(() => {
-    if (rotationPaused) return;
+    if (paused) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -127,12 +124,13 @@ export function MemberSuccessStoriesSection() {
     }
 
     const timer = window.setInterval(() => {
+      if (!isStoriesInViewRef.current) return;
       setDirection(1);
       setStartIndex((prev) => (prev + CARDS_PER_VIEW) % totalStories);
     }, 6500);
 
     return () => window.clearInterval(timer);
-  }, [rotationPaused, totalStories]);
+  }, [isStoriesInViewRef, paused, totalStories]);
 
   useEffect(() => {
     return () => {
@@ -505,9 +503,7 @@ export function MemberSuccessStoriesSection() {
       aria-labelledby="member-stories-heading"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`section-contain relative bg-[#0C0C0F] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
-        isStoriesInView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain relative bg-[#0C0C0F] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="gold" watermark="REVIEWS" />
       <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
@@ -580,17 +576,25 @@ export function MemberSuccessStoriesSection() {
             <AnimatePresence mode="wait" custom={direction}>
             <motion.div
               key={`stories-page-${startIndex}`}
-              drag="x"
-              dragConstraints={{left: 0, right: 0}}
-              dragElastic={0.14}
-              onDragStart={() => setPaused(true)}
-              onDragEnd={(_, info) => {
+              onPointerDown={(e) => {
+                swipeStartXRef.current = e.clientX;
+                setPaused(true);
+              }}
+              onPointerUp={(e) => {
+                const startX = swipeStartXRef.current;
+                swipeStartXRef.current = null;
                 setPaused(false);
-                if (info.offset.x < -55 || info.velocity.x < -300) {
+                if (startX === null) return;
+                const dx = e.clientX - startX;
+                if (dx < -55) {
                   handleNext();
-                } else if (info.offset.x > 55 || info.velocity.x > 300) {
+                } else if (dx > 55) {
                   handlePrev();
                 }
+              }}
+              onPointerCancel={() => {
+                swipeStartXRef.current = null;
+                setPaused(false);
               }}
               className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch touch-pan-y cursor-grab active:cursor-grabbing"
             >
@@ -626,20 +630,9 @@ export function MemberSuccessStoriesSection() {
                           aria-label={`${story.rating} out of 5 stars`}
                         >
                           {Array.from({length: story.rating}).map((_, sIdx) => (
-                            <motion.span
-                              key={sIdx}
-                              initial={{opacity: 0, scale: 0.55}}
-                              animate={{opacity: 1, scale: 1}}
-                              transition={{
-                                delay: 0.12 + idx * 0.06 + sIdx * 0.04,
-                                type: 'spring',
-                                stiffness: 420,
-                                damping: 20,
-                              }}
-                              className="inline-flex"
-                            >
+                            <span key={sIdx} className="inline-flex">
                               <Star className="w-3.5 h-3.5 fill-[#FACC15] text-[#FACC15]" />
-                            </motion.span>
+                            </span>
                           ))}
                         </div>
                       </div>
@@ -733,10 +726,10 @@ export function MemberSuccessStoriesSection() {
                 >
                   {active && (
                     <motion.span
-                      key={`story-progress-${startIndex}-${rotationPaused ? 'paused' : 'running'}`}
+                      key={`story-progress-${startIndex}-${paused ? 'paused' : 'running'}`}
                       initial={{scaleX: 0}}
-                      animate={{scaleX: rotationPaused ? 0 : 1}}
-                      transition={{duration: rotationPaused ? 0.2 : 6.5, ease: 'linear'}}
+                      animate={{scaleX: paused ? 0 : 1}}
+                      transition={{duration: paused ? 0.2 : 6.5, ease: 'linear'}}
                       style={{transformOrigin: 'left'}}
                       className="absolute inset-0 bg-[#E50914] rounded-full"
                     />

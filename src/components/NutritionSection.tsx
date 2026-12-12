@@ -14,7 +14,7 @@ import {
   ScrollSlideIn,
   SectionFlowingLines,
   SectionReveal,
-  useIntersectionObserver,
+  useOffscreenPause,
 } from './CinematicEffects';
 import {Magnetic} from './Magnetic';
 
@@ -27,11 +27,8 @@ const MEAL_SLOT_BACKGROUNDS = [
 ];
 
 export function NutritionSection() {
-  const {ref: sectionRef, isInView: isNutritionNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '200px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
   const [selectedId, setSelectedId] = useState<string>(DIET_PLANS[0].id);
 
@@ -42,9 +39,7 @@ export function NutritionSection() {
       id="nutrition"
       ref={sectionRef}
       aria-labelledby="nutrition-heading"
-      className={`section-contain relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
-        isNutritionNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="emerald" watermark="NUTRITION" />
       <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
@@ -85,8 +80,9 @@ export function NutritionSection() {
                 >
                   {selected && (
                     <motion.span
-                      layoutId="nutrition-goal-pill"
-                      transition={{type: 'spring', stiffness: 360, damping: 28}}
+                      initial={{opacity: 0.4, scale: 0.96}}
+                      animate={{opacity: 1, scale: 1}}
+                      transition={{duration: 0.22, ease: STAGGER_EASE}}
                       className="btn-kinetic absolute inset-0 rounded-lg bg-[#E50914]"
                     />
                   )}

@@ -369,6 +369,55 @@ export function useIntersectionObserver<T extends Element = HTMLDivElement>({
   return {ref, isInView, enterFrom};
 }
 
+/**
+ * Zero-re-render offscreen animation pauser:
+ * Directly toggles `offscreen-paused` (and optional `visibility: hidden`) via a pooled
+ * IntersectionObserver without calling React `setState`, preventing full-section tree
+ * re-renders when scrolling across heavy sections.
+ */
+export function useOffscreenPause<T extends HTMLElement = HTMLElement>({
+  rootMargin = '180px 0px',
+  hideWhenOffscreen = false,
+  startVisible = false,
+}: {
+  rootMargin?: string;
+  hideWhenOffscreen?: boolean;
+  startVisible?: boolean;
+} = {}) {
+  const ref = useRef<T>(null);
+  const inViewRef = useRef<boolean>(startVisible);
+
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || typeof IntersectionObserver === 'undefined') {
+      inViewRef.current = true;
+      return;
+    }
+
+    const applyState = (visible: boolean) => {
+      inViewRef.current = visible;
+      node.classList.toggle('offscreen-paused', !visible);
+      if (hideWhenOffscreen) {
+        node.style.visibility = visible ? 'visible' : 'hidden';
+      }
+    };
+
+    applyState(startVisible);
+    const unobserve = observeElementPooled(node, 0.01, rootMargin, (entry) => {
+      const visible = entry.isIntersecting;
+      if (visible !== inViewRef.current) {
+        applyState(visible);
+      }
+    });
+
+    return () => {
+      unobserve();
+    };
+  }, [hideWhenOffscreen, rootMargin, startVisible]);
+
+  return {ref, inViewRef};
+}
+
 type CursorMode = 'default' | 'action' | 'input';
 
 /**
@@ -545,13 +594,10 @@ export function CustomMagneticCursor() {
     };
 
     const handleScroll = () => {
+      // Zero DOM layout reads during scroll: simply invalidate cached rect so next mousemove refreshes lazily
       if (activeElRef.current) {
-        const rect = activeElRef.current.getBoundingClientRect();
-        cachedRectRef.current = {
-          cx: rect.left + rect.width / 2,
-          cy: rect.top + rect.height / 2,
-          small: rect.width <= 420 && rect.height <= 140,
-        };
+        activeElRef.current = null;
+        cachedRectRef.current = null;
       }
     };
 
@@ -978,17 +1024,17 @@ function ActiveSectionFlowingLines({
   watermark,
   className = '',
 }: SectionFlowingLinesProps) {
-  const {ref: containerRef, isInView: isNearView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.01,
-    rootMargin: '280px 0px',
-    once: false,
-    respectReducedMotion: false,
+  const {ref: containerRef} = useOffscreenPause<HTMLDivElement>({
+    rootMargin: '40px 0px',
+    hideWhenOffscreen: true,
+    startVisible: false,
   });
   const canHover = useCanHoverPointer();
   const perfTier = usePerformanceTier();
   const isLite = perfTier === 'lite';
+  const isHigh = perfTier === 'high';
   // On lite tier, ambient decorative lines/watermarks continue gliding smoothly on GPU CSS animations
-  // without 7+ per-frame JS inline style writes per section; upgrades automatically restore scroll-linked parallax.
+  // without per-frame JS inline style writes per section; upgrades automatically restore scroll-linked parallax.
   const {smoothProgress} = useTrackedScrollProgress(
     containerRef,
     'section',
@@ -1010,36 +1056,17 @@ function ActiveSectionFlowingLines({
   const midTextX = useTransform(smoothProgress, [0, 1], [52 * depthScale, -52 * depthScale], {clamp: true});
   const midTextY = useTransform(smoothProgress, [0, 1], [42 * depthScale, -42 * depthScale], {clamp: true});
 
-  const nearTextX = useTransform(smoothProgress, [0, 1], [-62 * depthScale, 62 * depthScale], {clamp: true});
-  const nearTextY = useTransform(smoothProgress, [0, 1], [-36 * depthScale, 36 * depthScale], {clamp: true});
-
   const palette = FLOW_LINE_PALETTES[variant];
   const preset = watermark ? WATERMARK_DEPTH_PRESETS[watermark.toUpperCase()] : undefined;
   const midTrackText = preset?.mid ?? (watermark ? `${watermark} · MAX FITNESS HIRIYUR` : undefined);
-  const nearTrackText = preset?.near ?? (watermark ? `MAX FITNESS · ${watermark} · HIRIYUR` : undefined);
-  const allEmberSpecs = [
-    {left: '11%', bottom: '8%', size: 3.5, delay: '0s', duration: '17s'},
-    {left: '27%', bottom: '18%', size: 3, delay: '-4s', duration: '20s'},
-    {left: '48%', bottom: '6%', size: 4, delay: '-7s', duration: '18s'},
-    {left: '69%', bottom: '15%', size: 3, delay: '-2.5s', duration: '21s'},
-    {left: '84%', bottom: '10%', size: 3.5, delay: '-6s', duration: '19s'},
-    {left: '92%', bottom: '24%', size: 3, delay: '-9s', duration: '20s'},
-  ];
-  const emberSpecs = isLite ? allEmberSpecs.slice(0, 4) : allEmberSpecs;
 
   return (
     <div
       ref={containerRef}
       aria-hidden="true"
-      style={{
-        contain: 'strict',
-        visibility: isNearView ? 'visible' : 'hidden',
-      }}
-      className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${
-        isNearView ? '' : 'offscreen-paused'
-      } ${className}`}
+      style={{contain: 'strict'}}
+      className={`pointer-events-none absolute inset-0 overflow-hidden select-none offscreen-paused ${className}`}
     >
-
       {/* Pre-feathered ambient floating depth light blooms (zero CSS blur repaints) */}
       <motion.div
         style={{y: orbY, background: palette.orbPrimary}}
@@ -1054,35 +1081,7 @@ function ActiveSectionFlowingLines({
         className="hidden md:block absolute -right-24 bottom-[8%] w-[480px] h-[480px] rounded-full animate-float-orb"
       />
 
-      {/* Diagonal cinema light sweep gliding slowly across the section backdrop */}
-      <div
-        className="hidden sm:block absolute inset-y-0 -left-1/3 w-1/3 animate-beam-sweep"
-        style={{
-          background: `linear-gradient(108deg, transparent 0%, ${palette.primary.replace('0.3', '0.1')} 50%, transparent 100%)`,
-        }}
-      />
-
-      {/* Zero-gravity rising luminous kinetic ember motes (auto-paused off-screen, no permanent VRAM lock) */}
-      <div className="absolute inset-0 overflow-hidden">
-        {emberSpecs.map((ember, idx) => (
-          <span
-            key={idx}
-            style={{
-              left: ember.left,
-              bottom: ember.bottom,
-              width: ember.size,
-              height: ember.size,
-              backgroundColor: idx % 2 === 0 ? palette.primary : palette.secondary,
-              boxShadow: `0 0 8px ${palette.primary}`,
-              animationDelay: ember.delay,
-              animationDuration: ember.duration,
-            }}
-            className="absolute rounded-full animate-ember-rise"
-          />
-        ))}
-      </div>
-
-      {/* Multi-Speed Bidirectional Background Typography Planes (Far Slow -> Mid Opposing -> Near Fast) */}
+      {/* Bidirectional Background Typography Planes */}
       {watermark && (
         <>
           {/* Plane 1 (Far / Slowest): Monumental atmospheric outline display wordmark */}
@@ -1115,11 +1114,11 @@ function ActiveSectionFlowingLines({
             )}
           </motion.div>
 
-          {/* Plane 2 (Mid / Medium-Fast Opposing): Counter-drifting editorial statement track */}
-          {midTrackText && (
+          {/* Plane 2 (Mid / Opposing): Counter-drifting editorial statement track (high tier desktop) */}
+          {isHigh && midTrackText && (
             <motion.div
               style={{x: midTextX, y: midTextY}}
-              className="flex absolute inset-x-[-28%] top-[50%] justify-center overflow-hidden"
+              className="hidden md:flex absolute inset-x-[-28%] top-[50%] justify-center overflow-hidden"
             >
               <span
                 style={{WebkitTextStroke: '1px rgba(255, 255, 255, 0.18)'}}
@@ -1129,32 +1128,18 @@ function ActiveSectionFlowingLines({
               </span>
             </motion.div>
           )}
-
-          {/* Plane 3 (Near / Fastest): Brisk foreground-depth monospace coordinate ribbon */}
-          {nearTrackText && (
-            <motion.div
-              style={{x: nearTextX, y: nearTextY}}
-              className="flex absolute inset-x-[-30%] bottom-[16%] justify-center overflow-hidden"
-            >
-              <span
-                className={`animate-watermark-drift-fast font-mono-tabular font-semibold uppercase tracking-[0.36em] text-[clamp(0.82rem,1.7vw,1.25rem)] leading-none opacity-100 whitespace-nowrap ${palette.reticle}`}
-              >
-                {nearTrackText}
-              </span>
-            </motion.div>
-          )}
         </>
       )}
 
       {/* Top-edge floating hairline stroke gliding horizontally */}
-      <div className="absolute top-8 inset-x-0 h-px overflow-hidden opacity-85 animate-line-wave">
+      <div className="absolute top-8 inset-x-0 h-px overflow-hidden opacity-85">
         <div className={`h-px w-full bg-gradient-to-r ${palette.hairline}`} />
         <div
           className={`absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r ${palette.hairline} animate-line-flow`}
         />
       </div>
 
-      {/* Primary gently waving SVG contour stroke (GPU translate3d dash-glide instead of main-thread stroke-dashoffset repaint) */}
+      {/* Primary gently waving SVG contour stroke (single GPU-composited transform plane) */}
       <motion.div
         style={{y: waveY}}
         className="absolute inset-x-[-10%] top-[18%] h-[220px] animate-stroke-drift-a"
@@ -1163,7 +1148,7 @@ function ActiveSectionFlowingLines({
           viewBox="0 0 1440 220"
           fill="none"
           preserveAspectRatio="none"
-          className="w-[116%] h-full animate-dash-flow"
+          className="w-full h-full"
         >
           <path
             d="M0 112 C 260 44, 520 184, 780 108 C 1020 38, 1240 162, 1440 94"
@@ -1188,8 +1173,7 @@ function ActiveSectionFlowingLines({
           viewBox="0 0 1440 180"
           fill="none"
           preserveAspectRatio="none"
-          className="w-[116%] h-full animate-dash-flow"
-          style={{animationDirection: 'reverse'}}
+          className="w-full h-full"
         >
           <path
             d="M0 86 C 320 152, 640 24, 960 98 C 1180 148, 1320 56, 1440 102"
@@ -1202,13 +1186,13 @@ function ActiveSectionFlowingLines({
 
       {/* Subtle floating vertical edge hairlines + architectural calibration reticles */}
       <div
-        className={`hidden md:flex flex-col items-center gap-2 absolute left-6 lg:left-10 top-[20%] animate-vline-drift`}
+        className="hidden md:flex flex-col items-center gap-2 absolute left-6 lg:left-10 top-[20%] animate-vline-drift"
       >
         <span className={`font-mono-tabular text-[10px] leading-none ${palette.reticle}`}>+</span>
         <span className={`h-36 w-px bg-gradient-to-b ${palette.hairline}`} />
       </div>
       <div
-        className={`hidden md:flex flex-col items-center gap-2 absolute right-6 lg:right-10 bottom-[18%] animate-vline-drift`}
+        className="hidden md:flex flex-col items-center gap-2 absolute right-6 lg:right-10 bottom-[18%] animate-vline-drift"
         style={{animationDelay: '-3.6s'}}
       >
         <span className={`h-40 w-px bg-gradient-to-b ${palette.hairline}`} />

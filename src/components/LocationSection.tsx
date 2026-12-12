@@ -13,6 +13,7 @@ import {
   SectionFlowingLines,
   SectionReveal,
   useIntersectionObserver,
+  useOffscreenPause,
 } from './CinematicEffects';
 
 interface LocationSectionProps {
@@ -22,11 +23,8 @@ interface LocationSectionProps {
 export function LocationSection({liveStatus}: LocationSectionProps) {
   const [copied, setCopied] = useState(false);
 
-  const {ref: sectionRef, isInView: isLocationNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '200px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
 
   const {
@@ -65,9 +63,7 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
     <section
       id="location"
       ref={sectionRef}
-      className={`section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
-        isLocationNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="cool" watermark="HIRIYUR" />
       <div

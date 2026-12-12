@@ -119,21 +119,17 @@
 .offscreen-paused .animate-marquee-left,
 .offscreen-paused .animate-marquee-right,
 .offscreen-paused .animate-cinema-pan,
-.offscreen-paused .animate-image-breathe,
 .offscreen-paused .animate-line-wave,
 .offscreen-paused .animate-line-flow,
 .offscreen-paused .animate-line-flow-rev,
 .offscreen-paused .animate-stroke-drift-a,
 .offscreen-paused .animate-stroke-drift-b,
-.offscreen-paused .animate-dash-flow,
 .offscreen-paused .animate-vline-drift,
 .offscreen-paused .animate-watermark-drift,
 .offscreen-paused .animate-watermark-drift-mid,
-.offscreen-paused .animate-watermark-drift-fast,
 .offscreen-paused .animate-float-orb,
-.offscreen-paused .animate-ember-rise,
-.offscreen-paused .animate-beam-sweep,
-.offscreen-paused .animate-chevron-cascade {
+.offscreen-paused .animate-chevron-cascade,
+.offscreen-paused .animate-ping {
   animation-play-state: paused !important;
 }
 
@@ -181,51 +177,6 @@
   }
 }
 
-@keyframes ember-rise {
-  0% {
-    transform: translate3d(0, 0, 0) scale(0.6);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.45;
-  }
-  65% {
-    transform: translate3d(6px, -110px, 0) scale(0.95);
-    opacity: 0.32;
-  }
-  100% {
-    transform: translate3d(-4px, -210px, 0) scale(0.5);
-    opacity: 0;
-  }
-}
-
-@keyframes beam-sweep {
-  0% {
-    transform: translate3d(-110%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
-  20% {
-    opacity: 0.48;
-  }
-  80% {
-    opacity: 0.48;
-  }
-  100% {
-    transform: translate3d(430%, 0, 0) skewX(-22deg);
-    opacity: 0;
-  }
-}
-
-@keyframes image-float-breathe {
-  0%,
-  100% {
-    transform: scale(1.01) translate3d(0, 0, 0);
-  }
-  50% {
-    transform: scale(1.032) translate3d(0, -0.4%, 0);
-  }
-}
-
 /* Keep foreground cards, buttons, badges, and text grounded (no idle wandering) */
 .animate-float-a,
 .animate-float-b,
@@ -241,18 +192,6 @@
 
 .animate-float-orb {
   animation: float-orb-ambient 24s ease-in-out infinite;
-}
-
-.animate-ember-rise {
-  animation: ember-rise 18s ease-in-out infinite;
-}
-
-.animate-beam-sweep {
-  animation: beam-sweep 20s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-}
-
-.animate-image-breathe {
-  animation: image-float-breathe 20s ease-in-out infinite;
 }
 
 /* Gentle atmospheric drift for background watermarks */
@@ -273,16 +212,6 @@
   }
   50% {
     transform: translate3d(-1.1%, -4px, 0);
-  }
-}
-
-@keyframes watermark-drift-fast {
-  0%,
-  100% {
-    transform: translate3d(-1.4%, -2px, 0);
-  }
-  50% {
-    transform: translate3d(1.4%, 3px, 0);
   }
 }
 
@@ -351,16 +280,6 @@
   }
 }
 
-@keyframes ambient-dash-flow {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(-64px, 0, 0);
-  }
-}
-
 @keyframes vertical-line-drift {
   0%,
   100% {
@@ -382,11 +301,6 @@
   animation-delay: -4s;
 }
 
-.animate-watermark-drift-fast {
-  animation: watermark-drift-fast 22s ease-in-out infinite;
-  animation-delay: -2.2s;
-}
-
 .animate-line-wave {
   animation: line-float-wave 11s ease-in-out infinite;
 }
@@ -405,10 +319,6 @@
 
 .animate-stroke-drift-b {
   animation: ambient-stroke-drift-b 24s ease-in-out infinite;
-}
-
-.animate-dash-flow {
-  animation: ambient-dash-flow 26s ease-in-out infinite;
 }
 
 .animate-vline-drift {
@@ -436,35 +346,35 @@
     position: relative;
     background: linear-gradient(
       135deg,
-      rgba(255, 255, 255, 0.1) 0%,
+      rgba(255, 255, 255, 0.09) 0%,
       rgba(255, 255, 255, 0.03) 34%,
-      rgba(16, 16, 20, 0.78) 68%,
-      rgba(10, 10, 12, 0.88) 100%
+      rgba(16, 16, 20, 0.84) 68%,
+      rgba(10, 10, 12, 0.92) 100%
     );
-    -webkit-backdrop-filter: blur(22px) saturate(165%);
-    backdrop-filter: blur(22px) saturate(165%);
+    -webkit-backdrop-filter: blur(10px) saturate(140%);
+    backdrop-filter: blur(10px) saturate(140%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.28),
-      inset 1px 0 0 rgba(255, 255, 255, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.26),
+      inset 1px 0 0 rgba(255, 255, 255, 0.09),
       inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-      0 24px 56px rgba(0, 0, 0, 0.55);
+      0 18px 40px rgba(0, 0, 0, 0.52);
   }
 
-  /* Ultra-frosted floating Liquid Glass bar for docks, navbars, and map overlays */
+  /* Frosted floating Liquid Glass bar for docks, navbars, and map overlays */
   .liquid-glass-bar {
     position: relative;
     background: linear-gradient(
       160deg,
-      rgba(255, 255, 255, 0.12) 0%,
-      rgba(22, 22, 27, 0.74) 45%,
-      rgba(10, 10, 12, 0.86) 100%
+      rgba(255, 255, 255, 0.11) 0%,
+      rgba(22, 22, 27, 0.82) 45%,
+      rgba(10, 10, 12, 0.9) 100%
     );
-    -webkit-backdrop-filter: blur(26px) saturate(185%);
-    backdrop-filter: blur(26px) saturate(185%);
+    -webkit-backdrop-filter: blur(12px) saturate(150%);
+    backdrop-filter: blur(12px) saturate(150%);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 0.32),
       inset 0 -1px 0 rgba(255, 255, 255, 0.08),
-      0 18px 44px rgba(0, 0, 0, 0.62);
+      0 14px 32px rgba(0, 0, 0, 0.58);
   }
 
   /* Section layout/paint containment for fast mobile scrolling (sticky sections omit paint) */
@@ -692,8 +602,7 @@ html[data-perf-tier="lite"] .modal-backdrop-blur {
   background-color: rgba(7, 7, 9, 0.94);
 }
 
-html[data-perf-tier="lite"] .animate-cinema-pan,
-html[data-perf-tier="lite"] .animate-image-breathe {
+html[data-perf-tier="lite"] .animate-cinema-pan {
   animation: none;
 }
 
@@ -708,7 +617,6 @@ html[data-perf-tier="lite"] .animate-image-breathe {
   .animate-float-b,
   .animate-float-c,
   .animate-surf-glide,
-  .animate-image-breathe,
   .animate-text-float,
   .animate-text-float-rev,
   .animate-text-kicker,
@@ -717,16 +625,12 @@ html[data-perf-tier="lite"] .animate-image-breathe {
   .animate-line-flow-rev,
   .animate-stroke-drift-a,
   .animate-stroke-drift-b,
-  .animate-dash-flow,
   .animate-vline-drift,
   .animate-watermark-drift,
   .animate-watermark-drift-mid,
-  .animate-watermark-drift-fast,
   .animate-float-badge,
   .animate-float-orb,
-  .animate-float-ring,
-  .animate-ember-rise,
-  .animate-beam-sweep {
+  .animate-float-ring {
     animation: none;
   }
   .btn-kinetic::after,

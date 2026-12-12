@@ -1,4 +1,4 @@
-import {type MouseEvent, useRef, useState} from 'react';
+import {memo, type MouseEvent, useCallback, useRef, useState} from 'react';
 import {
   motion,
   useMotionTemplate,
@@ -28,7 +28,7 @@ import {
   staggerContainerVariants,
   staggerFadeUpVariants,
   useCanHoverPointer,
-  useIntersectionObserver,
+  useOffscreenPause,
 } from './CinematicEffects';
 import {EnquiryModal} from './EnquiryModal';
 
@@ -64,10 +64,8 @@ const pricingCardDesktopVariants: Variants = {
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.95,
+      duration: 0.68,
       ease: ENTRY_EASE,
-      staggerChildren: 0.05,
-      delayChildren: 0.1,
     },
   },
 };
@@ -75,7 +73,7 @@ const pricingCardDesktopVariants: Variants = {
 const pricingCardEntryVariants: Variants = {
   hidden: {
     opacity: 0,
-    y: 22,
+    y: 20,
     scale: 0.985,
   },
   visible: {
@@ -83,21 +81,7 @@ const pricingCardEntryVariants: Variants = {
     y: 0,
     scale: 1,
     transition: {
-      duration: 0.92,
-      ease: ENTRY_EASE,
-      staggerChildren: 0.05,
-      delayChildren: 0.1,
-    },
-  },
-};
-
-const pricingItemVariants: Variants = {
-  hidden: {opacity: 0, y: 10},
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.65,
+      duration: 0.62,
       ease: ENTRY_EASE,
     },
   },
@@ -125,14 +109,12 @@ function getTierAccent(tier: MembershipTier) {
 
 function MembershipCardInner({
   tier,
-  index,
   isHovered,
   canHoverPointer,
   accentText,
   onEnquire,
 }: {
   tier: MembershipTier;
-  index: number;
   isHovered: boolean;
   canHoverPointer: boolean;
   accentText: string;
@@ -142,30 +124,25 @@ function MembershipCardInner({
     <>
       <div className={`relative z-10 ${canHoverPointer ? '[transform:translateZ(20px)]' : ''}`}>
         {tier.kicker && (
-          <motion.div variants={pricingItemVariants} className="flex items-center justify-between gap-3">
-            <ParallaxText speed={index % 2 === 0 ? 'split-top' : 'split-bottom'} as="span">
-              <span className={`font-mono-tabular text-xs font-semibold uppercase tracking-[0.14em] ${accentText}`}>
-                {tier.kicker}
-              </span>
-            </ParallaxText>
+          <div className="flex items-center justify-between gap-3">
+            <span className={`font-mono-tabular text-xs font-semibold uppercase tracking-[0.14em] ${accentText}`}>
+              {tier.kicker}
+            </span>
             <span
               aria-hidden="true"
               className={`h-1.5 w-1.5 rounded-full transition-transform duration-300 ${
                 tier.highlighted || isHovered ? 'bg-[#E50914] scale-125 shadow-[0_0_10px_rgba(229,9,20,0.85)]' : 'bg-white/30'
               }`}
             />
-          </motion.div>
+          </div>
         )}
 
-        <motion.div
-          variants={pricingItemVariants}
+        <div
           className={`${tier.kicker ? 'mt-7' : 'flex items-center justify-between gap-3'} pb-6 border-b border-white/[0.1]`}
         >
-          <ParallaxText speed={index % 2 === 0 ? 'split-bottom' : 'split-top'}>
-            <h4 className="font-display text-4xl sm:text-[2.75rem] font-extrabold tracking-tight leading-none text-white">
-              {tier.name}
-            </h4>
-          </ParallaxText>
+          <h4 className="font-display text-4xl sm:text-[2.75rem] font-extrabold tracking-tight leading-none text-white">
+            {tier.name}
+          </h4>
           {!tier.kicker && (
             <span
               aria-hidden="true"
@@ -174,11 +151,10 @@ function MembershipCardInner({
               }`}
             />
           )}
-        </motion.div>
+        </div>
       </div>
 
-      <motion.div
-        variants={pricingItemVariants}
+      <div
         className={`relative z-10 mt-7 ${
           canHoverPointer ? '[transform:translateZ(28px)]' : ''
         }`}
@@ -195,12 +171,12 @@ function MembershipCardInner({
           <span>ENQUIRE NOW</span>
           <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" />
         </motion.button>
-      </motion.div>
+      </div>
     </>
   );
 }
 
-function TouchMembershipPricingCard({
+const TouchMembershipPricingCard = memo(function TouchMembershipPricingCard({
   tier,
   index,
   onEnquire,
@@ -259,7 +235,6 @@ function TouchMembershipPricingCard({
 
             <MembershipCardInner
               tier={tier}
-              index={index}
               isHovered={false}
               canHoverPointer={false}
               accentText={tierAccent.text}
@@ -270,9 +245,9 @@ function TouchMembershipPricingCard({
       </ParallaxLayer>
     </motion.div>
   );
-}
+});
 
-function DesktopMembershipPricingCard({
+const DesktopMembershipPricingCard = memo(function DesktopMembershipPricingCard({
   tier,
   index,
   onEnquire,
@@ -443,7 +418,6 @@ function DesktopMembershipPricingCard({
 
             <MembershipCardInner
               tier={tier}
-              index={index}
               isHovered={isHovered}
               canHoverPointer
               accentText={tierAccent.text}
@@ -454,7 +428,7 @@ function DesktopMembershipPricingCard({
       </ParallaxLayer>
     </motion.div>
   );
-}
+});
 
 function MembershipPricingCard({
   tier,
@@ -535,24 +509,23 @@ function MembershipTierGrid({
 
 export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
   const [selectedTier, setSelectedTier] = useState<MembershipTier | null>(null);
-  const {ref: sectionRef, isInView: isSectionNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '200px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
 
-  const handleEnquire = (tier: MembershipTier) => {
+  const handleEnquire = useCallback((tier: MembershipTier) => {
     setSelectedTier(tier);
-  };
+  }, []);
+
+  const handleCloseEnquiry = useCallback(() => {
+    setSelectedTier(null);
+  }, []);
 
   return (
     <section
       id="membership"
       ref={sectionRef}
-      className={`section-contain relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
-        isSectionNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="warm" watermark="MEMBERSHIP" />
       <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
@@ -644,7 +617,7 @@ export function MembershipSection({onOpenTrialModal}: MembershipSectionProps) {
           </ParallaxText>
         </motion.div>
       </SectionReveal>
-      <EnquiryModal tier={selectedTier} onClose={() => setSelectedTier(null)} />
+      <EnquiryModal tier={selectedTier} onClose={handleCloseEnquiry} />
     </section>
   );
 }

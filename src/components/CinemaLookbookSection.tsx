@@ -14,18 +14,15 @@ import {
   SectionFlowingLines,
   SectionReveal,
   StickyHorizontalStage,
-  useIntersectionObserver,
   useIsDesktopViewport,
+  useOffscreenPause,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
 export function CinemaLookbookSection() {
   const isDesktop = useIsDesktopViewport();
-  const {ref: sectionRef, isInView: isLookbookNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '200px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const [lightboxDir, setLightboxDir] = useState(1);
@@ -129,9 +126,7 @@ export function CinemaLookbookSection() {
       id="lookbook"
       ref={sectionRef}
       aria-label="MAX FITNESS HIRIYUR Photo Gallery"
-      className={`section-contain-sticky relative bg-[#0C0C0F] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip ${
-        isLookbookNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain-sticky relative bg-[#0C0C0F] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="gold" watermark="LOOKBOOK" />
 
@@ -182,9 +177,7 @@ export function CinemaLookbookSection() {
                     loading="eager"
                     className={`w-full h-full ${
                       isContain ? 'object-contain bg-[#0A0A0C]' : 'object-cover'
-                    } ${shot.objectPosition ?? 'object-center'} ${
-                      !shot.isOwner && !isContain ? 'animate-image-breathe' : ''
-                    } transition-transform duration-700 ease-out group-hover:scale-[1.06]`}
+                    } ${shot.objectPosition ?? 'object-center'} transition-transform duration-700 ease-out group-hover:scale-[1.06]`}
                   />
                 </ParallaxImageFrame>
 

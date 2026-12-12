@@ -206,19 +206,14 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
                 }`}
               >
                 {link.label}
-                {isActive ? (
-                  <motion.span
-                    layoutId="nav-active-underline"
-                    aria-hidden="true"
-                    transition={{type: 'spring', stiffness: 360, damping: 28}}
-                    className="absolute left-0 bottom-0 h-[2px] w-full bg-gradient-to-r from-[#E50914] via-[#FF2E3B] to-white shadow-[0_0_10px_rgba(229,9,20,0.75)]"
-                  />
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="absolute left-0 bottom-0 h-[1.5px] w-full origin-left scale-x-0 bg-gradient-to-r from-[#E50914] via-[#FF2E3B] to-white transition-transform duration-200 ease-out group-hover:scale-x-100"
-                  />
-                )}
+                <span
+                  aria-hidden="true"
+                  className={`absolute left-0 bottom-0 h-[2px] w-full origin-left bg-gradient-to-r from-[#E50914] via-[#FF2E3B] to-white transition-transform duration-250 ease-out ${
+                    isActive
+                      ? 'scale-x-100 shadow-[0_0_10px_rgba(229,9,20,0.75)]'
+                      : 'scale-x-0 group-hover:scale-x-100'
+                  }`}
+                />
               </motion.a>
             );
           })}

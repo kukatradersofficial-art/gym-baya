@@ -13,23 +13,18 @@ import {
   SectionReveal,
   staggerContainerVariants,
   staggerFadeUpVariants,
-  useIntersectionObserver,
+  useOffscreenPause,
 } from './CinematicEffects';
 
 export function Footer() {
-  const {ref: footerRef, isInView: isFooterNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: footerRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '160px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
 
   return (
     <footer
       ref={footerRef}
-      className={`section-contain relative z-10 bg-[#0A0A0C] pt-12 pb-28 md:pb-28 overflow-hidden ${
-        isFooterNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain relative z-10 bg-[#0A0A0C] pt-12 pb-28 md:pb-28 overflow-hidden offscreen-paused"
     >
       <SectionFlowingLines variant="warm" watermark="MAX FITNESS" className="opacity-70" />
       <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">

@@ -15,8 +15,8 @@ import {
   SectionFlowingLines,
   SectionReveal,
   StickyHorizontalStage,
-  useIntersectionObserver,
   useIsDesktopViewport,
+  useOffscreenPause,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
@@ -29,11 +29,8 @@ const DISCIPLINE_ACCENTS: Record<string, {text: string; bar: string}> = {
 
 export function TrainingDisciplinesSection() {
   const isDesktop = useIsDesktopViewport();
-  const {ref: sectionRef, isInView: isTrainingNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '200px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
   const [activeId, setActiveId] = useState<string>(TRAINING_PROGRAMS[0].id);
 
@@ -70,9 +67,7 @@ export function TrainingDisciplinesSection() {
     <section
       id="training"
       ref={sectionRef}
-      className={`section-contain-sticky relative bg-[#0E0E11] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip ${
-        isTrainingNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain-sticky relative bg-[#0E0E11] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="warm" watermark="DISCIPLINES" />
 

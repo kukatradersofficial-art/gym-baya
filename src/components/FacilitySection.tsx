@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react';
+import {memo, useEffect, useRef, useState} from 'react';
 import {
   AnimatePresence,
   MotionConfig,
@@ -25,7 +25,7 @@ import {
   SectionReveal,
   staggerContainerVariants,
   staggerFadeUpVariants,
-  useIntersectionObserver,
+  useOffscreenPause,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
@@ -45,18 +45,16 @@ const showcaseFrameVariants: Variants = {
     opacity: 0,
     y: 22,
     scale: 0.985,
-    clipPath: 'inset(6% 0% 0% 0% round 16px)',
   },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    clipPath: 'inset(0% 0% 0% 0% round 16px)',
     transition: {
-      duration: 0.95,
+      duration: 0.72,
       ease: STAGGER_EASE,
-      staggerChildren: 0.14,
-      delayChildren: 0.12,
+      staggerChildren: 0.12,
+      delayChildren: 0.08,
     },
   },
 };
@@ -98,7 +96,7 @@ interface MetricCounterProps {
   sublabel: string;
 }
 
-function MetricCounter({
+const MetricCounter = memo(function MetricCounter({
   target,
   decimals = 0,
   suffix = '',
@@ -168,28 +166,25 @@ function MetricCounter({
       transition={{type: 'spring', stiffness: 240, damping: 24}}
       className="p-6 sm:p-7 transition-colors duration-300 hover:bg-white/[0.02]"
     >
-      <ParallaxText speed={delayIndex % 2 === 0 ? 'split-top' : 'split-bottom'}>
-        {animateCount ? <MotionConfig reducedMotion="never">{numberReadout}</MotionConfig> : numberReadout}
-        <div className="mt-2 font-display text-base font-semibold tracking-tight text-white">
-          {label}
-        </div>
-        <div className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{sublabel}</div>
-      </ParallaxText>
+      {animateCount ? <MotionConfig reducedMotion="never">{numberReadout}</MotionConfig> : numberReadout}
+      <div className="mt-2 font-display text-base font-semibold tracking-tight text-white">
+        {label}
+      </div>
+      <div className="mt-1 text-xs leading-relaxed text-[#A1A1AA]">{sublabel}</div>
     </motion.div>
   );
-}
+});
 
 export function FacilitySection() {
-  const {ref: sectionRef, isInView: isSectionNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef, inViewRef: isSectionNearViewRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '240px 0px',
-    once: false,
   });
   const [activeIdx, setActiveIdx] = useState(0);
   const [paused, setPaused] = useState(false);
+  const swipeStartXRef = useRef<number | null>(null);
 
   useEffect(() => {
-    if (paused || !isSectionNearView) return;
+    if (paused) return;
     if (
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -197,10 +192,11 @@ export function FacilitySection() {
       return;
     }
     const timer = window.setInterval(() => {
+      if (!isSectionNearViewRef.current) return;
       setActiveIdx((prev) => (prev + 1) % FACILITY_CHAPTERS.length);
     }, 4800);
     return () => window.clearInterval(timer);
-  }, [isSectionNearView, paused]);
+  }, [isSectionNearViewRef, paused]);
 
   const chapter = FACILITY_CHAPTERS[activeIdx] ?? FACILITY_CHAPTERS[0];
 
@@ -208,9 +204,7 @@ export function FacilitySection() {
     <section
       id="facility"
       ref={sectionRef}
-      className={`section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
-        isSectionNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="cool" watermark="FACILITY" />
       <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
@@ -278,8 +272,9 @@ export function FacilitySection() {
                   >
                     {isActive && (
                       <motion.span
-                        layoutId="facility-active-marker"
-                        transition={{type: 'spring', stiffness: 320, damping: 28}}
+                        initial={{opacity: 0, x: 4}}
+                        animate={{opacity: 1, x: 0}}
+                        transition={{duration: 0.22, ease: STAGGER_EASE}}
                         aria-hidden="true"
                         className="absolute top-5 right-4 font-mono-tabular text-xs font-semibold text-[#E50914]"
                       >
@@ -337,18 +332,14 @@ export function FacilitySection() {
 
                     {isActive && (
                       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/[0.08]">
-                        {isSectionNearView ? (
-                          <motion.div
-                            key={`progress-${item.id}-${paused ? 'p' : 'r'}`}
-                            initial={{scaleX: 0}}
-                            animate={{scaleX: 1}}
-                            transition={{duration: paused ? 0.2 : 4.8, ease: 'linear'}}
-                            style={{transformOrigin: 'left'}}
-                            className="h-full w-full bg-[#E50914]"
-                          />
-                        ) : (
-                          <div className="h-full w-0 bg-[#E50914]" />
-                        )}
+                        <motion.div
+                          key={`progress-${item.id}-${paused ? 'p' : 'r'}`}
+                          initial={{scaleX: 0}}
+                          animate={{scaleX: 1}}
+                          transition={{duration: paused ? 0.2 : 4.8, ease: 'linear'}}
+                          style={{transformOrigin: 'left'}}
+                          className="h-full w-full bg-[#E50914]"
+                        />
                       </div>
                     )}
                   </motion.button>
@@ -361,19 +352,27 @@ export function FacilitySection() {
           <ParallaxLayer offset={-66} surfX={-24} className="lg:col-span-7">
             <motion.div
               variants={showcaseFrameVariants}
-              drag="x"
-              dragConstraints={{left: 0, right: 0}}
-              dragElastic={0.16}
-              onDragStart={() => setPaused(true)}
-              onDragEnd={(_, info) => {
+              onPointerDown={(e) => {
+                swipeStartXRef.current = e.clientX;
+                setPaused(true);
+              }}
+              onPointerUp={(e) => {
+                const startX = swipeStartXRef.current;
+                swipeStartXRef.current = null;
                 setPaused(false);
-                if (info.offset.x < -45 || info.velocity.x < -300) {
+                if (startX === null) return;
+                const dx = e.clientX - startX;
+                if (dx < -45) {
                   setActiveIdx((prev) => (prev + 1) % FACILITY_CHAPTERS.length);
-                } else if (info.offset.x > 45 || info.velocity.x > 300) {
+                } else if (dx > 45) {
                   setActiveIdx(
                     (prev) => (prev - 1 + FACILITY_CHAPTERS.length) % FACILITY_CHAPTERS.length
                   );
                 }
+              }}
+              onPointerCancel={() => {
+                swipeStartXRef.current = null;
+                setPaused(false);
               }}
               className="gloss-surface animate-float-b hover-float-pause relative h-[360px] sm:h-[440px] lg:h-full min-h-[440px] w-full rounded-2xl overflow-hidden border border-white/[0.11] hover:border-[#E50914]/55 hover:shadow-[0_28px_64px_-20px_rgba(229,9,20,0.3)] transition-[border-color,box-shadow] duration-300 touch-pan-y cursor-grab active:cursor-grabbing"
             >
@@ -402,9 +401,7 @@ export function FacilitySection() {
                         } ${item.imagePosition ?? 'object-center'} ${
                           item.isOwner
                             ? 'transition-transform duration-700 ease-out hover:scale-[1.03]'
-                            : !item.contain
-                              ? 'animate-image-breathe'
-                              : ''
+                            : ''
                         }`}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/15 to-transparent pointer-events-none" />

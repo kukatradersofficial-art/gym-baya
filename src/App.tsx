@@ -1,4 +1,4 @@
-import React, {lazy, Suspense, useEffect, useRef, useState} from 'react';
+import React, {lazy, Suspense, useCallback, useEffect, useRef, useState} from 'react';
 import {MotionConfig} from 'motion/react';
 import {
   AmbientCursorSpotlight,
@@ -14,7 +14,7 @@ import {Navbar} from './components/Navbar';
 import {PreloaderCurtain} from './components/PreloaderCurtain';
 import {getLiveIstGymStatus, type LiveGymStatus} from './data/gymData';
 import {initPerformanceTier} from './lib/performanceTier';
-import {scheduleMeasureAll} from './lib/scrollEngine';
+import {isActivelyScrolling, scheduleMeasureAll} from './lib/scrollEngine';
 
 // Code-split all below-the-fold sections & modals so budget Android phones and 3G/4G connections
 // only download, parse, and hydrate the above-the-fold Hero + Navbar on initial paint.
@@ -55,7 +55,7 @@ const TrialModal = lazy(loadTrialModal);
 
 function NotifyScrollMeasure({children}: {children: React.ReactNode}) {
   useEffect(() => {
-    scheduleMeasureAll();
+    scheduleMeasureAll(false);
   }, []);
   return <>{children}</>;
 }
@@ -98,7 +98,7 @@ function ensureDeferredNavigationListeners() {
 /**
  * Reserves exact section anchor & dark obsidian height so anchor jumps (#membership, #location, etc.)
  * work immediately with zero CLS, while deferring chunk download + React hydration until the visitor
- * approaches the section (within 750px), navigates via hash link, or the browser enters idle time.
+ * approaches the section (within 1100px), navigates via hash link, or the browser enters non-scrolling idle time.
  */
 function DeferredSection({
   id,
@@ -115,7 +115,10 @@ function DeferredSection({
   useEffect(() => {
     if (shouldMount) return;
 
-    const activate = () => setShouldMount(true);
+    let cancelled = false;
+    const activate = () => {
+      if (!cancelled) setShouldMount(true);
+    };
     ensureDeferredNavigationListeners();
     deferredActivators.set(id, activate);
 
@@ -127,27 +130,53 @@ function DeferredSection({
             activate();
           }
         },
-        {rootMargin: '750px 0px'}
+        {rootMargin: '1100px 0px'}
       );
       observer.observe(hostRef.current);
     }
 
     let timerId: number | null = null;
-    if (typeof eagerAfterIdleMs === 'number') {
+    let idleId: number | null = null;
+    const scheduleIdleActivation = (delayMs: number) => {
       timerId = window.setTimeout(() => {
+        timerId = null;
+        if (cancelled) return;
+        // Never trigger heavy React hydration mid-scroll swipe; wait until the scroll settles
+        if (isActivelyScrolling()) {
+          scheduleIdleActivation(240);
+          return;
+        }
         if ('requestIdleCallback' in window) {
-          (window as Window & {requestIdleCallback: (cb: () => void, opts?: {timeout: number}) => number})
-            .requestIdleCallback(activate, {timeout: 1200});
+          idleId = (
+            window as Window & {
+              requestIdleCallback: (cb: () => void, opts?: {timeout: number}) => number;
+            }
+          ).requestIdleCallback(() => {
+            idleId = null;
+            if (!cancelled && !isActivelyScrolling()) {
+              activate();
+            } else if (!cancelled) {
+              scheduleIdleActivation(240);
+            }
+          }, {timeout: 1500});
         } else {
           activate();
         }
-      }, eagerAfterIdleMs);
+      }, delayMs);
+    };
+
+    if (typeof eagerAfterIdleMs === 'number') {
+      scheduleIdleActivation(eagerAfterIdleMs);
     }
 
     return () => {
+      cancelled = true;
       deferredActivators.delete(id);
       observer?.disconnect();
       if (timerId !== null) window.clearTimeout(timerId);
+      if (idleId !== null && 'cancelIdleCallback' in window) {
+        (window as Window & {cancelIdleCallback: (id: number) => void}).cancelIdleCallback(idleId);
+      }
     };
   }, [eagerAfterIdleMs, id, shouldMount]);
 
@@ -181,6 +210,14 @@ export default function App() {
   const [liveStatus, setLiveStatus] = useState<LiveGymStatus>(() => getLiveIstGymStatus());
   const [trialModalOpen, setTrialModalOpen] = useState(false);
 
+  const handleOpenTrialModal = useCallback(() => {
+    setTrialModalOpen(true);
+  }, []);
+
+  const handleCloseTrialModal = useCallback(() => {
+    setTrialModalOpen(false);
+  }, []);
+
   useEffect(() => {
     initPerformanceTier();
   }, []);
@@ -204,48 +241,48 @@ export default function App() {
 
           <PreloaderCurtain />
 
-          <Navbar liveStatus={liveStatus} onOpenTrialModal={() => setTrialModalOpen(true)} />
+          <Navbar liveStatus={liveStatus} onOpenTrialModal={handleOpenTrialModal} />
 
           <main className="relative z-10 overflow-x-clip">
             <HeroSection
               liveStatus={liveStatus}
-              onOpenTrialModal={() => setTrialModalOpen(true)}
+              onOpenTrialModal={handleOpenTrialModal}
             />
 
-            <DeferredSection id="membership" minHeightClass="min-h-[820px]" eagerAfterIdleMs={420}>
-              <MembershipSection onOpenTrialModal={() => setTrialModalOpen(true)} />
+            <DeferredSection id="membership" minHeightClass="min-h-[820px]" eagerAfterIdleMs={450}>
+              <MembershipSection onOpenTrialModal={handleOpenTrialModal} />
             </DeferredSection>
 
-            <DeferredSection id="facility" minHeightClass="min-h-[720px]" eagerAfterIdleMs={620}>
+            <DeferredSection id="facility" minHeightClass="min-h-[720px]" eagerAfterIdleMs={750}>
               <FacilitySection />
             </DeferredSection>
 
-            <DeferredSection id="lookbook" minHeightClass="min-h-[680px]" eagerAfterIdleMs={820}>
+            <DeferredSection id="lookbook" minHeightClass="min-h-[680px]" eagerAfterIdleMs={1050}>
               <CinemaLookbookSection />
             </DeferredSection>
 
-            <DeferredSection id="training" minHeightClass="min-h-[680px]" eagerAfterIdleMs={1020}>
+            <DeferredSection id="training" minHeightClass="min-h-[680px]" eagerAfterIdleMs={1350}>
               <TrainingDisciplinesSection />
             </DeferredSection>
 
-            <DeferredSection id="planner" minHeightClass="min-h-[700px]" eagerAfterIdleMs={1220}>
+            <DeferredSection id="planner" minHeightClass="min-h-[700px]" eagerAfterIdleMs={1650}>
               <GoalPlannerSection />
             </DeferredSection>
 
-            <DeferredSection id="nutrition" minHeightClass="min-h-[620px]" eagerAfterIdleMs={1420}>
+            <DeferredSection id="nutrition" minHeightClass="min-h-[620px]" eagerAfterIdleMs={1950}>
               <NutritionSection />
             </DeferredSection>
 
-            <DeferredSection id="stories" minHeightClass="min-h-[760px]" eagerAfterIdleMs={1620}>
+            <DeferredSection id="stories" minHeightClass="min-h-[760px]" eagerAfterIdleMs={2250}>
               <MemberSuccessStoriesSection />
             </DeferredSection>
 
-            <DeferredSection id="location" minHeightClass="min-h-[680px]" eagerAfterIdleMs={1820}>
+            <DeferredSection id="location" minHeightClass="min-h-[680px]" eagerAfterIdleMs={2550}>
               <LocationSection liveStatus={liveStatus} />
             </DeferredSection>
           </main>
 
-          <DeferredSection id="footer-stage" minHeightClass="min-h-[340px]" eagerAfterIdleMs={2000}>
+          <DeferredSection id="footer-stage" minHeightClass="min-h-[340px]" eagerAfterIdleMs={2850}>
             <Footer />
           </DeferredSection>
 
@@ -253,7 +290,7 @@ export default function App() {
 
           {trialModalOpen && (
             <Suspense fallback={null}>
-              <TrialModal open={trialModalOpen} onClose={() => setTrialModalOpen(false)} />
+              <TrialModal open={trialModalOpen} onClose={handleCloseTrialModal} />
             </Suspense>
           )}
         </div>

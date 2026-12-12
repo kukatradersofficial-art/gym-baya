@@ -15,7 +15,7 @@ import {
   ScrollSlideIn,
   SectionFlowingLines,
   SectionReveal,
-  useIntersectionObserver,
+  useOffscreenPause,
   type ConfettiBurstOrigin,
 } from './CinematicEffects';
 import {Magnetic} from './Magnetic';
@@ -58,11 +58,8 @@ function classifyBmi(bmi: number): {label: string; toneClass: string} {
 }
 
 export function GoalPlannerSection() {
-  const {ref: sectionRef, isInView: isPlannerNearView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '200px 0px',
-    once: false,
-    respectReducedMotion: false,
   });
   const [gender, setGender] = useState<Gender>('male');
   const [age, setAge] = useState<number>(26);
@@ -191,9 +188,7 @@ export function GoalPlannerSection() {
     <section
       id="planner"
       ref={sectionRef}
-      className={`section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
-        isPlannerNearView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip offscreen-paused"
     >
       <SectionFlowingLines variant="cool" watermark="PLANNER" />
       <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
@@ -259,8 +254,9 @@ export function GoalPlannerSection() {
                       >
                         {selected && (
                           <motion.span
-                            layoutId="planner-goal-pill"
-                            transition={{type: 'spring', stiffness: 360, damping: 28}}
+                            initial={{opacity: 0.4, scale: 0.96}}
+                            animate={{opacity: 1, scale: 1}}
+                            transition={{duration: 0.2, ease: [0.22, 1, 0.36, 1]}}
                             className="btn-kinetic absolute inset-0 rounded-lg bg-[#E50914]"
                           />
                         )}
@@ -292,8 +288,9 @@ export function GoalPlannerSection() {
                         >
                           {selected && (
                             <motion.span
-                              layoutId="planner-sex-pill"
-                              transition={{type: 'spring', stiffness: 380, damping: 28}}
+                              initial={{opacity: 0.4, scale: 0.96}}
+                              animate={{opacity: 1, scale: 1}}
+                              transition={{duration: 0.18, ease: [0.22, 1, 0.36, 1]}}
                               className="absolute inset-0 rounded-lg bg-white"
                             />
                           )}
@@ -325,8 +322,9 @@ export function GoalPlannerSection() {
                         >
                           {selected && (
                             <motion.span
-                              layoutId="planner-freq-pill"
-                              transition={{type: 'spring', stiffness: 380, damping: 28}}
+                              initial={{opacity: 0.4, scale: 0.96}}
+                              animate={{opacity: 1, scale: 1}}
+                              transition={{duration: 0.18, ease: [0.22, 1, 0.36, 1]}}
                               className="absolute inset-0 rounded-lg bg-white"
                             />
                           )}

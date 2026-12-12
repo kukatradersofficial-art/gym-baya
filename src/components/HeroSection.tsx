@@ -5,7 +5,7 @@ import {
   SCROLL_SPRING_HERO,
   SectionFlowingLines,
   useCanHoverPointer,
-  useIntersectionObserver,
+  useOffscreenPause,
 } from './CinematicEffects';
 import {useTrackedScrollProgress} from '../lib/scrollEngine';
 import {Magnetic} from './Magnetic';
@@ -37,11 +37,9 @@ const TICKER_ROW_2 = [
 
 export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
   const canHoverPointer = useCanHoverPointer();
-  const {ref: sectionRef, isInView: isHeroInView} = useIntersectionObserver<HTMLElement>({
-    threshold: 0.01,
+  const {ref: sectionRef} = useOffscreenPause<HTMLElement>({
     rootMargin: '120px 0px',
-    once: false,
-    respectReducedMotion: false,
+    startVisible: true,
   });
 
   const {smoothProgress: smoothScroll} = useTrackedScrollProgress(
@@ -145,9 +143,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
     <section
       id="top"
       ref={sectionRef}
-      className={`section-contain-sticky relative min-h-[96svh] flex flex-col justify-between overflow-x-clip bg-[#0A0A0C] ${
-        isHeroInView ? '' : 'offscreen-paused'
-      }`}
+      className="section-contain-sticky relative min-h-[96svh] flex flex-col justify-between overflow-x-clip bg-[#0A0A0C]"
     >
       {/* Parallax Full-Bleed Atmospheric Gym Photography */}
       <motion.div
@@ -349,9 +345,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 <div className="inline-flex items-center gap-2">
                   {liveStatus.isOpen && (
                     <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                      {isHeroInView && (
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-70" />
-                      )}
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-70" />
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]" />
                     </span>
                   )}
