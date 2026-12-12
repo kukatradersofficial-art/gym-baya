@@ -22,11 +22,12 @@ export function ResilientImage({
   alt,
   className = '',
   fallbackLabel = 'MAX FITNESS HIRIYUR',
-  loading = 'eager',
+  loading = 'lazy',
   sizes,
   fetchPriority,
 }: ResilientImageProps) {
   const imgRef = useRef<HTMLImageElement>(null);
+  const prevSrcRef = useRef<string>(src);
   const mediaMeta = IMAGE_MEDIA_REGISTRY[src];
 
   const [useFallbackSrc, setUseFallbackSrc] = useState(false);
@@ -39,8 +40,10 @@ export function ResilientImage({
     FAILED_IMAGE_URLS.has(activeSrc) ? activeSrc : null
   );
 
-  // Reset one-shot fallback flag if parent switches to a different image src
+  // Reset one-shot fallback flag only when parent actually switches to a different image src
   useEffect(() => {
+    if (prevSrcRef.current === src) return;
+    prevSrcRef.current = src;
     setUseFallbackSrc(false);
     setLoadedUrl(LOADED_IMAGE_URLS.has(src) ? src : null);
     setFailedUrl(FAILED_IMAGE_URLS.has(src) ? src : null);
@@ -48,17 +51,18 @@ export function ResilientImage({
 
   // Synchronously detect already-cached images or already-errored images on mount/refresh
   useLayoutEffect(() => {
+    if (LOADED_IMAGE_URLS.has(activeSrc)) return;
     const img = imgRef.current;
     if (!img) return;
     if (img.complete) {
       if (img.naturalWidth > 0) {
         LOADED_IMAGE_URLS.add(activeSrc);
-        setLoadedUrl(activeSrc);
+        setLoadedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
       } else if (!useFallbackSrc && mediaMeta?.originalFallback && mediaMeta.originalFallback !== src) {
         setUseFallbackSrc(true);
       } else {
         FAILED_IMAGE_URLS.add(activeSrc);
-        setFailedUrl(activeSrc);
+        setFailedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
       }
     }
   }, [activeSrc, mediaMeta?.originalFallback, src, useFallbackSrc]);
@@ -83,7 +87,7 @@ export function ResilientImage({
 
   const handleLoad = () => {
     LOADED_IMAGE_URLS.add(activeSrc);
-    setLoadedUrl(activeSrc);
+    setLoadedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
   };
 
   const handleError = () => {
@@ -92,10 +96,10 @@ export function ResilientImage({
       return;
     }
     FAILED_IMAGE_URLS.add(activeSrc);
-    setFailedUrl(activeSrc);
+    setFailedUrl((prev) => (prev === activeSrc ? prev : activeSrc));
   };
 
-  const resolvedPriority = fetchPriority ?? (loading === 'eager' ? 'high' : 'auto');
+  const resolvedPriority = fetchPriority ?? (loading === 'eager' ? 'high' : 'low');
   const placeholderBg = isLoaded ? '' : 'bg-[#121215]';
 
   const imgElement = (
@@ -116,13 +120,13 @@ export function ResilientImage({
   );
 
   if (mediaMeta && !useFallbackSrc) {
+    const resolvedSizes = sizes ?? mediaMeta.sizes;
     return (
       <picture className="contents">
-        <source
-          type="image/webp"
-          srcSet={mediaMeta.webpSrcSet}
-          sizes={sizes ?? mediaMeta.sizes}
-        />
+        {mediaMeta.avifSrcSet && (
+          <source type="image/avif" srcSet={mediaMeta.avifSrcSet} sizes={resolvedSizes} />
+        )}
+        <source type="image/webp" srcSet={mediaMeta.webpSrcSet} sizes={resolvedSizes} />
         {imgElement}
       </picture>
     );

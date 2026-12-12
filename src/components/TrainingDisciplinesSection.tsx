@@ -16,6 +16,7 @@ import {
   SectionReveal,
   StickyHorizontalStage,
   useIntersectionObserver,
+  useIsDesktopViewport,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
@@ -27,6 +28,7 @@ const DISCIPLINE_ACCENTS: Record<string, {text: string; bar: string}> = {
 };
 
 export function TrainingDisciplinesSection() {
+  const isDesktop = useIsDesktopViewport();
   const {ref: sectionRef, isInView: isTrainingNearView} = useIntersectionObserver<HTMLElement>({
     threshold: 0.01,
     rootMargin: '200px 0px',
@@ -68,14 +70,15 @@ export function TrainingDisciplinesSection() {
     <section
       id="training"
       ref={sectionRef}
-      className={`relative bg-[#0E0E11] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip ${
+      className={`section-contain-sticky relative bg-[#0E0E11] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip ${
         isTrainingNearView ? '' : 'offscreen-paused'
       }`}
     >
       <SectionFlowingLines variant="warm" watermark="DISCIPLINES" />
 
       {/* Tablet & Desktop Sticky Left-to-Right Horizontal Scroll Storytelling Stage (md+) */}
-      <div className="hidden md:block relative z-10">
+      {isDesktop ? (
+      <div className="relative z-10">
         <StickyHorizontalStage
           direction="ltr"
           header={sectionHeader}
@@ -227,9 +230,9 @@ export function TrainingDisciplinesSection() {
           })}
         </StickyHorizontalStage>
       </div>
-
-      {/* Mobile Glossy Cinematic Accordion (< md) */}
-      <SectionReveal className="md:hidden relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6">
+      ) : (
+      /* Mobile Glossy Cinematic Accordion (< md) */
+      <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6">
         {sectionHeader}
 
         <ScrollCinemaStage className="mt-8">
@@ -372,6 +375,7 @@ export function TrainingDisciplinesSection() {
           </div>
         </ScrollCinemaStage>
       </SectionReveal>
+      )}
     </section>
   );
 }

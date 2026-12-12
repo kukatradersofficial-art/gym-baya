@@ -3,6 +3,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
+import zlib from 'node:zlib';
 import express, {type Request, type Response} from 'express';
 import {GoogleGenAI, Type} from '@google/genai';
 
@@ -401,6 +402,71 @@ async function createServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.resolve(import.meta.dirname, 'dist');
+    const COMPRESSIBLE_TYPES: Record<string, string> = {
+      '.html': 'text/html; charset=utf-8',
+      '.js': 'application/javascript; charset=utf-8',
+      '.mjs': 'application/javascript; charset=utf-8',
+      '.css': 'text/css; charset=utf-8',
+      '.svg': 'image/svg+xml; charset=utf-8',
+      '.json': 'application/json; charset=utf-8',
+    };
+    const compressedCache = new Map<string, Buffer>();
+
+    app.use((req: Request, res: Response, next) => {
+      if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+      const reqPath = req.path === '/' ? '/index.html' : req.path;
+      const ext = path.extname(reqPath).toLowerCase();
+      const contentType = COMPRESSIBLE_TYPES[ext];
+      if (!contentType) return next();
+
+      const resolved = path.resolve(distDir, '.' + reqPath);
+      if (!resolved.startsWith(distDir) || !fs.existsSync(resolved) || fs.statSync(resolved).isDirectory()) {
+        return next();
+      }
+
+      const acceptEncoding = String(req.headers['accept-encoding'] || '');
+      const encoding = acceptEncoding.includes('br')
+        ? 'br'
+        : acceptEncoding.includes('gzip')
+          ? 'gzip'
+          : 'identity';
+
+      const cacheKey = `${resolved}:${encoding}`;
+      let payload = compressedCache.get(cacheKey);
+      if (!payload) {
+        const raw = fs.readFileSync(resolved);
+        if (encoding === 'br') {
+          payload = zlib.brotliCompressSync(raw, {
+            params: {[zlib.constants.BROTLI_PARAM_QUALITY]: 5},
+          });
+        } else if (encoding === 'gzip') {
+          payload = zlib.gzipSync(raw, {level: 6});
+        } else {
+          payload = raw;
+        }
+        if (compressedCache.size < 120) {
+          compressedCache.set(cacheKey, payload);
+        }
+      }
+
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Vary', 'Accept-Encoding');
+      if (encoding !== 'identity') {
+        res.setHeader('Content-Encoding', encoding);
+      }
+      if (reqPath.startsWith('/assets/') && ext !== '.html') {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
+      }
+      res.setHeader('Content-Length', String(payload.length));
+      if (req.method === 'HEAD') {
+        res.status(200).end();
+      } else {
+        res.status(200).send(payload);
+      }
+    });
+
     app.use(
       express.static(distDir, {
         maxAge: '1h',

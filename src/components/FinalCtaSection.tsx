@@ -10,6 +10,7 @@ import {
   RevealLine,
   ScrollFadeUp,
   SectionFlowingLines,
+  useIntersectionObserver,
 } from './CinematicEffects';
 import {Magnetic} from './Magnetic';
 import {ResilientImage} from './ResilientImage';
@@ -19,8 +20,20 @@ interface FinalCtaSectionProps {
 }
 
 export function FinalCtaSection({onOpenTrialModal}: FinalCtaSectionProps) {
+  const {ref: sectionRef, isInView: isFinalNearView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '200px 0px',
+    once: false,
+    respectReducedMotion: false,
+  });
+
   return (
-    <section className="relative py-16 md:py-22 bg-[#0E0E11] border-b border-white/[0.08] overflow-x-clip">
+    <section
+      ref={sectionRef}
+      className={`section-contain relative py-16 md:py-22 bg-[#0E0E11] border-b border-white/[0.08] overflow-x-clip ${
+        isFinalNearView ? '' : 'offscreen-paused'
+      }`}
+    >
       <SectionFlowingLines variant="warm" watermark="TRAIN FREE" />
       <div className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8">
         <ScrollFadeUp yOffset={36}>

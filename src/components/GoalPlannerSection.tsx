@@ -191,7 +191,7 @@ export function GoalPlannerSection() {
     <section
       id="planner"
       ref={sectionRef}
-      className={`relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+      className={`section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
         isPlannerNearView ? '' : 'offscreen-paused'
       }`}
     >

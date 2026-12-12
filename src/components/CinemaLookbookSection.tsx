@@ -15,10 +15,12 @@ import {
   SectionReveal,
   StickyHorizontalStage,
   useIntersectionObserver,
+  useIsDesktopViewport,
 } from './CinematicEffects';
 import {ResilientImage} from './ResilientImage';
 
 export function CinemaLookbookSection() {
+  const isDesktop = useIsDesktopViewport();
   const {ref: sectionRef, isInView: isLookbookNearView} = useIntersectionObserver<HTMLElement>({
     threshold: 0.01,
     rootMargin: '200px 0px',
@@ -127,14 +129,15 @@ export function CinemaLookbookSection() {
       id="lookbook"
       ref={sectionRef}
       aria-label="MAX FITNESS HIRIYUR Photo Gallery"
-      className={`relative bg-[#0C0C0F] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip ${
+      className={`section-contain-sticky relative bg-[#0C0C0F] py-16 md:py-0 border-b border-white/[0.08] overflow-x-clip ${
         isLookbookNearView ? '' : 'offscreen-paused'
       }`}
     >
       <SectionFlowingLines variant="gold" watermark="LOOKBOOK" />
 
       {/* Tablet & Desktop Sticky Right-to-Left Horizontal Scroll Storytelling Stage (md+) */}
-      <div className="hidden md:block relative z-10">
+      {isDesktop ? (
+      <div className="relative z-10">
         <StickyHorizontalStage
           direction="rtl"
           header={sectionHeader}
@@ -219,9 +222,9 @@ export function CinemaLookbookSection() {
           })}
         </StickyHorizontalStage>
       </div>
-
-      {/* Mobile Touch-Friendly Swipe Cinema Reel (< md) */}
-      <SectionReveal className="md:hidden relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6">
+      ) : (
+      /* Mobile Touch-Friendly Swipe Cinema Reel (< md) */
+      <SectionReveal className="relative z-10 mx-auto max-w-[1360px] px-4 sm:px-6">
         {sectionHeader}
 
         <ScrollCinemaStage className="mt-8">
@@ -263,7 +266,7 @@ export function CinemaLookbookSection() {
                     {!isContain && (
                       <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/20 to-transparent pointer-events-none" />
                     )}
-                    <div className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#0A0A0C]/70 backdrop-blur-md border border-white/15 flex items-center justify-center text-white">
+                    <div className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-[#0A0A0C]/82 border border-white/18 flex items-center justify-center text-white">
                       <Expand className="w-3.5 h-3.5" />
                     </div>
                   </div>
@@ -307,6 +310,7 @@ export function CinemaLookbookSection() {
           </ScrollFadeUp>
         </ScrollCinemaStage>
       </SectionReveal>
+      )}
 
       {/* Glossy Fullscreen Cinema Lightbox with Mobile Drag-to-Swipe */}
       <AnimatePresence>

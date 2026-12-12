@@ -505,7 +505,7 @@ export function MemberSuccessStoriesSection() {
       aria-labelledby="member-stories-heading"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
-      className={`relative bg-[#0C0C0F] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+      className={`section-contain relative bg-[#0C0C0F] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
         isStoriesInView ? '' : 'offscreen-paused'
       }`}
     >

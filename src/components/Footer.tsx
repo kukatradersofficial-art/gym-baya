@@ -27,7 +27,7 @@ export function Footer() {
   return (
     <footer
       ref={footerRef}
-      className={`relative z-10 bg-[#0A0A0C] pt-12 pb-28 md:pb-28 overflow-hidden ${
+      className={`section-contain relative z-10 bg-[#0A0A0C] pt-12 pb-28 md:pb-28 overflow-hidden ${
         isFooterNearView ? '' : 'offscreen-paused'
       }`}
     >

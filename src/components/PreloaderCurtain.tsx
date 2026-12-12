@@ -1,38 +1,31 @@
 import {useEffect, useState} from 'react';
 import {AnimatePresence, motion} from 'motion/react';
+import {getPerformanceTier} from '../lib/performanceTier';
 
+/**
+ * Lightweight, zero-state-churn editorial shutter reveal.
+ * - On low-end/Save-Data/reduced-motion devices ('lite' tier), skips the full-screen opaque cover
+ *   so Hero LCP paints immediately on Frame 1 with zero delay.
+ * - On balanced/high devices, uses pure CSS transform bar + single timer (zero 60fps setState loop).
+ */
 export function PreloaderCurtain() {
-  const [phase, setPhase] = useState<'active' | 'done'>(() => {
-    if (typeof window === 'undefined') return 'done';
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'done' : 'active';
+  const [active, setActive] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
+    return getPerformanceTier() !== 'lite';
   });
-  const [percent, setPercent] = useState(0);
 
   useEffect(() => {
-    if (phase !== 'active') return;
-
-    let rafId = 0;
-    const duration = 360;
-    const start = performance.now();
-
-    const tick = (now: number) => {
-      const p = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - p, 3);
-      setPercent(Math.round(eased * 100));
-      if (p < 1) {
-        rafId = requestAnimationFrame(tick);
-      } else {
-        setPhase('done');
-      }
-    };
-
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, [phase]);
+    if (!active) return;
+    const timer = window.setTimeout(() => {
+      setActive(false);
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [active]);
 
   return (
     <AnimatePresence>
-      {phase === 'active' && (
+      {active && (
         <motion.div
           key="editorial-shutter-preloader"
           className="fixed inset-0 z-[90] pointer-events-none select-none overflow-hidden"
@@ -42,7 +35,7 @@ export function PreloaderCurtain() {
             initial={{y: '0%'}}
             exit={{
               y: '-100%',
-              transition: {duration: 0.45, ease: [0.76, 0, 0.24, 1]},
+              transition: {duration: 0.4, ease: [0.76, 0, 0.24, 1]},
             }}
             className="absolute top-0 inset-x-0 h-1/2 bg-[#0A0A0C] border-b border-white/[0.08]"
           />
@@ -51,7 +44,7 @@ export function PreloaderCurtain() {
             initial={{y: '0%'}}
             exit={{
               y: '100%',
-              transition: {duration: 0.45, ease: [0.76, 0, 0.24, 1]},
+              transition: {duration: 0.4, ease: [0.76, 0, 0.24, 1]},
             }}
             className="absolute bottom-0 inset-x-0 h-1/2 bg-[#0A0A0C] border-t border-white/[0.08]"
           />
@@ -60,7 +53,7 @@ export function PreloaderCurtain() {
             initial={{opacity: 1}}
             exit={{
               opacity: 0,
-              transition: {duration: 0.22, ease: [0.16, 1, 0.3, 1]},
+              transition: {duration: 0.18, ease: [0.16, 1, 0.3, 1]},
             }}
             className="relative z-10 h-full w-full flex flex-col items-center justify-center px-6"
           >
@@ -71,14 +64,17 @@ export function PreloaderCurtain() {
                   <span className="text-white">FITNESS</span>
                   <span className="text-[#E50914]">.</span>
                 </span>
-                <span className="font-mono-tabular text-xl font-medium text-[#A1A1AA]">
-                  {String(percent).padStart(2, '0')}
+                <span className="font-mono-tabular text-xs tracking-[0.18em] uppercase text-[#A1A1AA]">
+                  HIRIYUR
                 </span>
               </div>
 
               <div className="mt-4 h-[2px] w-full bg-white/10 overflow-hidden">
-                <div
-                  style={{transform: `scaleX(${percent / 100})`, transformOrigin: 'left'}}
+                <motion.div
+                  initial={{scaleX: 0.15}}
+                  animate={{scaleX: 1}}
+                  transition={{duration: 0.24, ease: [0.22, 1, 0.36, 1]}}
+                  style={{transformOrigin: 'left'}}
                   className="h-full w-full bg-[#E50914]"
                 />
               </div>

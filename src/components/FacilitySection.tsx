@@ -109,7 +109,7 @@ function MetricCounter({
   sublabel,
 }: MetricCounterProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const isInView = useInView(ref, {amount: 0.15, once: false});
+  const isInView = useInView(ref, {amount: 0.15, once: true});
   const count = useMotionValue(animateCount ? 0 : target);
   const formattedCount = useTransform(count, (latest) => {
     const clamped = Math.min(target, Math.max(0, latest));
@@ -208,7 +208,7 @@ export function FacilitySection() {
     <section
       id="facility"
       ref={sectionRef}
-      className={`relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+      className={`section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
         isSectionNearView ? '' : 'offscreen-paused'
       }`}
     >
@@ -337,14 +337,18 @@ export function FacilitySection() {
 
                     {isActive && (
                       <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/[0.08]">
-                        <motion.div
-                          key={`progress-${item.id}-${paused ? 'p' : 'r'}`}
-                          initial={{scaleX: 0}}
-                          animate={{scaleX: 1}}
-                          transition={{duration: paused ? 0.2 : 4.8, ease: 'linear'}}
-                          style={{transformOrigin: 'left'}}
-                          className="h-full w-full bg-[#E50914]"
-                        />
+                        {isSectionNearView ? (
+                          <motion.div
+                            key={`progress-${item.id}-${paused ? 'p' : 'r'}`}
+                            initial={{scaleX: 0}}
+                            animate={{scaleX: 1}}
+                            transition={{duration: paused ? 0.2 : 4.8, ease: 'linear'}}
+                            style={{transformOrigin: 'left'}}
+                            className="h-full w-full bg-[#E50914]"
+                          />
+                        ) : (
+                          <div className="h-full w-0 bg-[#E50914]" />
+                        )}
                       </div>
                     )}
                   </motion.button>

@@ -3,6 +3,8 @@ import {AnimatePresence, motion} from 'motion/react';
 import {ArrowUpRight, Menu, X} from 'lucide-react';
 import {GYM_INFO, type LiveGymStatus} from '../data/gymData';
 import {BrandLogo} from './BrandLogo';
+import {useIsDesktopViewport} from './CinematicEffects';
+import {subscribeScrollThreshold} from '../lib/scrollEngine';
 import {Magnetic} from './Magnetic';
 
 interface NavbarProps {
@@ -130,16 +132,16 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeHref, setActiveHref] = useState<string>('');
+  const isDesktop = useIsDesktopViewport();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
-    window.addEventListener('scroll', onScroll, {passive: true});
-    return () => window.removeEventListener('scroll', onScroll);
+    return subscribeScrollThreshold(24, setScrolled);
   }, []);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') return;
+    if (!isDesktop || typeof window === 'undefined' || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
     const sectionIds = NAV_LINKS.map((l) => l.href.replace('#', ''));
     const elements = sectionIds
       .map((id) => document.getElementById(id))
@@ -160,14 +162,14 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
 
     elements.forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, []);
+  }, [isDesktop]);
 
   return (
     <motion.header
       initial={{y: -16, opacity: 0}}
       animate={{y: 0, opacity: 1}}
       transition={{duration: 0.55, delay: 0.25, ease: [0.16, 1, 0.3, 1]}}
-      className={`fixed top-0 inset-x-0 z-40 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-40 transition-[background-color,border-color] duration-300 ${
         scrolled || mobileMenuOpen
           ? 'liquid-glass-bar border-b border-white/[0.12]'
           : 'bg-gradient-to-b from-[#0A0A0C]/85 to-transparent border-b border-transparent'

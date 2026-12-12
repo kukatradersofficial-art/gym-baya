@@ -32,13 +32,12 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
   const {
     ref: sectionGridRef,
     isInView: gridInView,
-    enterFrom: gridEnterFrom,
   } = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.06,
     rootMargin: '0px 0px -6% 0px',
-    once: false,
+    once: true,
   });
-  const cardHiddenY = gridEnterFrom === 'top' ? -18 : 18;
+  const cardHiddenY = 18;
 
   const handleCopyAddress = useCallback(async () => {
     try {
@@ -66,14 +65,18 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
     <section
       id="location"
       ref={sectionRef}
-      className={`relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+      className={`section-contain relative bg-[#0A0A0C] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
         isLocationNearView ? '' : 'offscreen-paused'
       }`}
     >
       <SectionFlowingLines variant="cool" watermark="HIRIYUR" />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 right-[-10%] w-[420px] h-[420px] rounded-full bg-[#38BDF8]/[0.06] blur-[120px]"
+        style={{
+          background:
+            'radial-gradient(circle, rgba(56, 189, 248, 0.085) 0%, rgba(56, 189, 248, 0.03) 42%, transparent 72%)',
+        }}
+        className="pointer-events-none absolute -top-32 right-[-12%] w-[560px] h-[560px] rounded-full"
       />
 
       <SectionReveal className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 relative z-10">

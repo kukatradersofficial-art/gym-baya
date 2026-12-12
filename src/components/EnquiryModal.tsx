@@ -78,10 +78,14 @@ export function EnquiryModal({tier, onClose}: EnquiryModalProps) {
               className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#E50914] to-transparent opacity-90"
             />
 
-            {/* Subtle top ambient red radial aura */}
+            {/* Subtle top ambient red radial aura (pre-feathered gradient, zero CSS filter blur cost) */}
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-44 rounded-full bg-[#E50914]/[0.16] blur-3xl"
+              style={{
+                background:
+                  'radial-gradient(56% 56% at 50% 42%, rgba(229, 9, 20, 0.24) 0%, rgba(229, 9, 20, 0.07) 48%, transparent 76%)',
+              }}
+              className="pointer-events-none absolute -top-28 left-1/2 -translate-x-1/2 w-[380px] h-[240px] rounded-full"
             />
 
             {/* Header: MAX FITNESS Wordmark + Smooth Close Button */}
@@ -142,7 +146,11 @@ export function EnquiryModal({tier, onClose}: EnquiryModalProps) {
               <div className="relative w-full">
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute -inset-1 rounded-full bg-[#E50914]/35 blur-lg opacity-75 transition-opacity duration-300"
+                  style={{
+                    background:
+                      'radial-gradient(62% 72% at 50% 50%, rgba(229, 9, 20, 0.34) 0%, rgba(229, 9, 20, 0.1) 52%, transparent 78%)',
+                  }}
+                  className="pointer-events-none absolute -inset-4 rounded-full opacity-85 transition-opacity duration-300"
                 />
                 <motion.a
                   href={whatsappHref}

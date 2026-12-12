@@ -16,6 +16,7 @@ export const GYM_INFO = {
 } as const;
 
 export interface OptimizedImageMeta {
+  avifSrcSet: string;
   webpSrcSet: string;
   sizes: string;
   width: number;
@@ -36,64 +37,79 @@ export const ASSETS = {
 
 export const IMAGE_MEDIA_REGISTRY: Record<string, OptimizedImageMeta> = {
   [ASSETS.ownerPortraitMain]: {
+    avifSrcSet:
+      '/assets/optimized/owner-main-320.avif 320w, /assets/optimized/owner-main-480.avif 480w, /assets/optimized/owner-main-640.avif 640w, /assets/optimized/owner-main-800.avif 800w',
     webpSrcSet:
-      '/assets/optimized/owner-main-360.webp 360w, /assets/optimized/owner-main-640.webp 640w, /assets/optimized/owner-main-800.webp 800w',
-    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 62vw, 40vw',
+      '/assets/optimized/owner-main-320.webp 320w, /assets/optimized/owner-main-480.webp 480w, /assets/optimized/owner-main-640.webp 640w, /assets/optimized/owner-main-800.webp 800w',
+    sizes: '(max-width: 640px) 84vw, (max-width: 1024px) 58vw, 38vw',
     width: 800,
     height: 1067,
     originalFallback: '/assets/aistudio/Gemini_Generated_Image_8b54lb8b54lb8b54_0f4284cc.png',
   },
   [ASSETS.ownerPortraitFlex]: {
+    avifSrcSet:
+      '/assets/optimized/owner-flex-320.avif 320w, /assets/optimized/owner-flex-480.avif 480w, /assets/optimized/owner-flex-640.avif 640w, /assets/optimized/owner-flex-800.avif 800w',
     webpSrcSet:
-      '/assets/optimized/owner-flex-360.webp 360w, /assets/optimized/owner-flex-640.webp 640w, /assets/optimized/owner-flex-800.webp 800w',
-    sizes: '(max-width: 640px) 84vw, (max-width: 1024px) 56vw, 38vw',
+      '/assets/optimized/owner-flex-320.webp 320w, /assets/optimized/owner-flex-480.webp 480w, /assets/optimized/owner-flex-640.webp 640w, /assets/optimized/owner-flex-800.webp 800w',
+    sizes: '(max-width: 640px) 82vw, (max-width: 1024px) 52vw, 36vw',
     width: 800,
     height: 1067,
     originalFallback: '/assets/aistudio/Gemini_Generated_Image_7jl5g37jl5g37jl5_9f522a59.png',
   },
   [ASSETS.strengthFloor]: {
+    avifSrcSet:
+      '/assets/optimized/strength-floor-360.avif 360w, /assets/optimized/strength-floor-480.avif 480w, /assets/optimized/strength-floor-768.avif 768w, /assets/optimized/strength-floor-1080.avif 1080w',
     webpSrcSet:
-      '/assets/optimized/strength-floor-480.webp 480w, /assets/optimized/strength-floor-768.webp 768w, /assets/optimized/strength-floor-1080.webp 1080w',
-    sizes: '(max-width: 640px) 96vw, (max-width: 1024px) 80vw, 56vw',
+      '/assets/optimized/strength-floor-360.webp 360w, /assets/optimized/strength-floor-480.webp 480w, /assets/optimized/strength-floor-768.webp 768w, /assets/optimized/strength-floor-1080.webp 1080w',
+    sizes: '(max-width: 640px) 92vw, (max-width: 1024px) 76vw, 54vw',
     width: 1080,
     height: 1440,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.08_PM__1__df1f20eb.jpeg',
   },
   [ASSETS.cardioTreadmills]: {
+    avifSrcSet:
+      '/assets/optimized/cardio-treadmills-360.avif 360w, /assets/optimized/cardio-treadmills-480.avif 480w, /assets/optimized/cardio-treadmills-768.avif 768w, /assets/optimized/cardio-treadmills-1024.avif 1024w',
     webpSrcSet:
-      '/assets/optimized/cardio-treadmills-480.webp 480w, /assets/optimized/cardio-treadmills-768.webp 768w, /assets/optimized/cardio-treadmills-1024.webp 1024w',
-    sizes: '(max-width: 640px) 90vw, (max-width: 1024px) 72vw, 52vw',
+      '/assets/optimized/cardio-treadmills-360.webp 360w, /assets/optimized/cardio-treadmills-480.webp 480w, /assets/optimized/cardio-treadmills-768.webp 768w, /assets/optimized/cardio-treadmills-1024.webp 1024w',
+    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 70vw, 50vw',
     width: 1024,
     height: 1365,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.07_PM_970f5622.jpeg',
   },
   [ASSETS.spinBikes]: {
+    avifSrcSet:
+      '/assets/optimized/spin-bikes-320.avif 320w, /assets/optimized/spin-bikes-480.avif 480w, /assets/optimized/spin-bikes-640.avif 640w, /assets/optimized/spin-bikes-800.avif 800w',
     webpSrcSet:
-      '/assets/optimized/spin-bikes-360.webp 360w, /assets/optimized/spin-bikes-640.webp 640w, /assets/optimized/spin-bikes-800.webp 800w',
-    sizes: '(max-width: 640px) 84vw, (max-width: 1024px) 56vw, 38vw',
+      '/assets/optimized/spin-bikes-320.webp 320w, /assets/optimized/spin-bikes-480.webp 480w, /assets/optimized/spin-bikes-640.webp 640w, /assets/optimized/spin-bikes-800.webp 800w',
+    sizes: '(max-width: 640px) 82vw, (max-width: 1024px) 54vw, 36vw',
     width: 800,
     height: 1067,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_7.51.12_PM_cbb8a911.jpeg',
   },
   [ASSETS.brandBanner]: {
+    avifSrcSet:
+      '/assets/optimized/brand-banner-360.avif 360w, /assets/optimized/brand-banner-480.avif 480w, /assets/optimized/brand-banner-960.avif 960w',
     webpSrcSet:
-      '/assets/optimized/brand-banner-480.webp 480w, /assets/optimized/brand-banner-960.webp 960w',
-    sizes: '(max-width: 640px) 90vw, (max-width: 1024px) 76vw, 54vw',
+      '/assets/optimized/brand-banner-360.webp 360w, /assets/optimized/brand-banner-480.webp 480w, /assets/optimized/brand-banner-960.webp 960w',
+    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 72vw, 52vw',
     width: 960,
     height: 611,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.46_PM__1__8f71b1b4.jpeg',
   },
   [ASSETS.brandLogoEmblem]: {
-    webpSrcSet: '/assets/optimized/brand-logo-160.webp 128w',
-    sizes: '48px',
+    avifSrcSet: '/assets/optimized/brand-logo-80.avif 80w, /assets/optimized/brand-logo-128.avif 128w',
+    webpSrcSet: '/assets/optimized/brand-logo-80.webp 80w, /assets/optimized/brand-logo-160.webp 128w',
+    sizes: '44px',
     width: 128,
     height: 128,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.46_PM_ee81f806.jpeg',
   },
   [ASSETS.servicesBanner]: {
+    avifSrcSet:
+      '/assets/optimized/services-banner-360.avif 360w, /assets/optimized/services-banner-480.avif 480w, /assets/optimized/services-banner-960.avif 960w',
     webpSrcSet:
-      '/assets/optimized/services-banner-480.webp 480w, /assets/optimized/services-banner-960.webp 960w',
-    sizes: '(max-width: 640px) 90vw, (max-width: 1024px) 76vw, 54vw',
+      '/assets/optimized/services-banner-360.webp 360w, /assets/optimized/services-banner-480.webp 480w, /assets/optimized/services-banner-960.webp 960w',
+    sizes: '(max-width: 640px) 88vw, (max-width: 1024px) 72vw, 52vw',
     width: 960,
     height: 297,
     originalFallback: '/assets/aistudio/WhatsApp_Image_2026-12-09_at_12.12.47_PM_dcc0c113.jpeg',

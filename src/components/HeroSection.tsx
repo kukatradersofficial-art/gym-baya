@@ -1,12 +1,13 @@
-import {useEffect, useRef, useState} from 'react';
-import {motion, useScroll, useSpring, useTransform} from 'motion/react';
+import {motion, useTransform} from 'motion/react';
 import {ArrowDownRight, ArrowUpRight, ChevronDown} from 'lucide-react';
 import {ASSETS, GYM_INFO, type LiveGymStatus} from '../data/gymData';
 import {
   SCROLL_SPRING_HERO,
   SectionFlowingLines,
   useCanHoverPointer,
+  useIntersectionObserver,
 } from './CinematicEffects';
+import {useTrackedScrollProgress} from '../lib/scrollEngine';
 import {Magnetic} from './Magnetic';
 import {ResilientImage} from './ResilientImage';
 
@@ -35,29 +36,19 @@ const TICKER_ROW_2 = [
 ];
 
 export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
   const canHoverPointer = useCanHoverPointer();
-  const [isHeroInView, setIsHeroInView] = useState(true);
-
-  useEffect(() => {
-    const node = sectionRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry) setIsHeroInView(entry.isIntersecting);
-      },
-      {threshold: 0.01, rootMargin: '120px 0px'}
-    );
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  const {scrollYProgress} = useScroll({
-    target: sectionRef,
-    offset: ['start start', 'end start'],
+  const {ref: sectionRef, isInView: isHeroInView} = useIntersectionObserver<HTMLElement>({
+    threshold: 0.01,
+    rootMargin: '120px 0px',
+    once: false,
+    respectReducedMotion: false,
   });
-  const smoothScroll = useSpring(scrollYProgress, SCROLL_SPRING_HERO);
+
+  const {smoothProgress: smoothScroll} = useTrackedScrollProgress(
+    sectionRef,
+    'hero',
+    SCROLL_SPRING_HERO
+  );
 
   const wordScale = canHoverPointer ? 1 : 0.65;
 
@@ -154,7 +145,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
     <section
       id="top"
       ref={sectionRef}
-      className={`relative min-h-[96svh] flex flex-col justify-between overflow-x-clip bg-[#0A0A0C] ${
+      className={`section-contain-sticky relative min-h-[96svh] flex flex-col justify-between overflow-x-clip bg-[#0A0A0C] ${
         isHeroInView ? '' : 'offscreen-paused'
       }`}
     >
@@ -172,9 +163,9 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
           <ResilientImage
             src={ASSETS.strengthFloor}
             alt="MAX FITNESS HIRIYUR strength training floor on Sri Shyla Road"
-            loading="eager"
-            sizes="100vw"
-            fetchPriority="high"
+            loading="lazy"
+            sizes="(max-width: 640px) 55vw, 100vw"
+            fetchPriority="low"
             className="w-full h-full object-cover object-center animate-cinema-pan opacity-35"
           />
         </motion.div>
@@ -191,11 +182,10 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
           {/* Left 7 Columns: Kinetic Editorial Typography */}
           <motion.div
             style={{opacity: copyOpacity}}
-            className="lg:col-span-7 will-change-transform"
+            className="lg:col-span-7"
           >
             <motion.div
               style={{y: kickerRunY}}
-              className="will-change-transform"
             >
               <motion.div
                 initial={{opacity: 0, y: 14, clipPath: 'inset(0% 0% 100% 0%)'}}
@@ -226,9 +216,9 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 <span className="inline-flex flex-wrap gap-x-[0.26em] animate-text-float">
                   <span className="inline-block overflow-hidden pb-1">
                     <motion.span
-                      initial={{y: '112%', opacity: 0, scale: 0.97}}
-                      animate={{y: '0%', opacity: 1, scale: 1}}
-                      transition={{duration: 1.18, delay: 0.3, ease: HERO_CINEMA_EASE}}
+                      initial={{y: '22%', scale: 0.985}}
+                      animate={{y: '0%', scale: 1}}
+                      transition={{duration: 0.72, delay: 0.02, ease: HERO_CINEMA_EASE}}
                       style={{transformOrigin: 'left bottom'}}
                       className="inline-block text-[#E50914]"
                     >
@@ -237,9 +227,9 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   </span>
                   <span className="inline-block overflow-hidden pb-1">
                     <motion.span
-                      initial={{y: '112%', opacity: 0, scale: 0.97}}
-                      animate={{y: '0%', opacity: 1, scale: 1}}
-                      transition={{duration: 1.18, delay: 0.39, ease: HERO_CINEMA_EASE}}
+                      initial={{y: '22%', scale: 0.985}}
+                      animate={{y: '0%', scale: 1}}
+                      transition={{duration: 0.72, delay: 0.07, ease: HERO_CINEMA_EASE}}
                       style={{transformOrigin: 'left bottom'}}
                       className="inline-block text-white"
                     >
@@ -255,9 +245,9 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 <span className="inline-flex flex-wrap gap-x-[0.26em] animate-text-float-rev">
                   <span className="inline-block overflow-hidden pb-1">
                     <motion.span
-                      initial={{y: '112%', opacity: 0, scale: 0.97}}
-                      animate={{y: '0%', opacity: 1, scale: 1}}
-                      transition={{duration: 1.18, delay: 0.49, ease: HERO_CINEMA_EASE}}
+                      initial={{y: '24%', scale: 0.985}}
+                      animate={{y: '0%', scale: 1}}
+                      transition={{duration: 0.74, delay: 0.12, ease: HERO_CINEMA_EASE}}
                       style={{transformOrigin: 'left bottom'}}
                       className="inline-block"
                     >
@@ -266,9 +256,9 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   </span>
                   <span className="inline-block overflow-hidden pb-1">
                     <motion.span
-                      initial={{y: '112%', opacity: 0, scale: 0.97}}
-                      animate={{y: '0%', opacity: 1, scale: 1}}
-                      transition={{duration: 1.18, delay: 0.57, ease: HERO_CINEMA_EASE}}
+                      initial={{y: '24%', scale: 0.985}}
+                      animate={{y: '0%', scale: 1}}
+                      transition={{duration: 0.74, delay: 0.17, ease: HERO_CINEMA_EASE}}
                       style={{transformOrigin: 'left bottom'}}
                       className="inline-block"
                     >
@@ -277,9 +267,9 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   </span>
                   <span className="inline-block overflow-hidden pb-1">
                     <motion.span
-                      initial={{y: '112%', opacity: 0, scale: 0.97}}
-                      animate={{y: '0%', opacity: 1, scale: 1}}
-                      transition={{duration: 1.18, delay: 0.65, ease: HERO_CINEMA_EASE}}
+                      initial={{y: '24%', scale: 0.985}}
+                      animate={{y: '0%', scale: 1}}
+                      transition={{duration: 0.74, delay: 0.22, ease: HERO_CINEMA_EASE}}
                       style={{transformOrigin: 'left bottom'}}
                       className="inline-block text-[#E50914]"
                     >
@@ -292,12 +282,11 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
 
             <motion.div
               style={{y: subtitleRunY, opacity: subtitleOpacity}}
-              className="will-change-transform"
             >
               <motion.p
-                initial={{opacity: 0, y: 20, clipPath: 'inset(0% 0% 24% 0%)'}}
-                animate={{opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)'}}
-                transition={{duration: 1.05, delay: 0.72, ease: HERO_CINEMA_EASE}}
+                initial={{y: 12}}
+                animate={{y: 0}}
+                transition={{duration: 0.68, delay: 0.14, ease: HERO_CINEMA_EASE}}
                 className="animate-text-float-rev mt-5 max-w-xl text-base sm:text-lg leading-[1.68] text-[#D4D4D8]"
               >
                 {GYM_INFO.tagline} Dedicated weights, cardio stations, guided coaching with Coach{' '}
@@ -308,7 +297,6 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             {/* Action Row (Subtle Magnetic on PC + Soft Tap on Mobile) */}
             <motion.div
               style={{y: ctaRunY}}
-              className="will-change-transform"
             >
               <motion.div
                 initial={{opacity: 0, y: 18, scale: 0.985}}
@@ -348,7 +336,6 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             {/* Live IST Status Strip with Flowing Shimmer Hairline */}
             <motion.div
               style={{y: statusRunY}}
-              className="will-change-transform"
             >
               <motion.div
                 initial={{opacity: 0, y: 12}}
@@ -397,30 +384,24 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             className="lg:col-span-5 will-change-transform"
           >
             <div className="relative group">
-              {/* Soft ambient warm-edge glow behind owner frame */}
+              {/* Pre-feathered warm-edge radial glow behind owner frame (zero CSS filter blur cost) */}
               <motion.div
                 aria-hidden="true"
                 initial={{opacity: 0, scale: 0.95}}
-                animate={{opacity: 1, scale: 1}}
+                animate={{opacity: 0.85, scale: 1}}
                 transition={{duration: 1.25, delay: 0.35, ease: [0.22, 1, 0.36, 1]}}
-                className="pointer-events-none absolute -inset-2 rounded-[22px] bg-gradient-to-tr from-[#E50914]/28 via-transparent to-[#B80710]/20 blur-2xl opacity-75 transition-opacity duration-700 group-hover:opacity-100"
+                style={{
+                  background:
+                    'radial-gradient(66% 64% at 28% 72%, rgba(229, 9, 20, 0.3) 0%, rgba(184, 7, 16, 0.14) 44%, transparent 74%), radial-gradient(58% 54% at 78% 24%, rgba(184, 7, 16, 0.22) 0%, transparent 72%)',
+                }}
+                className="pointer-events-none absolute -inset-7 rounded-[32px] transition-opacity duration-700 group-hover:opacity-100"
               />
 
               <motion.div
-                initial={{
-                  clipPath: 'inset(8% 0% 0% 0% round 16px)',
-                  opacity: 0,
-                  y: 16,
-                }}
-                animate={{
-                  clipPath: 'inset(0% 0% 0% 0% round 16px)',
-                  opacity: 1,
-                  y: 0,
-                }}
+                initial={{y: 12}}
+                animate={{y: 0}}
                 whileHover={{y: -3}}
                 transition={{
-                  clipPath: {duration: 1.05, delay: 0.28, ease: [0.22, 1, 0.36, 1]},
-                  opacity: {duration: 0.9, delay: 0.24, ease: [0.22, 1, 0.36, 1]},
                   y: {type: 'spring', stiffness: 200, damping: 24},
                 }}
                 className="liquid-glass-sheen relative rounded-2xl overflow-hidden border border-white/[0.16] group-hover:border-[#E50914]/65 bg-[#121215] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)] group-hover:shadow-[0_28px_72px_-16px_rgba(229,9,20,0.36)] transition-[border-color,box-shadow] duration-500"
@@ -428,18 +409,19 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 <div className="relative aspect-[4/4.6] overflow-hidden">
                   <motion.div
                     style={{y: portraitImgY, scale: portraitImgScale}}
-                    className="w-full h-full will-change-transform"
+                    className="w-full h-full"
                   >
                     <motion.div
-                      initial={{scale: 1.05}}
+                      initial={{scale: 1.03}}
                       animate={{scale: 1}}
-                      transition={{duration: 1.2, delay: 0.28, ease: [0.22, 1, 0.36, 1]}}
-                      className="w-full h-full will-change-transform"
+                      transition={{duration: 0.85, ease: [0.22, 1, 0.36, 1]}}
+                      className="w-full h-full"
                     >
                       <ResilientImage
                         src={ASSETS.ownerPortraitMain}
                         alt="Coach Jeeva, founder and head trainer at MAX FITNESS HIRIYUR"
                         loading="eager"
+                        fetchPriority="high"
                         className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
                       />
                     </motion.div>
@@ -469,7 +451,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   >
                     <motion.p
                       style={{y: ownerCaptionTopY}}
-                      className="font-mono-tabular text-xs font-semibold will-change-transform"
+                      className="font-mono-tabular text-xs font-semibold"
                     >
                       <span className="text-[#A1A1AA]">COACH {GYM_INFO.coachName.toUpperCase()} ·</span>{' '}
                       <span className="text-[#E50914]">MAX</span>{' '}
@@ -478,13 +460,13 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                     </motion.p>
                     <motion.p
                       style={{y: ownerCaptionMidY}}
-                      className="mt-1 font-display text-lg sm:text-2xl font-semibold tracking-tight text-white will-change-transform"
+                      className="mt-1 font-display text-lg sm:text-2xl font-semibold tracking-tight text-white"
                     >
                       Strength, Cardio &amp; Diet Coaching.
                     </motion.p>
                     <motion.p
                       style={{y: ownerCaptionBotY}}
-                      className="mt-1 font-mono-tabular text-xs text-[#D4D4D8] will-change-transform"
+                      className="mt-1 font-mono-tabular text-xs text-[#D4D4D8]"
                     >
                       Sri Shyla Road · Near Jain Temple Road
                     </motion.p>
@@ -520,27 +502,10 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             />
             <span aria-hidden="true" className="flex flex-col items-center -space-y-2.5">
               {[0, 1, 2].map((arrowIdx) => (
-                <motion.span
+                <span
                   key={arrowIdx}
-                  animate={
-                    isHeroInView
-                      ? {
-                          opacity: [0.2, 1, 0.2],
-                          y: [0, 4, 0],
-                        }
-                      : {opacity: arrowIdx === 2 ? 0.95 : 0.45, y: 0}
-                  }
-                  transition={
-                    isHeroInView
-                      ? {
-                          duration: 1.65,
-                          delay: arrowIdx * 0.22,
-                          repeat: Infinity,
-                          ease: 'easeInOut',
-                        }
-                      : {duration: 0.2}
-                  }
-                  className="inline-flex will-change-transform"
+                  style={{animationDelay: `${arrowIdx * 0.22}s`}}
+                  className="inline-flex animate-chevron-cascade"
                 >
                   <ChevronDown
                     className={`w-4 h-4 ${
@@ -552,7 +517,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                     }`}
                     strokeWidth={2}
                   />
-                </motion.span>
+                </span>
               ))}
             </span>
           </motion.a>
@@ -562,7 +527,6 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
           <div className="py-3 border-b border-white/[0.06]">
             <motion.div
               style={{x: marqueeRow1X}}
-              className="will-change-transform"
             >
               <div className="animate-marquee-left">
                 {[0, 1].map((dup) => (
@@ -595,7 +559,6 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
           <div className="py-2 bg-[#0A0A0C]">
             <motion.div
               style={{x: marqueeRow2X}}
-              className="will-change-transform"
             >
               <div className="animate-marquee-right">
                 {[0, 1].map((dup) => (

@@ -1,21 +1,33 @@
-import React, {createContext, useContext, useEffect, useMemo, useRef, useState} from 'react';
+import React, {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {createPortal} from 'react-dom';
 import {
   AnimatePresence,
   motion,
   useMotionValue,
-  useScroll,
   useSpring,
   useTransform,
-  useVelocity,
   type MotionValue,
   type Variants,
 } from 'motion/react';
+import {
+  globalSmoothProgress,
+  globalSmoothVelocity,
+  useTrackedScrollProgress,
+} from '../lib/scrollEngine';
+import {usePerformanceTier} from '../lib/performanceTier';
 
 export const STAGGER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export const STAGGER_VIEWPORT = {
-  once: false,
+  once: true,
   amount: 'some',
   margin: '0px 0px -8% 0px',
 } as const;
@@ -65,32 +77,69 @@ export const SCROLL_SPRING_WORD = {
 } as const;
 
 /**
+ * Singleton media-query store factory so 100+ components share ONE native matchMedia listener
+ * instead of registering hundreds of duplicate change listeners on mount.
+ */
+function createMediaQueryStore(query: string, serverFallback = false) {
+  let mql: MediaQueryList | null = null;
+  const listeners = new Set<() => void>();
+
+  const getMql = () => {
+    if (typeof window === 'undefined') return null;
+    if (!mql) {
+      mql = window.matchMedia(query);
+    }
+    return mql;
+  };
+
+  const handleChange = () => {
+    listeners.forEach((cb) => cb());
+  };
+
+  return {
+    subscribe(callback: () => void) {
+      const media = getMql();
+      if (!media) return () => {};
+      if (listeners.size === 0) {
+        media.addEventListener('change', handleChange);
+      }
+      listeners.add(callback);
+      return () => {
+        listeners.delete(callback);
+        if (listeners.size === 0) {
+          media.removeEventListener('change', handleChange);
+        }
+      };
+    },
+    getSnapshot() {
+      return getMql()?.matches ?? serverFallback;
+    },
+    getServerSnapshot() {
+      return serverFallback;
+    },
+  };
+}
+
+const finePointerStore = createMediaQueryStore('(hover: hover) and (pointer: fine)', false);
+const reducedMotionStore = createMediaQueryStore('(prefers-reduced-motion: reduce)', false);
+const desktopViewportStore = createMediaQueryStore('(min-width: 768px)', true);
+
+/**
  * Detects fine-pointer hover capability (desktop mouse / trackpad at ANY viewport width,
  * including narrow split-screen windows) when reduced motion is not requested.
  */
 export function useCanHoverPointer(): boolean {
-  const [canHover, setCanHover] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return (
-      window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-      !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    );
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const evaluate = () => setCanHover(finePointer.matches && !reducedMotion.matches);
-    finePointer.addEventListener('change', evaluate);
-    reducedMotion.addEventListener('change', evaluate);
-    return () => {
-      finePointer.removeEventListener('change', evaluate);
-      reducedMotion.removeEventListener('change', evaluate);
-    };
-  }, []);
-
-  return canHover;
+  const finePointer = useSyncExternalStore(
+    finePointerStore.subscribe,
+    finePointerStore.getSnapshot,
+    finePointerStore.getServerSnapshot
+  );
+  const reducedMotion = useSyncExternalStore(
+    reducedMotionStore.subscribe,
+    reducedMotionStore.getSnapshot,
+    reducedMotionStore.getServerSnapshot
+  );
+  return finePointer && !reducedMotion;
 }
 
 /**
@@ -99,23 +148,26 @@ export function useCanHoverPointer(): boolean {
 export const useCanRunDesktopMotion = useCanHoverPointer;
 
 /**
- * Tracks user's prefers-reduced-motion accessibility preference.
+ * Tracks user's prefers-reduced-motion accessibility preference via shared singleton listener.
  */
 export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return false;
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  });
+  return useSyncExternalStore(
+    reducedMotionStore.subscribe,
+    reducedMotionStore.getSnapshot,
+    reducedMotionStore.getServerSnapshot
+  );
+}
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const evaluate = () => setReduced(mq.matches);
-    mq.addEventListener('change', evaluate);
-    return () => mq.removeEventListener('change', evaluate);
-  }, []);
-
-  return reduced;
+/**
+ * Tracks md+ (>= 768px) viewport breakpoint via shared singleton listener so desktop-only
+ * sticky horizontal stages and mobile-only reels don't both mount simultaneously.
+ */
+export function useIsDesktopViewport(): boolean {
+  return useSyncExternalStore(
+    desktopViewportStore.subscribe,
+    desktopViewportStore.getSnapshot,
+    desktopViewportStore.getServerSnapshot
+  );
 }
 
 /**
@@ -204,35 +256,14 @@ const ScrollSurfContext = createContext<ScrollSurfContextValue | null>(null);
  * - driftVelocity: slow atmospheric far-plane typographic trail
  */
 export function ScrollSurfProvider({children}: {children: React.ReactNode}) {
-  const {scrollY} = useScroll();
-  const rawVelocity = useVelocity(scrollY);
-  // Clamp extreme wheel/trackpad velocity spikes before spring filtering so rapid scrolling stays silky
-  const clampedVelocity = useTransform(rawVelocity, [-2400, 2400], [-2400, 2400], {clamp: true});
-  const smoothVelocity = useSpring(clampedVelocity, {
-    stiffness: 160,
-    damping: 32,
-    mass: 0.55,
-    restDelta: 0.5,
-    restSpeed: 0.5,
-  });
-  const buoyancyVelocity = useSpring(clampedVelocity, {
-    stiffness: 115,
-    damping: 28,
-    mass: 0.65,
-    restDelta: 0.5,
-    restSpeed: 0.5,
-  });
-  const driftVelocity = useSpring(clampedVelocity, {
-    stiffness: 85,
-    damping: 25,
-    mass: 0.78,
-    restDelta: 0.5,
-    restSpeed: 0.5,
-  });
-
+  // Driven directly by the single zero-reflow scrollEngine rAF loop (zero extra scroll listeners or springs)
   const value = useMemo(
-    () => ({smoothVelocity, buoyancyVelocity, driftVelocity}),
-    [smoothVelocity, buoyancyVelocity, driftVelocity]
+    () => ({
+      smoothVelocity: globalSmoothVelocity,
+      buoyancyVelocity: globalSmoothVelocity,
+      driftVelocity: globalSmoothVelocity,
+    }),
+    []
   );
 
   return <ScrollSurfContext.Provider value={value}>{children}</ScrollSurfContext.Provider>;
@@ -246,9 +277,57 @@ export function useScrollSurf(): ScrollSurfContextValue {
 }
 
 /**
+ * Pooled IntersectionObserver registry keyed by (threshold, rootMargin) so dozens of scroll-reveal
+ * wrappers share ~4 native observers instead of creating 60+ independent browser observers.
+ */
+type ObserverCallback = (entry: IntersectionObserverEntry) => void;
+interface PooledObserverEntry {
+  observer: IntersectionObserver;
+  callbacks: Map<Element, ObserverCallback>;
+}
+const INTERSECTION_OBSERVER_POOL = new Map<string, PooledObserverEntry>();
+
+function observeElementPooled(
+  element: Element,
+  threshold: number,
+  rootMargin: string,
+  callback: ObserverCallback
+): () => void {
+  const key = `${threshold}|${rootMargin}`;
+  let entry = INTERSECTION_OBSERVER_POOL.get(key);
+  if (!entry) {
+    const callbacks = new Map<Element, ObserverCallback>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (let i = 0; i < entries.length; i++) {
+          const ioEntry = entries[i];
+          const cb = callbacks.get(ioEntry.target);
+          if (cb) cb(ioEntry);
+        }
+      },
+      {threshold, rootMargin}
+    );
+    entry = {observer, callbacks};
+    INTERSECTION_OBSERVER_POOL.set(key, entry);
+  }
+  entry.callbacks.set(element, callback);
+  entry.observer.observe(element);
+
+  return () => {
+    const poolEntry = INTERSECTION_OBSERVER_POOL.get(key);
+    if (!poolEntry) return;
+    poolEntry.callbacks.delete(element);
+    poolEntry.observer.unobserve(element);
+    if (poolEntry.callbacks.size === 0) {
+      poolEntry.observer.disconnect();
+      INTERSECTION_OBSERVER_POOL.delete(key);
+    }
+  };
+}
+
+/**
  * Custom IntersectionObserver hook for reliable, flicker-free bidirectional scroll reveals on PC & Mobile.
- * Tracks `enterFrom` ('bottom' when scrolling down, 'top' when scrolling up) so elements glide in
- * naturally along your scroll momentum in BOTH directions without edge flicker.
+ * Uses pooled native observers and ref-guarded state updates to eliminate redundant mid-scroll re-renders.
  */
 export function useIntersectionObserver<T extends Element = HTMLDivElement>({
   threshold = 0.08,
@@ -258,14 +337,14 @@ export function useIntersectionObserver<T extends Element = HTMLDivElement>({
 }: UseIntersectionObserverOptions = {}) {
   const ref = useRef<T>(null);
   const triggeredOnceRef = useRef(false);
+  const enterFromRef = useRef<'bottom' | 'top'>('bottom');
   const [enterFrom, setEnterFrom] = useState<'bottom' | 'top'>('bottom');
-  const [isInView, setIsInView] = useState<boolean>(() => {
-    if (typeof window === 'undefined') return true;
-    if (respectReducedMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return true;
-    }
-    return typeof IntersectionObserver === 'undefined';
-  });
+  const initialInView =
+    typeof window === 'undefined' ||
+    (respectReducedMotion && reducedMotionStore.getSnapshot()) ||
+    typeof IntersectionObserver === 'undefined';
+  const isInViewRef = useRef<boolean>(initialInView);
+  const [isInView, setIsInView] = useState<boolean>(initialInView);
 
   useEffect(() => {
     const node = ref.current;
@@ -273,41 +352,56 @@ export function useIntersectionObserver<T extends Element = HTMLDivElement>({
 
     if (
       typeof window === 'undefined' ||
-      (respectReducedMotion && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ||
+      (respectReducedMotion && reducedMotionStore.getSnapshot()) ||
       typeof IntersectionObserver === 'undefined'
     ) {
       triggeredOnceRef.current = true;
-      setIsInView(true);
+      if (!isInViewRef.current) {
+        isInViewRef.current = true;
+        setIsInView(true);
+      }
       return;
     }
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (!entry) return;
-        if (entry.isIntersecting) {
-          triggeredOnceRef.current = true;
+    let unobserve: (() => void) | null = null;
+    unobserve = observeElementPooled(node, threshold, rootMargin, (entry) => {
+      if (entry.isIntersecting) {
+        triggeredOnceRef.current = true;
+        if (!isInViewRef.current) {
+          isInViewRef.current = true;
           setIsInView(true);
-          if (once) {
-            observer.disconnect();
-          }
-        } else if (!once) {
-          // Only reset when completely outside viewport bounds and record exit edge for directional replay
-          const rect = entry.boundingClientRect;
-          if (rect.bottom < -24) {
+        }
+        if (once && unobserve) {
+          unobserve();
+          unobserve = null;
+        }
+      } else if (!once) {
+        const rect = entry.boundingClientRect;
+        if (rect.bottom < -24) {
+          if (enterFromRef.current !== 'top') {
+            enterFromRef.current = 'top';
             setEnterFrom('top');
+          }
+          if (isInViewRef.current) {
+            isInViewRef.current = false;
             setIsInView(false);
-          } else if (rect.top > window.innerHeight + 24) {
+          }
+        } else if (rect.top > window.innerHeight + 24) {
+          if (enterFromRef.current !== 'bottom') {
+            enterFromRef.current = 'bottom';
             setEnterFrom('bottom');
+          }
+          if (isInViewRef.current) {
+            isInViewRef.current = false;
             setIsInView(false);
           }
         }
-      },
-      {threshold, rootMargin}
-    );
+      }
+    });
 
-    observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      if (unobserve) unobserve();
+    };
   }, [threshold, rootMargin, once, respectReducedMotion]);
 
   return {ref, isInView, enterFrom};
@@ -665,15 +759,12 @@ export function CustomMagneticCursor() {
  * (settles cleanly via restDelta for zero idle drain)
  */
 export function ScrollProgressRail() {
-  const {scrollYProgress} = useScroll();
-  const {smoothVelocity} = useScrollSurf();
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_RAIL);
-  const crestScaleY = useTransform(smoothVelocity, [-1800, 0, 1800], [1.85, 1, 1.85], {clamp: true});
+  const crestScaleY = useTransform(globalSmoothVelocity, [-1800, 0, 1800], [1.85, 1, 1.85], {clamp: true});
 
   return (
     <motion.div
       aria-hidden="true"
-      style={{scaleX: smoothProgress, scaleY: crestScaleY, transformOrigin: '0% 0%'}}
+      style={{scaleX: globalSmoothProgress, scaleY: crestScaleY, transformOrigin: '0% 0%'}}
       className="fixed top-0 left-0 right-0 h-[2.5px] z-[65] bg-gradient-to-r from-[#B80710] via-[#E50914] to-white shadow-[0_0_20px_rgba(229,9,20,0.85)] pointer-events-none will-change-transform"
     />
   );
@@ -686,16 +777,21 @@ export function ScrollProgressRail() {
  */
 export function ScrollEnergyAura() {
   const prefersReduced = usePrefersReducedMotion();
+  const perfTier = usePerformanceTier();
   const {smoothVelocity} = useScrollSurf();
-  const downOpacity = useTransform(smoothVelocity, [120, 1700], [0, 0.72]);
-  const downScaleY = useTransform(smoothVelocity, [120, 1700], [0.5, 1.35]);
-  const upOpacity = useTransform(smoothVelocity, [-1700, -120], [0.68, 0]);
-  const upScaleY = useTransform(smoothVelocity, [-1700, -120], [1.35, 0.5]);
+  const downOpacity = useTransform(smoothVelocity, [160, 1700], [0, 0.72], {clamp: true});
+  const downScaleY = useTransform(smoothVelocity, [160, 1700], [0.5, 1.35], {clamp: true});
+  const upOpacity = useTransform(smoothVelocity, [-1700, -160], [0.68, 0], {clamp: true});
+  const upScaleY = useTransform(smoothVelocity, [-1700, -160], [1.35, 0.5], {clamp: true});
 
-  if (prefersReduced) return null;
+  if (prefersReduced || perfTier === 'lite') return null;
 
   return (
-    <div aria-hidden="true" className="fixed inset-0 z-[35] pointer-events-none overflow-hidden">
+    <div
+      aria-hidden="true"
+      style={{contain: 'strict'}}
+      className="fixed inset-0 z-[35] pointer-events-none overflow-hidden"
+    >
       <motion.div
         style={{
           opacity: upOpacity,
@@ -704,7 +800,7 @@ export function ScrollEnergyAura() {
           background:
             'radial-gradient(75% 100% at 50% 0%, rgba(255, 255, 255, 0.14) 0%, rgba(229, 9, 20, 0.14) 45%, transparent 100%)',
         }}
-        className="absolute top-0 inset-x-0 h-28 will-change-transform"
+        className="absolute top-0 inset-x-0 h-28"
       />
       <motion.div
         style={{
@@ -714,42 +810,50 @@ export function ScrollEnergyAura() {
           background:
             'radial-gradient(75% 100% at 50% 100%, rgba(229, 9, 20, 0.28) 0%, rgba(184, 7, 16, 0.12) 45%, transparent 100%)',
         }}
-        className="absolute bottom-0 inset-x-0 h-28 will-change-transform"
+        className="absolute bottom-0 inset-x-0 h-28"
       />
     </div>
   );
 }
 
 /**
+ * Shared scroll-progress contexts & viewport-gated ScrollProgressDriver:
+ * Instead of running 130+ simultaneous useScroll + useSpring rAF solvers across off-screen
+ * sections, only sections/stages within ±450px of the viewport mount a headless ScrollProgressDriver
+ * and share their critically-damped MotionValue to all nested parallax children via zero-overhead useTransform.
+ */
+const StickyStageProgressContext = createContext<MotionValue<number> | null>(null);
+const StageScrollProgressContext = createContext<MotionValue<number> | null>(null);
+const SectionScrollProgressContext = createContext<MotionValue<number> | null>(null);
+
+function useInheritedScrollProgress(): MotionValue<number> | null {
+  const sticky = useContext(StickyStageProgressContext);
+  const stage = useContext(StageScrollProgressContext);
+  const section = useContext(SectionScrollProgressContext);
+  return sticky ?? stage ?? section;
+}
+
+/**
  * Bidirectional scroll-scrubbed horizontal architectural hairline that smoothly draws across
  * when scrolling DOWN or scrolling UP, then pulses with opposing luminous energy strokes.
- * Automatically pauses continuous CSS motion when scrolled outside the viewport.
+ * Subscribes to shared section scroll progress when available to avoid redundant scroll listeners.
  */
-function ActiveArchitecturalRule({className = ''}: {className?: string}) {
-  const trackRef = useRef<HTMLDivElement>(null);
-  const {ref: liveRef, isInView: isNearView} = useIntersectionObserver<HTMLDivElement>({
-    threshold: 0.01,
-    rootMargin: '160px 0px',
-    once: false,
-    respectReducedMotion: false,
-  });
-  const {scrollYProgress} = useScroll({
-    target: trackRef,
-    offset: ['start 0.98', 'end 0.02'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_AMBIENT);
-  const smoothScaleX = useTransform(smoothProgress, [0, 0.28, 0.72, 1], [0.08, 1, 1, 0.12]);
-  const lineOpacity = useTransform(smoothProgress, [0, 0.2, 0.8, 1], [0.22, 1, 1, 0.26]);
+function BoundArchitecturalRule({
+  progress,
+  className = '',
+}: {
+  progress: MotionValue<number>;
+  className?: string;
+}) {
+  const smoothScaleX = useTransform(progress, [0, 0.28, 0.72, 1], [0.08, 1, 1, 0.12], {clamp: true});
+  const lineOpacity = useTransform(progress, [0, 0.2, 0.8, 1], [0.22, 1, 1, 0.26], {clamp: true});
 
   return (
-    <div
-      ref={liveRef}
-      className={`relative w-full py-2 -my-2 ${isNearView ? '' : 'offscreen-paused'} ${className}`}
-    >
-      <div ref={trackRef} className="relative w-full overflow-hidden animate-line-wave">
+    <div className={`relative w-full py-2 -my-2 ${className}`}>
+      <div className="relative w-full overflow-hidden animate-line-wave">
         <motion.div
           style={{scaleX: smoothScaleX, opacity: lineOpacity, transformOrigin: 'left'}}
-          className="h-px w-full bg-gradient-to-r from-[#E50914]/75 via-white/[0.26] to-white/[0.08] will-change-transform"
+          className="h-px w-full bg-gradient-to-r from-[#E50914]/75 via-white/[0.26] to-white/[0.08]"
         />
         {/* Continuously flowing brand-red light pulse along the separator */}
         <div
@@ -771,8 +875,42 @@ function ActiveArchitecturalRule({className = ''}: {className?: string}) {
   );
 }
 
+function StandaloneArchitecturalRule({className = ''}: {className?: string}) {
+  const liveRef = useRef<HTMLDivElement>(null);
+  const {smoothProgress} = useTrackedScrollProgress(liveRef, 'section', SCROLL_SPRING_AMBIENT);
+  const smoothScaleX = useTransform(smoothProgress, [0, 0.28, 0.72, 1], [0.08, 1, 1, 0.12], {clamp: true});
+  const lineOpacity = useTransform(smoothProgress, [0, 0.2, 0.8, 1], [0.22, 1, 1, 0.26], {clamp: true});
+
+  return (
+    <div ref={liveRef} className={`relative w-full py-2 -my-2 ${className}`}>
+      <div className="relative w-full overflow-hidden animate-line-wave">
+        <motion.div
+          style={{scaleX: smoothScaleX, opacity: lineOpacity, transformOrigin: 'left'}}
+          className="h-px w-full bg-gradient-to-r from-[#E50914]/75 via-white/[0.26] to-white/[0.08]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-[#E50914] to-transparent animate-line-flow"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-0 left-0 h-px w-1/4 bg-gradient-to-r from-transparent via-white/80 to-transparent animate-line-flow-rev"
+        />
+      </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none mt-[3px] h-px w-3/4 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent animate-stroke-drift-b"
+      />
+    </div>
+  );
+}
+
 export function ArchitecturalRule({className = ''}: {className?: string}) {
-  return <ActiveArchitecturalRule className={className} />;
+  const inherited = useInheritedScrollProgress();
+  if (inherited) {
+    return <BoundArchitecturalRule progress={inherited} className={className} />;
+  }
+  return <StandaloneArchitecturalRule className={className} />;
 }
 
 /**
@@ -873,37 +1011,36 @@ const WATERMARK_DEPTH_PRESETS: Record<string, {mid: string; near: string}> = {
   },
 };
 
-const StickyStageProgressContext = createContext<MotionValue<number> | null>(null);
-
 function ActiveSectionFlowingLines({
   variant = 'warm',
   watermark,
   className = '',
 }: SectionFlowingLinesProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const canHover = useCanHoverPointer();
-  const {scrollYProgress} = useScroll({
-    target: containerRef,
-    offset: ['start end', 'end start'],
+  const {ref: containerRef, isInView: isNearView} = useIntersectionObserver<HTMLDivElement>({
+    threshold: 0.01,
+    rootMargin: '280px 0px',
+    once: false,
+    respectReducedMotion: false,
   });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_AMBIENT);
+  const canHover = useCanHoverPointer();
+  const {smoothProgress} = useTrackedScrollProgress(containerRef, 'section', SCROLL_SPRING_AMBIENT);
 
   const depthScale = canHover ? 1 : 0.65;
   // Smooth, noticeable scroll-linked vertical parallax for decorative lines and ambient orbs
-  const waveY = useTransform(smoothProgress, [0, 1], [-54 * depthScale, 54 * depthScale]);
-  const counterWaveY = useTransform(smoothProgress, [0, 1], [54 * depthScale, -54 * depthScale]);
-  const orbY = useTransform(smoothProgress, [0, 1], [-48 * depthScale, 48 * depthScale]);
-  const counterOrbY = useTransform(smoothProgress, [0, 1], [48 * depthScale, -48 * depthScale]);
+  const waveY = useTransform(smoothProgress, [0, 1], [-54 * depthScale, 54 * depthScale], {clamp: true});
+  const counterWaveY = useTransform(smoothProgress, [0, 1], [54 * depthScale, -54 * depthScale], {clamp: true});
+  const orbY = useTransform(smoothProgress, [0, 1], [-48 * depthScale, 48 * depthScale], {clamp: true});
+  const counterOrbY = useTransform(smoothProgress, [0, 1], [48 * depthScale, -48 * depthScale], {clamp: true});
 
   // Controlled, slow atmospheric background typography planes (scroll-linked, no velocity jerks)
-  const farTextX = useTransform(smoothProgress, [0, 1], [-40 * depthScale, 40 * depthScale]);
-  const farTextY = useTransform(smoothProgress, [0, 1], [-48 * depthScale, 48 * depthScale]);
+  const farTextX = useTransform(smoothProgress, [0, 1], [-40 * depthScale, 40 * depthScale], {clamp: true});
+  const farTextY = useTransform(smoothProgress, [0, 1], [-48 * depthScale, 48 * depthScale], {clamp: true});
 
-  const midTextX = useTransform(smoothProgress, [0, 1], [52 * depthScale, -52 * depthScale]);
-  const midTextY = useTransform(smoothProgress, [0, 1], [42 * depthScale, -42 * depthScale]);
+  const midTextX = useTransform(smoothProgress, [0, 1], [52 * depthScale, -52 * depthScale], {clamp: true});
+  const midTextY = useTransform(smoothProgress, [0, 1], [42 * depthScale, -42 * depthScale], {clamp: true});
 
-  const nearTextX = useTransform(smoothProgress, [0, 1], [-62 * depthScale, 62 * depthScale]);
-  const nearTextY = useTransform(smoothProgress, [0, 1], [-36 * depthScale, 36 * depthScale]);
+  const nearTextX = useTransform(smoothProgress, [0, 1], [-62 * depthScale, 62 * depthScale], {clamp: true});
+  const nearTextY = useTransform(smoothProgress, [0, 1], [-36 * depthScale, 36 * depthScale], {clamp: true});
 
   const palette = FLOW_LINE_PALETTES[variant];
   const preset = watermark ? WATERMARK_DEPTH_PRESETS[watermark.toUpperCase()] : undefined;
@@ -922,12 +1059,19 @@ function ActiveSectionFlowingLines({
     <div
       ref={containerRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
+      style={{
+        contain: 'strict',
+        visibility: isNearView ? 'visible' : 'hidden',
+      }}
+      className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${
+        isNearView ? '' : 'offscreen-paused'
+      } ${className}`}
     >
+
       {/* Pre-feathered ambient floating depth light blooms (zero CSS blur repaints) */}
       <motion.div
         style={{y: orbY, background: palette.orbPrimary}}
-        className="hidden sm:block absolute -left-24 top-[10%] w-[520px] h-[520px] rounded-full animate-float-orb will-change-transform"
+        className="hidden sm:block absolute -left-24 top-[10%] w-[520px] h-[520px] rounded-full animate-float-orb"
       />
       <motion.div
         style={{
@@ -935,18 +1079,18 @@ function ActiveSectionFlowingLines({
           background: palette.orbSecondary,
           animationDelay: '-6.5s',
         }}
-        className="hidden md:block absolute -right-24 bottom-[8%] w-[480px] h-[480px] rounded-full animate-float-orb will-change-transform"
+        className="hidden md:block absolute -right-24 bottom-[8%] w-[480px] h-[480px] rounded-full animate-float-orb"
       />
 
       {/* Diagonal cinema light sweep gliding slowly across the section backdrop */}
       <div
-        className="hidden sm:block absolute inset-y-0 -left-1/3 w-1/3 animate-beam-sweep will-change-transform"
+        className="hidden sm:block absolute inset-y-0 -left-1/3 w-1/3 animate-beam-sweep"
         style={{
           background: `linear-gradient(108deg, transparent 0%, ${palette.primary.replace('0.3', '0.1')} 50%, transparent 100%)`,
         }}
       />
 
-      {/* Zero-gravity rising luminous kinetic ember motes (auto-paused off-screen) */}
+      {/* Zero-gravity rising luminous kinetic ember motes (auto-paused off-screen, no permanent VRAM lock) */}
       <div className="absolute inset-0 overflow-hidden">
         {emberSpecs.map((ember, idx) => (
           <span
@@ -957,11 +1101,11 @@ function ActiveSectionFlowingLines({
               width: ember.size,
               height: ember.size,
               backgroundColor: idx % 2 === 0 ? palette.primary : palette.secondary,
-              boxShadow: `0 0 10px ${palette.primary}`,
+              boxShadow: `0 0 8px ${palette.primary}`,
               animationDelay: ember.delay,
               animationDuration: ember.duration,
             }}
-            className="absolute rounded-full animate-ember-rise will-change-transform"
+            className="absolute rounded-full animate-ember-rise"
           />
         ))}
       </div>
@@ -972,7 +1116,7 @@ function ActiveSectionFlowingLines({
           {/* Plane 1 (Far / Slowest): Monumental atmospheric outline display wordmark */}
           <motion.div
             style={{x: farTextX, y: farTextY}}
-            className="flex absolute inset-x-[-24%] top-[10%] justify-center overflow-hidden will-change-transform"
+            className="flex absolute inset-x-[-24%] top-[10%] justify-center overflow-hidden"
           >
             {watermark.toUpperCase() === 'MAX FITNESS' ? (
               <span className="animate-watermark-drift font-display font-black uppercase tracking-[0.22em] text-[clamp(3.6rem,14.5vw,13.5rem)] leading-none whitespace-nowrap">
@@ -1003,7 +1147,7 @@ function ActiveSectionFlowingLines({
           {midTrackText && (
             <motion.div
               style={{x: midTextX, y: midTextY}}
-              className="flex absolute inset-x-[-28%] top-[50%] justify-center overflow-hidden will-change-transform"
+              className="flex absolute inset-x-[-28%] top-[50%] justify-center overflow-hidden"
             >
               <span
                 style={{WebkitTextStroke: '1px rgba(255, 255, 255, 0.18)'}}
@@ -1018,7 +1162,7 @@ function ActiveSectionFlowingLines({
           {nearTrackText && (
             <motion.div
               style={{x: nearTextX, y: nearTextY}}
-              className="flex absolute inset-x-[-30%] bottom-[16%] justify-center overflow-hidden will-change-transform"
+              className="flex absolute inset-x-[-30%] bottom-[16%] justify-center overflow-hidden"
             >
               <span
                 className={`animate-watermark-drift-fast font-mono-tabular font-semibold uppercase tracking-[0.36em] text-[clamp(0.82rem,1.7vw,1.25rem)] leading-none opacity-100 whitespace-nowrap ${palette.reticle}`}
@@ -1038,23 +1182,22 @@ function ActiveSectionFlowingLines({
         />
       </div>
 
-      {/* Primary gently waving SVG contour stroke */}
+      {/* Primary gently waving SVG contour stroke (GPU translate3d dash-glide instead of main-thread stroke-dashoffset repaint) */}
       <motion.div
         style={{y: waveY}}
-        className="absolute inset-x-[-8%] top-[18%] h-[220px] animate-stroke-drift-a will-change-transform"
+        className="absolute inset-x-[-10%] top-[18%] h-[220px] animate-stroke-drift-a"
       >
         <svg
           viewBox="0 0 1440 220"
           fill="none"
           preserveAspectRatio="none"
-          className="w-full h-full"
+          className="w-[116%] h-full animate-dash-flow"
         >
           <path
             d="M0 112 C 260 44, 520 184, 780 108 C 1020 38, 1240 162, 1440 94"
             stroke={palette.primary}
             strokeWidth="1.25"
             strokeDasharray="18 14"
-            className="animate-dash-flow"
           />
           <path
             d="M0 144 C 310 92, 600 206, 910 132 C 1140 78, 1300 176, 1440 128"
@@ -1067,20 +1210,20 @@ function ActiveSectionFlowingLines({
       {/* Secondary counter-drifting lower wave line */}
       <motion.div
         style={{y: counterWaveY}}
-        className="absolute inset-x-[-8%] bottom-[12%] h-[180px] animate-stroke-drift-b will-change-transform"
+        className="absolute inset-x-[-10%] bottom-[12%] h-[180px] animate-stroke-drift-b"
       >
         <svg
           viewBox="0 0 1440 180"
           fill="none"
           preserveAspectRatio="none"
-          className="w-full h-full"
+          className="w-[116%] h-full animate-dash-flow"
+          style={{animationDirection: 'reverse'}}
         >
           <path
             d="M0 86 C 320 152, 640 24, 960 98 C 1180 148, 1320 56, 1440 102"
             stroke={palette.secondary}
             strokeWidth="1"
             strokeDasharray="12 16"
-            className="animate-dash-flow"
           />
         </svg>
       </motion.div>
@@ -1118,27 +1261,48 @@ interface AnimatedHeadingProps {
   delay?: number;
 }
 
-export function AnimatedHeading({children, className = ''}: AnimatedHeadingProps) {
+function BoundAnimatedHeading({
+  children,
+  className = '',
+  progress,
+}: AnimatedHeadingProps & {progress: MotionValue<number>}) {
+  const opacity = useTransform(progress, [0, 0.14, 0.88, 1], [0.6, 1, 1, 0.68], {clamp: true});
+
+  return (
+    <div className={`relative ${className}`}>
+      <motion.div style={{opacity}}>{children}</motion.div>
+    </div>
+  );
+}
+
+function StandaloneAnimatedHeading({children, className = ''}: AnimatedHeadingProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
-  const opacity = useTransform(smoothProgress, [0, 0.14, 0.88, 1], [0.6, 1, 1, 0.68]);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
+  const opacity = useTransform(smoothProgress, [0, 0.14, 0.88, 1], [0.6, 1, 1, 0.68], {clamp: true});
 
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <motion.div style={{opacity}} className="will-change-transform">
-        {children}
-      </motion.div>
+      <motion.div style={{opacity}}>{children}</motion.div>
     </div>
   );
+}
+
+export function AnimatedHeading({children, className = ''}: AnimatedHeadingProps) {
+  const inherited = useInheritedScrollProgress();
+  if (inherited) {
+    return (
+      <BoundAnimatedHeading progress={inherited} className={className}>
+        {children}
+      </BoundAnimatedHeading>
+    );
+  }
+  return <StandaloneAnimatedHeading className={className}>{children}</StandaloneAnimatedHeading>;
 }
 
 /**
  * Controlled vertical-only scroll-linked parallax typography engine.
  * Keeps text strictly aligned horizontally while adding gentle, smooth vertical scroll depth.
+ * Inherits parent section/stage scroll progress to eliminate redundant scroll observers & springs.
  */
 export type ParallaxTextSpeed =
   | 'kicker-up'
@@ -1168,7 +1332,47 @@ const PARALLAX_TEXT_CURVES: Record<ParallaxTextSpeed, [number, number, number, n
   'deep-down': [-22, -5, 6, 26],
 };
 
-function ActiveParallaxText({
+function BoundParallaxText({
+  children,
+  speed = 'medium-up',
+  className = '',
+  as = 'div',
+  withFade = false,
+  scaleFactor,
+  progress,
+}: ParallaxTextProps & {scaleFactor: number; progress: MotionValue<number>}) {
+  const curve = PARALLAX_TEXT_CURVES[speed];
+  const y = useTransform(
+    progress,
+    [0, 0.36, 0.64, 1],
+    [
+      curve[0] * scaleFactor,
+      curve[1] * scaleFactor,
+      curve[2] * scaleFactor,
+      curve[3] * scaleFactor,
+    ],
+    {clamp: true}
+  );
+  const opacity = useTransform(progress, [0, 0.14, 0.88, 1], [0.76, 1, 1, 0.8], {clamp: true});
+
+  if (as === 'span') {
+    return (
+      <span className={`relative block ${className}`}>
+        <motion.span style={withFade ? {y, opacity} : {y}} className="block">
+          {children}
+        </motion.span>
+      </span>
+    );
+  }
+
+  return (
+    <div className={`relative ${className}`}>
+      <motion.div style={withFade ? {y, opacity} : {y}}>{children}</motion.div>
+    </div>
+  );
+}
+
+function StandaloneParallaxText({
   children,
   speed = 'medium-up',
   className = '',
@@ -1177,44 +1381,20 @@ function ActiveParallaxText({
   scaleFactor,
 }: ParallaxTextProps & {scaleFactor: number}) {
   const ref = useRef<HTMLDivElement>(null);
-  const stickyProgress = useContext(StickyStageProgressContext);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const ownSmoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
-  const smoothProgress = stickyProgress ?? ownSmoothProgress;
-
-  const curve = PARALLAX_TEXT_CURVES[speed];
-  const y = useTransform(smoothProgress, [0, 0.36, 0.64, 1], [
-    curve[0] * scaleFactor,
-    curve[1] * scaleFactor,
-    curve[2] * scaleFactor,
-    curve[3] * scaleFactor,
-  ]);
-  const opacity = useTransform(smoothProgress, [0, 0.14, 0.88, 1], [0.76, 1, 1, 0.8]);
-
-  if (as === 'span') {
-    return (
-      <span ref={ref} className={`relative block ${className}`}>
-        <motion.span
-          style={withFade ? {y, opacity} : {y}}
-          className="block will-change-transform"
-        >
-          {children}
-        </motion.span>
-      </span>
-    );
-  }
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
   return (
-    <div ref={ref} className={`relative ${className}`}>
-      <motion.div
-        style={withFade ? {y, opacity} : {y}}
-        className="will-change-transform"
+    <div ref={ref} className={as === 'span' ? 'contents' : undefined}>
+      <BoundParallaxText
+        speed={speed}
+        className={className}
+        as={as}
+        withFade={withFade}
+        scaleFactor={scaleFactor}
+        progress={smoothProgress}
       >
         {children}
-      </motion.div>
+      </BoundParallaxText>
     </div>
   );
 }
@@ -1227,9 +1407,24 @@ export function ParallaxText({
   withFade = false,
 }: ParallaxTextProps) {
   const canHover = useCanHoverPointer();
+  const inherited = useInheritedScrollProgress();
   const scaleFactor = canHover ? 1 : 0.65;
+  if (inherited) {
+    return (
+      <BoundParallaxText
+        speed={speed}
+        className={className}
+        as={as}
+        withFade={withFade}
+        scaleFactor={scaleFactor}
+        progress={inherited}
+      >
+        {children}
+      </BoundParallaxText>
+    );
+  }
   return (
-    <ActiveParallaxText
+    <StandaloneParallaxText
       speed={speed}
       className={className}
       as={as}
@@ -1237,7 +1432,7 @@ export function ParallaxText({
       scaleFactor={scaleFactor}
     >
       {children}
-    </ActiveParallaxText>
+    </StandaloneParallaxText>
   );
 }
 
@@ -1251,20 +1446,13 @@ interface ScrollTextParallaxProps {
   className?: string;
 }
 
-function ActiveScrollTextParallax({
+function BoundScrollTextParallax({
   children,
   distance = 92,
   className = '',
   scaleFactor,
-}: ScrollTextParallaxProps & {scaleFactor: number}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const stickyProgress = useContext(StickyStageProgressContext);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const ownSmoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
-  const smoothProgress = stickyProgress ?? ownSmoothProgress;
+  progress,
+}: ScrollTextParallaxProps & {scaleFactor: number; progress: MotionValue<number>}) {
   const isTopLine = distance >= 0;
 
   // Strictly vertical, noticeable yet restrained opposing travel (zero sideways drift, zero overlap)
@@ -1282,13 +1470,31 @@ function ActiveScrollTextParallax({
         Math.round(20 * scaleFactor),
       ];
 
-  const y = useTransform(smoothProgress, [0, 0.36, 0.64, 1], yKeys);
+  const y = useTransform(progress, [0, 0.36, 0.64, 1], yKeys, {clamp: true});
+
+  return (
+    <span className={`relative block ${className}`}>
+      <motion.span style={{y}} className="block">
+        {children}
+      </motion.span>
+    </span>
+  );
+}
+
+function StandaloneScrollTextParallax({
+  children,
+  distance = 92,
+  className = '',
+  scaleFactor,
+}: ScrollTextParallaxProps & {scaleFactor: number}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
   return (
     <span ref={ref} className={`relative block ${className}`}>
-      <motion.span style={{y}} className="block will-change-transform">
+      <BoundScrollTextParallax distance={distance} scaleFactor={scaleFactor} progress={smoothProgress}>
         {children}
-      </motion.span>
+      </BoundScrollTextParallax>
     </span>
   );
 }
@@ -1299,14 +1505,28 @@ export function ScrollTextParallax({
   className = '',
 }: ScrollTextParallaxProps) {
   const canHover = useCanHoverPointer();
+  const inherited = useInheritedScrollProgress();
+  const scaleFactor = canHover ? 1 : 0.65;
+  if (inherited) {
+    return (
+      <BoundScrollTextParallax
+        distance={distance}
+        className={className}
+        scaleFactor={scaleFactor}
+        progress={inherited}
+      >
+        {children}
+      </BoundScrollTextParallax>
+    );
+  }
   return (
-    <ActiveScrollTextParallax
+    <StandaloneScrollTextParallax
       distance={distance}
       className={className}
-      scaleFactor={canHover ? 1 : 0.65}
+      scaleFactor={scaleFactor}
     >
       {children}
-    </ActiveScrollTextParallax>
+    </StandaloneScrollTextParallax>
   );
 }
 
@@ -1359,19 +1579,19 @@ function ParallaxWordToken({
         ? Math.round(safeAmp * speedMult)
         : Math.round(safeAmp * 0.8 * speedMult * altSign);
 
-  const y = useTransform(progress, [0, 0.5, 1], [yStart, 0, yEnd]);
+  const y = useTransform(progress, [0, 0.5, 1], [yStart, 0, yEnd], {clamp: true});
 
   return (
     <motion.span
       style={{y}}
-      className={`inline-block will-change-transform ${isHighlighted ? highlightClassName : ''}`}
+      className={`inline-block ${isHighlighted ? highlightClassName : ''}`}
     >
       {word}
     </motion.span>
   );
 }
 
-function ActiveParallaxWords({
+function BoundParallaxWords({
   text,
   direction = 'alternate',
   amplitude = 6,
@@ -1379,21 +1599,13 @@ function ActiveParallaxWords({
   highlightClassName = 'text-[#E50914]',
   className = '',
   scaleFactor,
-}: ParallaxWordsProps & {scaleFactor: number}) {
-  const ref = useRef<HTMLSpanElement>(null);
-  const stickyProgress = useContext(StickyStageProgressContext);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const ownSmoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_WORD);
-  const smoothProgress = stickyProgress ?? ownSmoothProgress;
-
+  progress,
+}: ParallaxWordsProps & {scaleFactor: number; progress: MotionValue<number>}) {
   const words = useMemo(() => text.trim().split(/\s+/), [text]);
   const scaledAmp = Math.max(2, Math.round(Math.min(amplitude, 6) * scaleFactor));
 
   return (
-    <span ref={ref} className={`relative inline-flex flex-wrap gap-x-[0.27em] ${className}`}>
+    <span className={`relative inline-flex flex-wrap gap-x-[0.27em] ${className}`}>
       {words.map((word, idx) => {
         const isHighlighted = Boolean(
           highlightWord && word.toLowerCase().includes(highlightWord.toLowerCase())
@@ -1404,7 +1616,7 @@ function ActiveParallaxWords({
             word={word}
             index={idx}
             total={words.length}
-            progress={smoothProgress}
+            progress={progress}
             direction={direction}
             amplitude={scaledAmp}
             isHighlighted={isHighlighted}
@@ -1412,6 +1624,34 @@ function ActiveParallaxWords({
           />
         );
       })}
+    </span>
+  );
+}
+
+function StandaloneParallaxWords({
+  text,
+  direction = 'alternate',
+  amplitude = 6,
+  highlightWord,
+  highlightClassName = 'text-[#E50914]',
+  className = '',
+  scaleFactor,
+}: ParallaxWordsProps & {scaleFactor: number}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_WORD);
+
+  return (
+    <span ref={ref} className="relative inline-block">
+      <BoundParallaxWords
+        text={text}
+        direction={direction}
+        amplitude={amplitude}
+        highlightWord={highlightWord}
+        highlightClassName={highlightClassName}
+        className={className}
+        scaleFactor={scaleFactor}
+        progress={smoothProgress}
+      />
     </span>
   );
 }
@@ -1425,15 +1665,31 @@ export function ParallaxWords({
   className = '',
 }: ParallaxWordsProps) {
   const canHover = useCanHoverPointer();
+  const inherited = useInheritedScrollProgress();
+  const scaleFactor = canHover ? 1 : 0.65;
+  if (inherited) {
+    return (
+      <BoundParallaxWords
+        text={text}
+        direction={direction}
+        amplitude={amplitude}
+        highlightWord={highlightWord}
+        highlightClassName={highlightClassName}
+        className={className}
+        scaleFactor={scaleFactor}
+        progress={inherited}
+      />
+    );
+  }
   return (
-    <ActiveParallaxWords
+    <StandaloneParallaxWords
       text={text}
       direction={direction}
       amplitude={amplitude}
       highlightWord={highlightWord}
       highlightClassName={highlightClassName}
       className={className}
-      scaleFactor={canHover ? 1 : 0.65}
+      scaleFactor={scaleFactor}
     />
   );
 }
@@ -1516,7 +1772,7 @@ function ActiveStickyHorizontalStage({
       const rail = railRef.current;
       if (!vp || !rail) return;
       const diff = Math.max(0, rail.scrollWidth - vp.clientWidth);
-      setMaxShift(diff);
+      setMaxShift((prev) => (prev === diff ? prev : diff));
     };
 
     measure();
@@ -1537,39 +1793,37 @@ function ActiveStickyHorizontalStage({
     };
   }, []);
 
-  const {scrollYProgress} = useScroll({
-    target: outerRef,
-    offset: ['start start', 'end end'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_RAIL);
+  const {smoothProgress} = useTrackedScrollProgress(outerRef, 'sticky', SCROLL_SPRING_RAIL);
 
   // rtl: content glides smoothly right -> left as user scrolls down
   // ltr: content glides smoothly left -> right as user scrolls down
   const railX = useTransform(
     smoothProgress,
     [0, 1],
-    direction === 'rtl' ? [0, -maxShift] : [-maxShift, 0]
+    direction === 'rtl' ? [0, -maxShift] : [-maxShift, 0],
+    {clamp: true}
   );
 
   // Gentle counter-drifting background typography behind the horizontal rail
   const bgX = useTransform(
     smoothProgress,
     [0, 1],
-    direction === 'rtl' ? ['-10%', '10%'] : ['10%', '-10%']
+    direction === 'rtl' ? ['-10%', '10%'] : ['10%', '-10%'],
+    {clamp: true}
   );
-  const bgY = useTransform(smoothProgress, [0, 1], direction === 'rtl' ? [-14, 14] : [14, -14]);
+  const bgY = useTransform(smoothProgress, [0, 1], direction === 'rtl' ? [-14, 14] : [14, -14], {clamp: true});
 
   // Subtle vertical header lift inside sticky stage (zero horizontal drift, zero overlap)
-  const headerY = useTransform(smoothProgress, [0, 1], [0, -10]);
+  const headerY = useTransform(smoothProgress, [0, 1], [0, -10], {clamp: true});
 
   return (
     <div ref={outerRef} className={`relative ${trackHeightClass} ${className}`}>
-      <div className="sticky top-0 min-h-screen flex flex-col justify-center py-14 lg:py-16 overflow-x-clip">
+      <div className="sticky top-0 min-h-[100svh] flex flex-col justify-center py-14 lg:py-16 overflow-x-clip">
         {bgStatement && (
           <motion.div
             aria-hidden="true"
             style={{x: bgX, y: bgY}}
-            className="pointer-events-none select-none absolute inset-x-[-18%] top-1/2 -translate-y-1/2 flex justify-center will-change-transform"
+            className="pointer-events-none select-none absolute inset-x-[-18%] top-1/2 -translate-y-1/2 flex justify-center"
           >
             <span
               style={{WebkitTextStroke: '1px rgba(229, 9, 20, 0.2)'}}
@@ -1581,11 +1835,9 @@ function ActiveStickyHorizontalStage({
         )}
 
         <div className="relative z-10 mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8">
-          <motion.div style={{y: headerY}} className="will-change-transform">
-            {header}
-          </motion.div>
-
           <StickyStageProgressContext.Provider value={smoothProgress}>
+            <motion.div style={{y: headerY}}>{header}</motion.div>
+
             <div ref={viewportRef} className="mt-7 lg:mt-8 overflow-visible">
               <motion.div
                 ref={railRef}
@@ -1605,7 +1857,7 @@ function ActiveStickyHorizontalStage({
                   scaleX: smoothProgress,
                   transformOrigin: direction === 'rtl' ? 'left' : 'right',
                 }}
-                className="h-full w-full bg-gradient-to-r from-[#B80710] via-[#E50914] to-white will-change-transform"
+                className="h-full w-full bg-gradient-to-r from-[#B80710] via-[#E50914] to-white"
               />
             </div>
             {progressLabel && (
@@ -1626,8 +1878,8 @@ export function StickyHorizontalStage(props: StickyHorizontalStageProps) {
 
 /**
  * Continuous scroll-linked section transition wrapper:
- * smoothly connects consecutive sections via scroll progress (vertical glide, subtle scale,
- * and early opacity bloom) so sections flow continuously in BOTH scroll directions without popping.
+ * smoothly connects consecutive sections via viewport-gated scroll progress and shares
+ * that single critically-damped spring progress with all nested typography & rules.
  */
 interface SectionRevealProps {
   children: React.ReactNode;
@@ -1641,24 +1893,19 @@ function ActiveSectionReveal({
   className = '',
 }: SectionRevealProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
-  const y = useTransform(smoothProgress, [0, 0.16, 0.84, 1], [24, 0, 0, -18]);
-  const scale = useTransform(smoothProgress, [0, 0.16, 0.84, 1], [0.985, 1, 1, 0.988]);
-  const opacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.68, 1, 1, 0.76]);
+  const y = useTransform(smoothProgress, [0, 0.16, 0.84, 1], [24, 0, 0, -18], {clamp: true});
+  const scale = useTransform(smoothProgress, [0, 0.16, 0.84, 1], [0.985, 1, 1, 0.988], {clamp: true});
+  const opacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.68, 1, 1, 0.76], {clamp: true});
 
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <motion.div
-        style={{y, scale, opacity, transformOrigin: 'center top'}}
-        className="will-change-transform"
-      >
-        {children}
-      </motion.div>
+      <SectionScrollProgressContext.Provider value={smoothProgress}>
+        <motion.div style={{y, scale, opacity, transformOrigin: 'center top'}}>
+          {children}
+        </motion.div>
+      </SectionScrollProgressContext.Provider>
     </div>
   );
 }
@@ -1692,20 +1939,19 @@ export function ScrollFadeUp({
   delay = 0,
   yOffset = 22,
 }: ScrollFadeUpProps) {
-  const {ref, isInView, enterFrom} = useIntersectionObserver<HTMLDivElement>({
+  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.06,
     rootMargin: '0px 0px -6% 0px',
-    once: false,
+    once: true,
   });
 
   const gentleY = Math.min(24, Math.abs(yOffset));
-  const signedY = enterFrom === 'top' ? -gentleY : gentleY;
 
   return (
     <motion.div
       ref={ref}
-      initial={{opacity: 0, y: signedY, scale: 0.988}}
-      animate={isInView ? {opacity: 1, y: 0, scale: 1} : {opacity: 0, y: signedY, scale: 0.988}}
+      initial={{opacity: 0, y: gentleY, scale: 0.988}}
+      animate={isInView ? {opacity: 1, y: 0, scale: 1} : {opacity: 0, y: gentleY, scale: 0.988}}
       transition={{duration: 0.95, delay, ease: STAGGER_EASE}}
       className={className}
     >
@@ -1726,30 +1972,59 @@ interface ScrollSlideInProps {
   className?: string;
 }
 
-export function ScrollSlideIn({
+function BoundScrollSlideIn({
+  children,
+  direction = 'right',
+  className = '',
+  progress,
+}: ScrollSlideInProps & {progress: MotionValue<number>}) {
+  const canHover = useCanHoverPointer();
+  const dirSign = direction === 'right' ? -1 : 1;
+  const amp = canHover ? 22 : 12;
+  const y = useTransform(progress, [0, 0.5, 1], [amp * dirSign, 0, -amp * dirSign], {clamp: true});
+  const opacity = useTransform(progress, [0, 0.14, 0.88, 1], [0.68, 1, 1, 0.76], {clamp: true});
+
+  return (
+    <div className={`relative ${className}`}>
+      <motion.div style={{y, opacity}}>{children}</motion.div>
+    </div>
+  );
+}
+
+function StandaloneScrollSlideIn({
   children,
   direction = 'right',
   className = '',
 }: ScrollSlideInProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const canHover = useCanHoverPointer();
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
-
-  const dirSign = direction === 'right' ? -1 : 1;
-  const amp = canHover ? 22 : 12;
-  const y = useTransform(smoothProgress, [0, 0.5, 1], [amp * dirSign, 0, -amp * dirSign]);
-  const opacity = useTransform(smoothProgress, [0, 0.14, 0.88, 1], [0.68, 1, 1, 0.76]);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <motion.div style={{y, opacity}} className="will-change-transform">
+      <BoundScrollSlideIn direction={direction} progress={smoothProgress}>
         {children}
-      </motion.div>
+      </BoundScrollSlideIn>
     </div>
+  );
+}
+
+export function ScrollSlideIn({
+  children,
+  direction = 'right',
+  className = '',
+}: ScrollSlideInProps) {
+  const inherited = useInheritedScrollProgress();
+  if (inherited) {
+    return (
+      <BoundScrollSlideIn direction={direction} className={className} progress={inherited}>
+        {children}
+      </BoundScrollSlideIn>
+    );
+  }
+  return (
+    <StandaloneScrollSlideIn direction={direction} className={className}>
+      {children}
+    </StandaloneScrollSlideIn>
   );
 }
 
@@ -1789,6 +2064,8 @@ export function FloatingText({
 
 /**
  * Calm, smooth scroll-linked section stage wrapper (subtle scale and opacity, zero tilt or skew).
+ * Provides tightly-scoped local stage progress via StageScrollProgressContext so all nested cards,
+ * ParallaxLayers, and ParallaxImageFrames glide smoothly from ONE gated scroll spring.
  */
 interface ScrollCinemaStageProps {
   children: React.ReactNode;
@@ -1800,23 +2077,18 @@ function ActiveScrollCinemaStage({
   className = '',
 }: ScrollCinemaStageProps & {withTilt: boolean}) {
   const ref = useRef<HTMLDivElement>(null);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
-  const scale = useTransform(smoothProgress, [0, 0.5, 1], [0.984, 1, 0.986]);
-  const opacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.78, 1, 1, 0.82]);
+  const scale = useTransform(smoothProgress, [0, 0.5, 1], [0.984, 1, 0.986], {clamp: true});
+  const opacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.78, 1, 1, 0.82], {clamp: true});
 
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <motion.div
-        style={{scale, opacity, transformOrigin: 'center center'}}
-        className="will-change-transform"
-      >
-        {children}
-      </motion.div>
+      <StageScrollProgressContext.Provider value={smoothProgress}>
+        <motion.div style={{scale, opacity, transformOrigin: 'center center'}}>
+          {children}
+        </motion.div>
+      </StageScrollProgressContext.Provider>
     </div>
   );
 }
@@ -1846,22 +2118,54 @@ export function GlobalClickGloss() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (reducedMotionStore.getSnapshot()) return;
+
+    // Track pointerdown coordinates in a ref-free closure so touch-scroll starts never trigger React re-renders;
+    // only spawn the specular ripple on genuine taps/clicks (movement < 10px).
+    let downX = 0;
+    let downY = 0;
+    let activePointerId: number | null = null;
+    const timers = new Set<number>();
 
     const handlePointerDown = (e: PointerEvent) => {
+      activePointerId = e.pointerId;
+      downX = e.clientX;
+      downY = e.clientY;
+    };
+
+    const handlePointerUp = (e: PointerEvent) => {
+      if (activePointerId !== e.pointerId) return;
+      activePointerId = null;
+      const dx = e.clientX - downX;
+      const dy = e.clientY - downY;
+      if (dx * dx + dy * dy > 100) return;
+
       const target = e.target as HTMLElement | null;
       const isInteractive = Boolean(
         target?.closest('button, a, [role="button"], input, select, [data-gloss]')
       );
       const id = Date.now() + Math.random();
       setRipples((prev) => [...prev.slice(-4), {id, x: e.clientX, y: e.clientY, isInteractive}]);
-      window.setTimeout(() => {
+      const timerId = window.setTimeout(() => {
+        timers.delete(timerId);
         setRipples((prev) => prev.filter((item) => item.id !== id));
       }, 560);
+      timers.add(timerId);
+    };
+
+    const handlePointerCancel = () => {
+      activePointerId = null;
     };
 
     window.addEventListener('pointerdown', handlePointerDown, {passive: true});
-    return () => window.removeEventListener('pointerdown', handlePointerDown);
+    window.addEventListener('pointerup', handlePointerUp, {passive: true});
+    window.addEventListener('pointercancel', handlePointerCancel, {passive: true});
+    return () => {
+      window.removeEventListener('pointerdown', handlePointerDown);
+      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener('pointercancel', handlePointerCancel);
+      timers.forEach((id) => window.clearTimeout(id));
+    };
   }, []);
 
   if (ripples.length === 0) return null;
@@ -1961,32 +2265,44 @@ interface ParallaxLayerProps {
   className?: string;
 }
 
-function ActiveParallaxLayer({
+function BoundParallaxLayer({
   children,
   offset = 20,
   withTilt,
   className = '',
-}: ParallaxLayerProps & {withTilt: boolean}) {
-  const ref = useRef<HTMLDivElement>(null);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const smoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
-
+  progress,
+}: ParallaxLayerProps & {withTilt: boolean; progress: MotionValue<number>}) {
   // Strictly vertical, balanced opposing depth parallax (zero horizontal wander, tilt, or bounce)
   const maxOffset = withTilt ? 30 : 14;
   const dir = offset >= 0 ? 1 : -1;
   const scaled = Math.min(maxOffset, Math.max(withTilt ? 14 : 8, Math.round(Math.abs(offset) * 0.42)));
   const clampedOffset = dir * scaled;
 
-  const y = useTransform(smoothProgress, [0, 1], [clampedOffset, -clampedOffset]);
+  const y = useTransform(progress, [0, 1], [clampedOffset, -clampedOffset], {clamp: true});
+
+  return (
+    <div className={`relative ${className}`}>
+      <motion.div style={{y}} className="h-full">
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+function StandaloneParallaxLayer({
+  children,
+  offset = 20,
+  withTilt,
+  className = '',
+}: ParallaxLayerProps & {withTilt: boolean}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
   return (
     <div ref={ref} className={`relative ${className}`}>
-      <motion.div style={{y}} className="h-full will-change-transform">
+      <BoundParallaxLayer offset={offset} withTilt={withTilt} progress={smoothProgress} className="h-full">
         {children}
-      </motion.div>
+      </BoundParallaxLayer>
     </div>
   );
 }
@@ -1998,15 +2314,29 @@ export function ParallaxLayer({
   className = '',
 }: ParallaxLayerProps) {
   const canHover = useCanHoverPointer();
+  const inherited = useInheritedScrollProgress();
+  if (inherited) {
+    return (
+      <BoundParallaxLayer
+        offset={offset}
+        surfX={surfX}
+        withTilt={canHover}
+        className={className}
+        progress={inherited}
+      >
+        {children}
+      </BoundParallaxLayer>
+    );
+  }
   return (
-    <ActiveParallaxLayer
+    <StandaloneParallaxLayer
       offset={offset}
       surfX={surfX}
       withTilt={canHover}
       className={className}
     >
       {children}
-    </ActiveParallaxLayer>
+    </StandaloneParallaxLayer>
   );
 }
 
@@ -2020,30 +2350,40 @@ interface ParallaxImageFrameProps {
   axis?: 'vertical' | 'horizontal' | 'both';
 }
 
-function ActiveParallaxImageFrame({
+function BoundParallaxImageFrame({
+  children,
+  className = '',
+  intensity = 7,
+  progress,
+}: ParallaxImageFrameProps & {progress: MotionValue<number>}) {
+  const clamped = Math.min(Math.max(Math.round(intensity * 0.56), 7), 10);
+
+  // Subtle vertical counter-travel + smooth progressive zoom with zero exposed frame edges
+  const y = useTransform(progress, [0, 1], [`-${clamped}%`, `${clamped}%`], {clamp: true});
+  const scale = useTransform(progress, [0, 1], [1.15, 1.24], {clamp: true});
+
+  return (
+    <div className={`relative overflow-hidden ${className}`}>
+      <motion.div style={{y, scale}} className="w-full h-full">
+        {children}
+      </motion.div>
+    </div>
+  );
+}
+
+function StandaloneParallaxImageFrame({
   children,
   className = '',
   intensity = 7,
 }: ParallaxImageFrameProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const stickyProgress = useContext(StickyStageProgressContext);
-  const {scrollYProgress} = useScroll({
-    target: ref,
-    offset: ['start end', 'end start'],
-  });
-  const ownSmoothProgress = useSpring(scrollYProgress, SCROLL_SPRING_SILKY);
-  const smoothProgress = stickyProgress ?? ownSmoothProgress;
-  const clamped = Math.min(Math.max(Math.round(intensity * 0.56), 7), 10);
-
-  // Subtle vertical counter-travel + smooth progressive zoom with zero exposed frame edges
-  const y = useTransform(smoothProgress, [0, 1], [`-${clamped}%`, `${clamped}%`]);
-  const scale = useTransform(smoothProgress, [0, 1], [1.15, 1.24]);
+  const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
   return (
     <div ref={ref} className={`relative overflow-hidden ${className}`}>
-      <motion.div style={{y, scale}} className="w-full h-full will-change-transform">
+      <BoundParallaxImageFrame intensity={intensity} progress={smoothProgress} className="w-full h-full">
         {children}
-      </motion.div>
+      </BoundParallaxImageFrame>
     </div>
   );
 }
@@ -2055,11 +2395,24 @@ export function ParallaxImageFrame({
   axis = 'vertical',
 }: ParallaxImageFrameProps) {
   const canHover = useCanHoverPointer();
+  const inherited = useInheritedScrollProgress();
   const scaledIntensity = canHover ? intensity : Math.max(5, Math.round(intensity * 0.75));
+  if (inherited) {
+    return (
+      <BoundParallaxImageFrame
+        intensity={scaledIntensity}
+        axis={axis}
+        className={className}
+        progress={inherited}
+      >
+        {children}
+      </BoundParallaxImageFrame>
+    );
+  }
   return (
-    <ActiveParallaxImageFrame intensity={scaledIntensity} axis={axis} className={className}>
+    <StandaloneParallaxImageFrame intensity={scaledIntensity} axis={axis} className={className}>
       {children}
-    </ActiveParallaxImageFrame>
+    </StandaloneParallaxImageFrame>
   );
 }
 
@@ -2073,17 +2426,13 @@ interface ClipRevealFrameProps {
 }
 
 export function ClipRevealFrame({children, className = '', delay = 0}: ClipRevealFrameProps) {
-  const {ref, isInView, enterFrom} = useIntersectionObserver<HTMLDivElement>({
+  const {ref, isInView} = useIntersectionObserver<HTMLDivElement>({
     threshold: 0.08,
     rootMargin: '0px 0px -6% 0px',
-    once: false,
+    once: true,
   });
 
-  const isFromTop = enterFrom === 'top';
-  const hiddenClip = isFromTop
-    ? 'inset(0% 0% 10% 0% round 18px)'
-    : 'inset(10% 0% 0% 0% round 18px)';
-  const hiddenY = isFromTop ? -16 : 16;
+  const hiddenClip = 'inset(10% 0% 0% 0% round 18px)';
 
   return (
     <motion.div
@@ -2092,12 +2441,12 @@ export function ClipRevealFrame({children, className = '', delay = 0}: ClipRevea
         clipPath: hiddenClip,
         opacity: 0.45,
         scale: 1.02,
-        y: hiddenY,
+        y: 16,
       }}
       animate={
         isInView
           ? {clipPath: 'inset(0% 0% 0% 0% round 18px)', opacity: 1, scale: 1, y: 0}
-          : {clipPath: hiddenClip, opacity: 0.45, scale: 1.02, y: hiddenY}
+          : {clipPath: hiddenClip, opacity: 0.45, scale: 1.02, y: 16}
       }
       transition={{duration: 1.05, delay, ease: STAGGER_EASE}}
       className={className}
@@ -2120,7 +2469,8 @@ export function AnimatedNumber({value, format = true}: {value: number; format?: 
 
   useEffect(() => {
     return spring.on('change', (latest) => {
-      setDisplay(Math.round(latest));
+      const rounded = Math.round(latest);
+      setDisplay((prev) => (prev === rounded ? prev : rounded));
     });
   }, [spring]);
 

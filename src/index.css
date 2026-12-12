@@ -100,14 +100,7 @@
 .offscreen-paused .animate-marquee-left,
 .offscreen-paused .animate-marquee-right,
 .offscreen-paused .animate-cinema-pan,
-.offscreen-paused .animate-float-a,
-.offscreen-paused .animate-float-b,
-.offscreen-paused .animate-float-c,
-.offscreen-paused .animate-surf-glide,
 .offscreen-paused .animate-image-breathe,
-.offscreen-paused .animate-text-float,
-.offscreen-paused .animate-text-float-rev,
-.offscreen-paused .animate-text-kicker,
 .offscreen-paused .animate-line-wave,
 .offscreen-paused .animate-line-flow,
 .offscreen-paused .animate-line-flow-rev,
@@ -118,12 +111,28 @@
 .offscreen-paused .animate-watermark-drift,
 .offscreen-paused .animate-watermark-drift-mid,
 .offscreen-paused .animate-watermark-drift-fast,
-.offscreen-paused .animate-float-badge,
 .offscreen-paused .animate-float-orb,
-.offscreen-paused .animate-float-ring,
 .offscreen-paused .animate-ember-rise,
-.offscreen-paused .animate-beam-sweep {
+.offscreen-paused .animate-beam-sweep,
+.offscreen-paused .animate-chevron-cascade {
   animation-play-state: paused !important;
+}
+
+/* Pure GPU-composited hero scroll chevron cascade (zero idle JS rAF overhead) */
+@keyframes chevron-cascade {
+  0%,
+  100% {
+    opacity: 0.22;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+.animate-chevron-cascade {
+  animation: chevron-cascade 1.65s ease-in-out infinite;
 }
 
 /* Slow, subtle atmospheric camera drift */
@@ -324,11 +333,12 @@
 }
 
 @keyframes ambient-dash-flow {
-  0% {
-    stroke-dashoffset: 0;
-  }
+  0%,
   100% {
-    stroke-dashoffset: -420;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-64px, 0, 0);
   }
 }
 
@@ -379,7 +389,7 @@
 }
 
 .animate-dash-flow {
-  animation: ambient-dash-flow 30s linear infinite;
+  animation: ambient-dash-flow 26s ease-in-out infinite;
 }
 
 .animate-vline-drift {
@@ -438,14 +448,53 @@
       0 18px 44px rgba(0, 0, 0, 0.62);
   }
 
+  /* Section layout/paint containment for fast mobile scrolling (sticky sections omit paint) */
+  .section-contain {
+    contain: layout style paint;
+  }
+
+  .section-contain-sticky {
+    contain: layout style;
+  }
+
+  /* Avoid double-nested GPU backdrop-filter passes when glass buttons sit inside glass cards */
+  .liquid-glass .liquid-glass-bar {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: linear-gradient(
+      160deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(22, 22, 27, 0.86) 45%,
+      rgba(10, 10, 12, 0.94) 100%
+    );
+  }
+
   @media (hover: none), (max-width: 767px) {
+    /* On touch devices, cards over solid dark obsidian use layered specular obsidian glass without expensive full-card framebuffer blur */
     .liquid-glass {
-      -webkit-backdrop-filter: blur(12px) saturate(140%);
-      backdrop-filter: blur(12px) saturate(140%);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.085) 0%,
+        rgba(255, 255, 255, 0.025) 32%,
+        rgba(17, 17, 21, 0.96) 68%,
+        rgba(11, 11, 14, 0.98) 100%
+      );
+      isolation: isolate;
     }
+    /* Floating chrome (Navbar, MobileStickyBar, Hero portrait HUD) keeps crisp single-pass frosted glass */
     .liquid-glass-bar {
-      -webkit-backdrop-filter: blur(14px) saturate(145%);
-      backdrop-filter: blur(14px) saturate(145%);
+      -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(22, 22, 27, 0.8) 45%,
+        rgba(10, 10, 12, 0.9) 100%
+      );
+      transform: translateZ(0);
+      isolation: isolate;
     }
   }
 }
@@ -592,6 +641,40 @@ input[type="range"].parakram-slider::-moz-range-thumb {
   border-radius: 9999px;
   box-shadow: 0 0 12px rgba(229, 9, 20, 0.55);
   transition: transform 160ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 160ms ease;
+}
+
+/* Adaptive low-end / Save-Data / struggling-GPU compositing tier:
+   Preserves ALL scroll-linked parallax typography, floating decorative lines, hover effects,
+   and visual identity while eliminating framebuffer backdrop-filter readbacks & heavy shadow spreads. */
+html[data-perf-tier="lite"] .liquid-glass-bar {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 22, 26, 0.94) 0%,
+    rgba(10, 10, 12, 0.97) 100%
+  );
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+html[data-perf-tier="lite"] .liquid-glass,
+html[data-perf-tier="lite"] .gloss-surface {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+html[data-perf-tier="lite"] [role="dialog"] .backdrop-blur-md {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  background-color: rgba(7, 7, 9, 0.92);
+}
+
+html[data-perf-tier="lite"] .animate-cinema-pan,
+html[data-perf-tier="lite"] .animate-image-breathe {
+  animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

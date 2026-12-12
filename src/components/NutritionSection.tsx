@@ -42,7 +42,7 @@ export function NutritionSection() {
       id="nutrition"
       ref={sectionRef}
       aria-labelledby="nutrition-heading"
-      className={`relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
+      className={`section-contain relative bg-[#0E0E11] py-16 md:py-24 border-b border-white/[0.08] overflow-x-clip ${
         isNutritionNearView ? '' : 'offscreen-paused'
       }`}
     >
