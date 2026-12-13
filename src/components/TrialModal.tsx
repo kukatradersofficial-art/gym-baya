@@ -91,7 +91,7 @@ export function TrialModal({open, onClose}: TrialModalProps) {
             exit={{opacity: 0}}
             transition={{duration: 0.2}}
             onClick={handleClose}
-            className="modal-backdrop-blur absolute inset-0 bg-[#0A0A0C]/85 backdrop-blur-sm"
+            className="absolute inset-0 bg-[#0A0A0C]/88"
           />
 
           <motion.div

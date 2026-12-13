@@ -12,6 +12,7 @@ export interface SpringPhysics {
 
 interface TrackedEntry {
   el: HTMLElement;
+  sharedHost: HTMLElement | null;
   mode: ScrollTrackMode;
   spring: SpringPhysics;
   raw: MotionValue<number>;
@@ -22,6 +23,7 @@ interface TrackedEntry {
   velocity: number;
   lastEmitted: number;
   initialized: boolean;
+  refCount: number;
 }
 
 type ThresholdListener = {
@@ -32,6 +34,7 @@ type ThresholdListener = {
 
 const entries = new Set<TrackedEntry>();
 const pendingEntries = new Set<TrackedEntry>();
+const sharedSectionMap = new WeakMap<HTMLElement, TrackedEntry>();
 const thresholdListeners = new Set<ThresholdListener>();
 
 // Shared global scroll MotionValues (updated in the single read-once rAF loop)
@@ -41,12 +44,12 @@ export const globalSmoothVelocity: MotionValue<number> = motionValue(0);
 
 let isStarted = false;
 let rafId: number | null = null;
-let measureRafId: number | null = null;
-let pendingMeasureRafId: number | null = null;
 let resizeTimerId: number | null = null;
 let idleMeasureTimerId: number | null = null;
+let bodyResizeTimerId: number | null = null;
 let bodyResizeObserver: ResizeObserver | null = null;
 
+let needsFullMeasure = false;
 let lastFrameTime = 0;
 let lastScrollY = 0;
 let latestScrollY = 0;
@@ -56,13 +59,11 @@ let cachedViewportHeight = 800;
 let globalProgressCurrent = 0;
 let globalProgressVel = 0;
 let globalProgressEmitted = 0;
-let globalVelocityCurrent = 0;
-let globalVelocityVel = 0;
-let globalVelocityEmitted = 0;
-let lastScrollEventTime = 0;
 let lastScrollActivityMs = 0;
-let rawScrollVelocity = 0;
-let bodyResizeTimerId: number | null = null;
+
+// Smoothly blended tier stiffness/damping factor (0 = high/balanced, 1 = lite)
+// so runtime tier changes adapt gradually over ~300ms with zero velocity discontinuities.
+let liteBlend = 0;
 
 export function isActivelyScrolling(): boolean {
   if (typeof performance === 'undefined' || lastScrollActivityMs === 0) return false;
@@ -154,77 +155,37 @@ function syncEntryRect(entry: TrackedEntry, scrollY: number, vh: number) {
   entry.top = rect.top + scrollY;
   entry.height = Math.max(1, rect.height);
   const target = computeTargetProgress(entry, scrollY, vh);
-  entry.raw.set(target);
   if (!entry.initialized) {
     entry.initialized = true;
     entry.current = target;
     entry.velocity = 0;
     entry.lastEmitted = target;
+    entry.raw.set(target);
     entry.smooth.set(target);
   }
 }
 
-function measurePendingNow() {
-  pendingMeasureRafId = null;
-  if (typeof window === 'undefined' || pendingEntries.size === 0) return;
-
-  const scrollY = window.scrollY;
-  latestScrollY = scrollY;
-  cachedViewportHeight = window.innerHeight || cachedViewportHeight || 800;
-  cachedDocHeight = Math.max(
-    cachedViewportHeight + 1,
-    document.documentElement.scrollHeight || cachedViewportHeight + 1
-  );
-
-  // Batch-read only newly mounted entries so existing sections are never re-measured mid-scroll
-  const batch = Array.from(pendingEntries);
-  pendingEntries.clear();
-  for (let i = 0; i < batch.length; i++) {
-    const entry = batch[i];
-    if (entries.has(entry)) {
-      syncEntryRect(entry, scrollY, cachedViewportHeight);
+/**
+ * Marks a single section entry (or all entries) for measurement in the read-before-write
+ * phase at the start of the next single rAF tick — eliminating interleaved read/write layout thrashing.
+ */
+export function markElementRectDirty(el: HTMLElement | null) {
+  if (!el) return;
+  const sectionHost = el.closest('section, footer') as HTMLElement | null;
+  if (sectionHost) {
+    const shared = sharedSectionMap.get(sectionHost);
+    if (shared && entries.has(shared)) {
+      pendingEntries.add(shared);
+      scheduleTick();
+      return;
     }
   }
-}
-
-function scheduleMeasurePending() {
-  if (typeof window === 'undefined') return;
-  if (pendingMeasureRafId !== null) return;
-  pendingMeasureRafId = window.requestAnimationFrame(measurePendingNow);
-}
-
-function measureAllNow() {
-  measureRafId = null;
-  if (typeof window === 'undefined') return;
-  const scrollY = window.scrollY;
-  latestScrollY = scrollY;
-  cachedViewportHeight = window.innerHeight || 800;
-  cachedDocHeight = Math.max(
-    cachedViewportHeight + 1,
-    document.documentElement.scrollHeight || cachedViewportHeight + 1
-  );
-
-  pendingEntries.clear();
   entries.forEach((entry) => {
-    syncEntryRect(entry, scrollY, cachedViewportHeight);
-  });
-
-  // Also sync global progress and threshold listeners immediately
-  const maxScroll = Math.max(1, cachedDocHeight - cachedViewportHeight);
-  const gTarget = clamp01(scrollY / maxScroll);
-  globalScrollProgress.set(gTarget);
-  if (globalProgressCurrent === 0 && gTarget > 0) {
-    globalProgressCurrent = gTarget;
-    globalSmoothProgress.set(gTarget);
-  }
-
-  thresholdListeners.forEach((listener) => {
-    const passed = scrollY > listener.threshold;
-    if (passed !== listener.lastState) {
-      listener.lastState = passed;
-      listener.cb(passed);
+    if (entry.el === el || entry.sharedHost === sectionHost) {
+      pendingEntries.add(entry);
     }
   });
+  scheduleTick();
 }
 
 export function scheduleMeasureAll(allowDuringScroll = false) {
@@ -234,21 +195,53 @@ export function scheduleMeasureAll(allowDuringScroll = false) {
     idleMeasureTimerId = window.setTimeout(() => {
       idleMeasureTimerId = null;
       scheduleMeasureAll(true);
-    }, 220);
+    }, 240);
     return;
   }
-  if (measureRafId !== null) return;
-  measureRafId = window.requestAnimationFrame(measureAllNow);
+  needsFullMeasure = true;
+  scheduleTick();
 }
 
 function tick(now: number) {
   rafId = null;
   if (typeof window === 'undefined') return;
 
-  // Read window.scrollY strictly ONCE at the start of the rAF frame, before any MotionValue writes
+  // =========================================================================
+  // PHASE 1: STRICT READ-BEFORE-WRITE (all DOM reads happen BEFORE any writes)
+  // =========================================================================
   const scrollY = window.scrollY;
   latestScrollY = scrollY;
 
+  if (needsFullMeasure) {
+    needsFullMeasure = false;
+    pendingEntries.clear();
+    cachedViewportHeight = window.innerHeight || cachedViewportHeight || 800;
+    cachedDocHeight = Math.max(
+      cachedViewportHeight + 1,
+      document.documentElement.scrollHeight || cachedViewportHeight + 1
+    );
+    entries.forEach((entry) => {
+      syncEntryRect(entry, scrollY, cachedViewportHeight);
+    });
+  } else if (pendingEntries.size > 0) {
+    cachedViewportHeight = window.innerHeight || cachedViewportHeight || 800;
+    cachedDocHeight = Math.max(
+      cachedViewportHeight + 1,
+      document.documentElement.scrollHeight || cachedViewportHeight + 1
+    );
+    const batch = Array.from(pendingEntries);
+    pendingEntries.clear();
+    for (let i = 0; i < batch.length; i++) {
+      const entry = batch[i];
+      if (entries.has(entry)) {
+        syncEntryRect(entry, scrollY, cachedViewportHeight);
+      }
+    }
+  }
+
+  // =========================================================================
+  // PHASE 2: PURE MATH & MOTIONVALUE WRITES (zero DOM layout reads below!)
+  // =========================================================================
   const rawDeltaMs = lastFrameTime === 0 ? 16 : now - lastFrameTime;
   const dt = lastFrameTime === 0 ? 0.016 : Math.min(0.05, Math.max(0.004, rawDeltaMs / 1000));
   lastFrameTime = now;
@@ -259,17 +252,18 @@ function tick(now: number) {
 
   if (dy !== 0) {
     reportScrollFrameDelta(rawDeltaMs);
-    rawScrollVelocity = Math.max(-2400, Math.min(2400, dy / dt));
-    lastScrollEventTime = now;
-  } else if (now - lastScrollEventTime > 40) {
-    rawScrollVelocity = 0;
   }
 
   const tier = getPerformanceTier();
+  const targetBlend = tier === 'lite' ? 1 : 0;
+  // Smoothly transition spring parameters over ~300ms so tier changes never jolt
+  const blendStep = Math.min(1, dt * 3.4);
+  liteBlend += (targetBlend - liteBlend) * blendStep;
+
   const isLite = tier === 'lite';
-  const restEps = isLite ? 0.002 : tier === 'balanced' ? 0.0008 : 0.0005;
-  const velEps = isLite ? 0.01 : tier === 'balanced' ? 0.004 : 0.0025;
-  const emitEps = isLite ? 0.0018 : tier === 'balanced' ? 0.0007 : 0.00045;
+  const restEps = isLite ? 0.003 : tier === 'balanced' ? 0.0014 : 0.0007;
+  const velEps = isLite ? 0.014 : tier === 'balanced' ? 0.006 : 0.003;
+  const emitEps = isLite ? 0.0026 : tier === 'balanced' ? 0.0014 : 0.0007;
 
   let anyMoving = false;
 
@@ -282,18 +276,17 @@ function tick(now: number) {
     }
   });
 
-  // 2. Update global page scroll progress bar (stiffness: 180, damping: 32, mass: 0.35)
+  // 2. Update global page scroll progress bar (stiffness: 200, damping: 34, mass: 0.32)
   const maxScroll = Math.max(1, cachedDocHeight - vh);
   const gTarget = clamp01(scrollY / maxScroll);
-  globalScrollProgress.set(gTarget);
   {
     const [nx, nv] = stepSpringAnalytical(
       globalProgressCurrent,
       globalProgressVel,
       gTarget,
-      180,
-      32,
-      0.35,
+      200,
+      34,
+      0.32,
       dt
     );
     globalProgressCurrent = nx;
@@ -311,44 +304,8 @@ function tick(now: number) {
     }
   }
 
-  // 3. Update global velocity aura spring (skipped on lite tier where aura is disabled)
-  if (!isLite) {
-    const [nx, nv] = stepSpringAnalytical(
-      globalVelocityCurrent,
-      globalVelocityVel,
-      rawScrollVelocity,
-      90,
-      28,
-      0.7,
-      dt
-    );
-    globalVelocityCurrent = nx;
-    globalVelocityVel = nv;
-    if (
-      Math.abs(globalVelocityCurrent - rawScrollVelocity) < 0.8 &&
-      Math.abs(globalVelocityVel) < 3 &&
-      rawScrollVelocity === 0
-    ) {
-      globalVelocityCurrent = 0;
-      globalVelocityVel = 0;
-    } else {
-      anyMoving = true;
-    }
-    if (Math.abs(globalVelocityCurrent - globalVelocityEmitted) >= 2.5 || globalVelocityCurrent === 0) {
-      if (globalVelocityEmitted !== globalVelocityCurrent) {
-        globalVelocityEmitted = globalVelocityCurrent;
-        globalSmoothVelocity.set(globalVelocityCurrent);
-      }
-    }
-  } else if (globalVelocityCurrent !== 0 || globalVelocityEmitted !== 0) {
-    globalVelocityCurrent = 0;
-    globalVelocityVel = 0;
-    globalVelocityEmitted = 0;
-    globalSmoothVelocity.set(0);
-  }
-
-  // 4. Update ONLY sections/stages near the current viewport (pure math, zero DOM reads!)
-  const margin = isLite ? 120 : 260;
+  // 3. Update ONLY sections/stages near the current viewport (pure math, zero DOM reads!)
+  const margin = isLite ? 90 : 180;
   const viewTop = scrollY - margin;
   const viewBottom = scrollY + vh + margin;
 
@@ -358,19 +315,20 @@ function tick(now: number) {
     const target = computeTargetProgress(entry, scrollY, vh);
 
     if (!isNear) {
-      // Offscreen: snap silently once so when scrolled back into view there's zero jump, then stay dormant
-      if (entry.lastEmitted !== target) {
+      // Offscreen: snap only if meaningfully shifted (prevents waking Framer Motion loop for distant sections)
+      if (Math.abs(entry.lastEmitted - target) > 0.025 || (target === 0 && entry.lastEmitted !== 0) || (target === 1 && entry.lastEmitted !== 1)) {
         entry.current = target;
         entry.velocity = 0;
         entry.lastEmitted = target;
-        entry.raw.set(target);
         entry.smooth.set(target);
       }
       return;
     }
 
-    entry.raw.set(target);
-    const {stiffness, damping, mass} = entry.spring;
+    // Gradual spring adaptation via liteBlend (zero sudden stiffness jumps)
+    const stiffness = entry.spring.stiffness * (1 + 0.18 * liteBlend);
+    const damping = entry.spring.damping * (1 + 0.1 * liteBlend);
+    const {mass} = entry.spring;
     const [nx, nv] = stepSpringAnalytical(
       entry.current,
       entry.velocity,
@@ -397,7 +355,7 @@ function tick(now: number) {
     }
   });
 
-  if (anyMoving) {
+  if (anyMoving || needsFullMeasure || pendingEntries.size > 0) {
     rafId = window.requestAnimationFrame(tick);
   } else {
     lastFrameTime = 0;
@@ -413,6 +371,7 @@ function scheduleTick() {
 function ensureEngineStarted() {
   if (isStarted || typeof window === 'undefined') return;
   isStarted = true;
+  liteBlend = getPerformanceTier() === 'lite' ? 1 : 0;
   latestScrollY = window.scrollY;
   lastScrollY = latestScrollY;
   cachedViewportHeight = window.innerHeight || 800;
@@ -428,7 +387,6 @@ function ensureEngineStarted() {
     resizeTimerId = window.setTimeout(() => {
       resizeTimerId = null;
       scheduleMeasureAll(true);
-      scheduleTick();
     }, 150);
   };
 
@@ -442,7 +400,7 @@ function ensureEngineStarted() {
       bodyResizeTimerId = window.setTimeout(() => {
         bodyResizeTimerId = null;
         scheduleMeasureAll(false);
-      }, 220);
+      }, 280);
     });
     bodyResizeObserver.observe(document.body);
   }
@@ -462,16 +420,26 @@ export function subscribeScrollThreshold(threshold: number, cb: (passed: boolean
   };
 }
 
+/**
+ * Subscribes an element to the unified read-before-write scroll engine.
+ * When `shareWithSection` is true (default for `section` mode), sibling trackers inside the same
+ * `<section>` or `<footer>` automatically deduplicate onto ONE shared spring & ONE DOM rect read,
+ * cutting per-frame math in half while keeping background watermarks/lines and foreground content
+ * 100% synchronized.
+ */
 export function useTrackedScrollProgress(
   targetRef: RefObject<HTMLElement | null>,
   mode: ScrollTrackMode,
   spring: SpringPhysics,
-  enabled = true
+  enabled = true,
+  shareWithSection = mode === 'section'
 ): {rawProgress: MotionValue<number>; smoothProgress: MotionValue<number>} {
-  const [values] = useState(() => ({
+  const [fallbackValues] = useState(() => ({
     raw: motionValue(mode === 'section' ? 0.5 : 0),
     smooth: motionValue(mode === 'section' ? 0.5 : 0),
   }));
+
+  const [boundValues, setBoundValues] = useState(fallbackValues);
 
   useEffect(() => {
     if (!enabled) return;
@@ -480,30 +448,63 @@ export function useTrackedScrollProgress(
 
     ensureEngineStarted();
 
+    const sectionHost = shareWithSection
+      ? (el.closest('section, footer') as HTMLElement | null)
+      : null;
+
+    if (sectionHost) {
+      const existing = sharedSectionMap.get(sectionHost);
+      if (existing && entries.has(existing)) {
+        existing.refCount += 1;
+        setBoundValues({raw: existing.raw, smooth: existing.smooth});
+        return () => {
+          existing.refCount -= 1;
+          if (existing.refCount <= 0) {
+            entries.delete(existing);
+            pendingEntries.delete(existing);
+            sharedSectionMap.delete(sectionHost);
+          }
+        };
+      }
+    }
+
+    const trackedEl = sectionHost ?? el;
     const initialVal = mode === 'section' ? 0.5 : 0;
     const entry: TrackedEntry = {
-      el,
+      el: trackedEl,
+      sharedHost: sectionHost,
       mode,
       spring,
-      raw: values.raw,
-      smooth: values.smooth,
+      raw: fallbackValues.raw,
+      smooth: fallbackValues.smooth,
       top: 0,
       height: 1,
       current: initialVal,
       velocity: 0,
       lastEmitted: initialVal,
       initialized: false,
+      refCount: 1,
     };
 
     entries.add(entry);
     pendingEntries.add(entry);
-    scheduleMeasurePending();
+    if (sectionHost) {
+      sharedSectionMap.set(sectionHost, entry);
+    }
+    setBoundValues(fallbackValues);
+    scheduleTick();
 
     return () => {
-      entries.delete(entry);
-      pendingEntries.delete(entry);
+      entry.refCount -= 1;
+      if (entry.refCount <= 0) {
+        entries.delete(entry);
+        pendingEntries.delete(entry);
+        if (sectionHost && sharedSectionMap.get(sectionHost) === entry) {
+          sharedSectionMap.delete(sectionHost);
+        }
+      }
     };
-  }, [enabled, mode, spring.damping, spring.mass, spring.stiffness, targetRef, values]);
+  }, [enabled, fallbackValues, mode, shareWithSection, spring.damping, spring.mass, spring.stiffness, targetRef]);
 
-  return {rawProgress: values.raw, smoothProgress: values.smooth};
+  return {rawProgress: boundValues.raw, smoothProgress: boundValues.smooth};
 }

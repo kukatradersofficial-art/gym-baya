@@ -22,7 +22,7 @@ import {
   globalSmoothVelocity,
   useTrackedScrollProgress,
 } from '../lib/scrollEngine';
-import {usePerformanceTier} from '../lib/performanceTier';
+import {getInitialPerformanceTier, usePerformanceTier} from '../lib/performanceTier';
 
 export const STAGGER_EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
@@ -37,41 +37,41 @@ export const STAGGER_VIEWPORT = {
  * tuned for silky response during both delicate trackpad glides and rapid wheel flicks.
  */
 export const SCROLL_SPRING_HERO = {
-  stiffness: 155,
-  damping: 26,
-  mass: 0.42,
+  stiffness: 185,
+  damping: 30,
+  mass: 0.36,
   restDelta: 0.0004,
   restSpeed: 0.001,
 } as const;
 
 export const SCROLL_SPRING_SILKY = {
-  stiffness: 135,
-  damping: 26,
-  mass: 0.48,
+  stiffness: 165,
+  damping: 30,
+  mass: 0.4,
   restDelta: 0.0005,
   restSpeed: 0.001,
 } as const;
 
 export const SCROLL_SPRING_RAIL = {
-  stiffness: 165,
-  damping: 30,
-  mass: 0.42,
+  stiffness: 195,
+  damping: 32,
+  mass: 0.36,
   restDelta: 0.0004,
   restSpeed: 0.001,
 } as const;
 
 export const SCROLL_SPRING_AMBIENT = {
-  stiffness: 110,
-  damping: 24,
-  mass: 0.56,
+  stiffness: 135,
+  damping: 28,
+  mass: 0.46,
   restDelta: 0.0005,
   restSpeed: 0.001,
 } as const;
 
 export const SCROLL_SPRING_WORD = {
-  stiffness: 150,
-  damping: 28,
-  mass: 0.44,
+  stiffness: 175,
+  damping: 30,
+  mass: 0.38,
   restDelta: 0.0005,
   restSpeed: 0.001,
 } as const;
@@ -767,13 +767,11 @@ export function CustomMagneticCursor() {
  * (settles cleanly via restDelta for zero idle drain)
  */
 export function ScrollProgressRail() {
-  const crestScaleY = useTransform(globalSmoothVelocity, [-1800, 0, 1800], [1.85, 1, 1.85], {clamp: true});
-
   return (
     <motion.div
       aria-hidden="true"
-      style={{scaleX: globalSmoothProgress, scaleY: crestScaleY, transformOrigin: '0% 0%'}}
-      className="fixed top-0 left-0 right-0 h-[2.5px] z-[65] bg-gradient-to-r from-[#B80710] via-[#E50914] to-white shadow-[0_0_20px_rgba(229,9,20,0.85)] pointer-events-none will-change-transform"
+      style={{scaleX: globalSmoothProgress, transformOrigin: '0% 0%'}}
+      className="fixed top-0 left-0 right-0 h-[2.5px] z-[65] bg-gradient-to-r from-[#B80710] via-[#E50914] to-white pointer-events-none will-change-transform"
     />
   );
 }
@@ -858,27 +856,12 @@ function BoundArchitecturalRule({
 
   return (
     <div className={`relative w-full py-2 -my-2 ${className}`}>
-      <div className="relative w-full overflow-hidden animate-line-wave">
+      <div className="relative w-full overflow-hidden">
         <motion.div
           style={{scaleX: smoothScaleX, opacity: lineOpacity, transformOrigin: 'left'}}
-          className="h-px w-full bg-gradient-to-r from-[#E50914]/75 via-white/[0.26] to-white/[0.08]"
-        />
-        {/* Continuously flowing brand-red light pulse along the separator */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-[#E50914] to-transparent animate-line-flow"
-        />
-        {/* Opposing white shimmer pulse for layered depth */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-px w-1/4 bg-gradient-to-r from-transparent via-white/80 to-transparent animate-line-flow-rev"
+          className="h-px w-full bg-gradient-to-r from-[#E50914]/80 via-white/[0.26] to-white/[0.08]"
         />
       </div>
-      {/* Subtle ghost echo line drifting counter-phase below the main rule */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none mt-[3px] h-px w-3/4 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent animate-stroke-drift-b"
-      />
     </div>
   );
 }
@@ -891,24 +874,12 @@ function StandaloneArchitecturalRule({className = ''}: {className?: string}) {
 
   return (
     <div ref={liveRef} className={`relative w-full py-2 -my-2 ${className}`}>
-      <div className="relative w-full overflow-hidden animate-line-wave">
+      <div className="relative w-full overflow-hidden">
         <motion.div
           style={{scaleX: smoothScaleX, opacity: lineOpacity, transformOrigin: 'left'}}
-          className="h-px w-full bg-gradient-to-r from-[#E50914]/75 via-white/[0.26] to-white/[0.08]"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-[1.5px] w-1/3 bg-gradient-to-r from-transparent via-[#E50914] to-transparent animate-line-flow"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute top-0 left-0 h-px w-1/4 bg-gradient-to-r from-transparent via-white/80 to-transparent animate-line-flow-rev"
+          className="h-px w-full bg-gradient-to-r from-[#E50914]/80 via-white/[0.26] to-white/[0.08]"
         />
       </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none mt-[3px] h-px w-3/4 bg-gradient-to-r from-transparent via-white/[0.08] to-transparent animate-stroke-drift-b"
-      />
     </div>
   );
 }
@@ -1024,37 +995,34 @@ function ActiveSectionFlowingLines({
   watermark,
   className = '',
 }: SectionFlowingLinesProps) {
-  const {ref: containerRef} = useOffscreenPause<HTMLDivElement>({
-    rootMargin: '40px 0px',
-    hideWhenOffscreen: true,
-    startVisible: false,
-  });
+  const containerRef = useRef<HTMLDivElement>(null);
   const canHover = useCanHoverPointer();
-  const perfTier = usePerformanceTier();
-  const isLite = perfTier === 'lite';
-  const isHigh = perfTier === 'high';
-  // On lite tier, ambient decorative lines/watermarks continue gliding smoothly on GPU CSS animations
-  // without per-frame JS inline style writes per section; upgrades automatically restore scroll-linked parallax.
+  const prefersReduced = usePrefersReducedMotion();
+  // Read initial hardware tier once so dynamic runtime tier adaptation NEVER shifts
+  // watermark depthScale or pops background SVG waves mid-scroll.
+  const initialTier = getInitialPerformanceTier();
+  const isLite = initialTier === 'lite';
+  const isHigh = initialTier === 'high';
+
+  // Shares ONE tracked scroll entry with sibling SectionReveal inside the same <section>
   const {smoothProgress} = useTrackedScrollProgress(
     containerRef,
     'section',
     SCROLL_SPRING_AMBIENT,
-    !isLite
+    !prefersReduced
   );
 
-  const depthScale = isLite ? 0 : canHover ? 1 : 0.65;
-  // Smooth, noticeable scroll-linked vertical parallax for decorative lines and ambient orbs
-  const waveY = useTransform(smoothProgress, [0, 1], [-54 * depthScale, 54 * depthScale], {clamp: true});
-  const counterWaveY = useTransform(smoothProgress, [0, 1], [54 * depthScale, -54 * depthScale], {clamp: true});
-  const orbY = useTransform(smoothProgress, [0, 1], [-48 * depthScale, 48 * depthScale], {clamp: true});
-  const counterOrbY = useTransform(smoothProgress, [0, 1], [48 * depthScale, -48 * depthScale], {clamp: true});
+  const depthScale = prefersReduced ? 0 : isLite ? 0.55 : canHover ? 1 : 0.7;
+  // Smooth scroll-linked vertical parallax for subtle architectural wave strokes
+  const waveY = useTransform(smoothProgress, [0, 1], [-46 * depthScale, 46 * depthScale], {clamp: true});
+  const counterWaveY = useTransform(smoothProgress, [0, 1], [42 * depthScale, -42 * depthScale], {clamp: true});
 
-  // Controlled, slow atmospheric background typography planes (scroll-linked, no velocity jerks)
-  const farTextX = useTransform(smoothProgress, [0, 1], [-40 * depthScale, 40 * depthScale], {clamp: true});
+  // Scroll-linked background typography planes (stationary when idle, smooth opposing motion during scroll)
+  const farTextX = useTransform(smoothProgress, [0, 1], [-44 * depthScale, 44 * depthScale], {clamp: true});
   const farTextY = useTransform(smoothProgress, [0, 1], [-48 * depthScale, 48 * depthScale], {clamp: true});
 
   const midTextX = useTransform(smoothProgress, [0, 1], [52 * depthScale, -52 * depthScale], {clamp: true});
-  const midTextY = useTransform(smoothProgress, [0, 1], [42 * depthScale, -42 * depthScale], {clamp: true});
+  const midTextY = useTransform(smoothProgress, [0, 1], [38 * depthScale, -38 * depthScale], {clamp: true});
 
   const palette = FLOW_LINE_PALETTES[variant];
   const preset = watermark ? WATERMARK_DEPTH_PRESETS[watermark.toUpperCase()] : undefined;
@@ -1065,32 +1033,23 @@ function ActiveSectionFlowingLines({
       ref={containerRef}
       aria-hidden="true"
       style={{contain: 'strict'}}
-      className={`pointer-events-none absolute inset-0 overflow-hidden select-none offscreen-paused ${className}`}
+      className={`pointer-events-none absolute inset-0 overflow-hidden select-none ${className}`}
     >
-      {/* Pre-feathered ambient floating depth light blooms (zero CSS blur repaints) */}
-      <motion.div
-        style={{y: orbY, background: palette.orbPrimary}}
-        className="hidden sm:block absolute -left-24 top-[10%] w-[520px] h-[520px] rounded-full animate-float-orb"
-      />
-      <motion.div
-        style={{
-          y: counterOrbY,
-          background: palette.orbSecondary,
-          animationDelay: '-6.5s',
-        }}
-        className="hidden md:block absolute -right-24 bottom-[8%] w-[480px] h-[480px] rounded-full animate-float-orb"
+      {/* Single subtle static ambient light bloom (zero continuous animation or CSS blur cost) */}
+      <div
+        style={{background: palette.orbPrimary}}
+        className="hidden sm:block absolute -left-24 top-[10%] w-[460px] h-[460px] rounded-full opacity-55"
       />
 
-      {/* Bidirectional Background Typography Planes */}
+      {/* Scroll-Linked Background Typography Planes (stationary at rest, glides strictly with scroll) */}
       {watermark && (
         <>
-          {/* Plane 1 (Far / Slowest): Monumental atmospheric outline display wordmark */}
           <motion.div
             style={{x: farTextX, y: farTextY}}
-            className="flex absolute inset-x-[-24%] top-[10%] justify-center overflow-hidden"
+            className="flex absolute inset-x-[-24%] top-[10%] justify-center overflow-hidden will-change-transform"
           >
             {watermark.toUpperCase() === 'MAX FITNESS' ? (
-              <span className="animate-watermark-drift font-display font-black uppercase tracking-[0.22em] text-[clamp(3.6rem,14.5vw,13.5rem)] leading-none whitespace-nowrap">
+              <span className="font-display font-black uppercase tracking-[0.22em] text-[clamp(3.6rem,14.5vw,13.5rem)] leading-none whitespace-nowrap">
                 <span
                   style={{WebkitTextStroke: '1px rgba(229, 9, 20, 0.34)'}}
                   className="text-[#E50914]/[0.11]"
@@ -1107,22 +1066,22 @@ function ActiveSectionFlowingLines({
             ) : (
               <span
                 style={{WebkitTextStroke: '1px rgba(255, 255, 255, 0.2)'}}
-                className="animate-watermark-drift font-display font-black uppercase tracking-[0.22em] text-[clamp(3.6rem,14.5vw,13.5rem)] leading-none text-white/[0.068] whitespace-nowrap"
+                className="font-display font-black uppercase tracking-[0.22em] text-[clamp(3.6rem,14.5vw,13.5rem)] leading-none text-white/[0.068] whitespace-nowrap"
               >
                 {watermark}
               </span>
             )}
           </motion.div>
 
-          {/* Plane 2 (Mid / Opposing): Counter-drifting editorial statement track (high tier desktop) */}
+          {/* Opposing mid-plane statement track on high-tier desktops (scroll-linked only) */}
           {isHigh && midTrackText && (
             <motion.div
               style={{x: midTextX, y: midTextY}}
-              className="hidden md:flex absolute inset-x-[-28%] top-[50%] justify-center overflow-hidden"
+              className="hidden md:flex absolute inset-x-[-28%] top-[50%] justify-center overflow-hidden will-change-transform"
             >
               <span
-                style={{WebkitTextStroke: '1px rgba(255, 255, 255, 0.18)'}}
-                className="animate-watermark-drift-mid font-display font-extrabold uppercase tracking-[0.26em] text-[clamp(1.9rem,5.8vw,5.2rem)] leading-none text-white/[0.055] whitespace-nowrap"
+                style={{WebkitTextStroke: '1px rgba(255, 255, 255, 0.16)'}}
+                className="font-display font-extrabold uppercase tracking-[0.26em] text-[clamp(1.9rem,5.8vw,5.2rem)] leading-none text-white/[0.05] whitespace-nowrap"
               >
                 {midTrackText}
               </span>
@@ -1131,73 +1090,52 @@ function ActiveSectionFlowingLines({
         </>
       )}
 
-      {/* Top-edge floating hairline stroke gliding horizontally */}
-      <div className="absolute top-8 inset-x-0 h-px overflow-hidden opacity-85">
+      {/* Subtle static top hairline accent */}
+      <div className="absolute top-8 inset-x-0 h-px opacity-65">
         <div className={`h-px w-full bg-gradient-to-r ${palette.hairline}`} />
-        <div
-          className={`absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r ${palette.hairline} animate-line-flow`}
-        />
       </div>
 
-      {/* Primary gently waving SVG contour stroke (single GPU-composited transform plane) */}
+      {/* Primary scroll-linked SVG contour line (zero idle animation) */}
       <motion.div
         style={{y: waveY}}
-        className="absolute inset-x-[-10%] top-[18%] h-[220px] animate-stroke-drift-a"
+        className="absolute inset-x-[-10%] top-[18%] h-[200px] will-change-transform"
       >
         <svg
-          viewBox="0 0 1440 220"
+          viewBox="0 0 1440 200"
           fill="none"
           preserveAspectRatio="none"
           className="w-full h-full"
         >
           <path
-            d="M0 112 C 260 44, 520 184, 780 108 C 1020 38, 1240 162, 1440 94"
+            d="M0 102 C 260 38, 520 172, 780 98 C 1020 34, 1240 152, 1440 86"
             stroke={palette.primary}
-            strokeWidth="1.25"
+            strokeWidth="1.2"
             strokeDasharray="18 14"
           />
-          <path
-            d="M0 144 C 310 92, 600 206, 910 132 C 1140 78, 1300 176, 1440 128"
-            stroke={palette.secondary}
-            strokeWidth="1"
-          />
         </svg>
       </motion.div>
 
-      {/* Secondary counter-drifting lower wave line */}
-      <motion.div
-        style={{y: counterWaveY}}
-        className="absolute inset-x-[-10%] bottom-[12%] h-[180px] animate-stroke-drift-b"
-      >
-        <svg
-          viewBox="0 0 1440 180"
-          fill="none"
-          preserveAspectRatio="none"
-          className="w-full h-full"
+      {/* Secondary counter-moving lower wave line on balanced/high tiers */}
+      {!isLite && (
+        <motion.div
+          style={{y: counterWaveY}}
+          className="hidden sm:block absolute inset-x-[-10%] bottom-[12%] h-[160px] will-change-transform"
         >
-          <path
-            d="M0 86 C 320 152, 640 24, 960 98 C 1180 148, 1320 56, 1440 102"
-            stroke={palette.secondary}
-            strokeWidth="1"
-            strokeDasharray="12 16"
-          />
-        </svg>
-      </motion.div>
-
-      {/* Subtle floating vertical edge hairlines + architectural calibration reticles */}
-      <div
-        className="hidden md:flex flex-col items-center gap-2 absolute left-6 lg:left-10 top-[20%] animate-vline-drift"
-      >
-        <span className={`font-mono-tabular text-[10px] leading-none ${palette.reticle}`}>+</span>
-        <span className={`h-36 w-px bg-gradient-to-b ${palette.hairline}`} />
-      </div>
-      <div
-        className="hidden md:flex flex-col items-center gap-2 absolute right-6 lg:right-10 bottom-[18%] animate-vline-drift"
-        style={{animationDelay: '-3.6s'}}
-      >
-        <span className={`h-40 w-px bg-gradient-to-b ${palette.hairline}`} />
-        <span className={`font-mono-tabular text-[10px] leading-none ${palette.reticle}`}>◇</span>
-      </div>
+          <svg
+            viewBox="0 0 1440 160"
+            fill="none"
+            preserveAspectRatio="none"
+            className="w-full h-full"
+          >
+            <path
+              d="M0 78 C 320 138, 640 22, 960 88 C 1180 134, 1320 50, 1440 92"
+              stroke={palette.secondary}
+              strokeWidth="1"
+              strokeDasharray="12 16"
+            />
+          </svg>
+        </motion.div>
+      )}
     </div>
   );
 }
@@ -1314,7 +1252,7 @@ function BoundParallaxText({
   if (as === 'span') {
     return (
       <span className={`relative block ${className}`}>
-        <motion.span style={withFade ? {y, opacity} : {y}} className="block">
+        <motion.span style={withFade ? {y, opacity} : {y}} className="block will-change-transform">
           {children}
         </motion.span>
       </span>
@@ -1323,7 +1261,9 @@ function BoundParallaxText({
 
   return (
     <div className={`relative ${className}`}>
-      <motion.div style={withFade ? {y, opacity} : {y}}>{children}</motion.div>
+      <motion.div style={withFade ? {y, opacity} : {y}} className="will-change-transform">
+        {children}
+      </motion.div>
     </div>
   );
 }
@@ -1430,7 +1370,7 @@ function BoundScrollTextParallax({
 
   return (
     <span className={`relative block ${className}`}>
-      <motion.span style={{y}} className="block">
+      <motion.span style={{y}} className="block will-change-transform">
         {children}
       </motion.span>
     </span>
@@ -1723,29 +1663,32 @@ function ActiveStickyHorizontalStage({
   const [maxShift, setMaxShift] = useState(0);
 
   useEffect(() => {
-    const measure = () => {
+    let measureRaf: number | null = null;
+    const measureNow = () => {
+      measureRaf = null;
       const vp = viewportRef.current;
       const rail = railRef.current;
       if (!vp || !rail) return;
       const diff = Math.max(0, rail.scrollWidth - vp.clientWidth);
       setMaxShift((prev) => (prev === diff ? prev : diff));
     };
+    const scheduleMeasure = () => {
+      if (measureRaf !== null) return;
+      measureRaf = window.requestAnimationFrame(measureNow);
+    };
 
-    measure();
-    const ro = new ResizeObserver(measure);
+    scheduleMeasure();
+    const ro = new ResizeObserver(scheduleMeasure);
     if (viewportRef.current) ro.observe(viewportRef.current);
     if (railRef.current) ro.observe(railRef.current);
-    window.addEventListener('resize', measure, {passive: true});
-    const t1 = window.setTimeout(measure, 250);
-    const t2 = window.setTimeout(measure, 800);
+    window.addEventListener('resize', scheduleMeasure, {passive: true});
     if (typeof document !== 'undefined' && document.fonts?.ready) {
-      document.fonts.ready.then(measure).catch(() => {});
+      document.fonts.ready.then(scheduleMeasure).catch(() => {});
     }
     return () => {
       ro.disconnect();
-      window.removeEventListener('resize', measure);
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
+      window.removeEventListener('resize', scheduleMeasure);
+      if (measureRaf !== null) window.cancelAnimationFrame(measureRaf);
     };
   }, []);
 
@@ -1779,7 +1722,7 @@ function ActiveStickyHorizontalStage({
           <motion.div
             aria-hidden="true"
             style={{x: bgX, y: bgY}}
-            className="pointer-events-none select-none absolute inset-x-[-18%] top-1/2 -translate-y-1/2 flex justify-center"
+            className="pointer-events-none select-none absolute inset-x-[-18%] top-1/2 -translate-y-1/2 flex justify-center will-change-transform"
           >
             <span
               style={{WebkitTextStroke: '1px rgba(229, 9, 20, 0.2)'}}
@@ -1792,7 +1735,7 @@ function ActiveStickyHorizontalStage({
 
         <div className="relative z-10 mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8">
           <StickyStageProgressContext.Provider value={smoothProgress}>
-            <motion.div style={{y: headerY}}>{header}</motion.div>
+            <motion.div style={{y: headerY}} className="will-change-transform">{header}</motion.div>
 
             <div ref={viewportRef} className="mt-7 lg:mt-8 overflow-visible">
               <motion.div
@@ -1851,16 +1794,12 @@ function ActiveSectionReveal({
   const ref = useRef<HTMLDivElement>(null);
   const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
-  const y = useTransform(smoothProgress, [0, 0.16, 0.84, 1], [24, 0, 0, -18], {clamp: true});
-  const scale = useTransform(smoothProgress, [0, 0.16, 0.84, 1], [0.985, 1, 1, 0.988], {clamp: true});
-  const opacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.68, 1, 1, 0.76], {clamp: true});
-
+  // Share a single tracked scroll progress to all nested parallax headings, rules, and layers
+  // without continuously scaling/re-compositing the entire 1000px+ section DOM tree.
   return (
     <div ref={ref} className={`relative ${className}`}>
       <SectionScrollProgressContext.Provider value={smoothProgress}>
-        <motion.div style={{y, scale, opacity, transformOrigin: 'center top'}}>
-          {children}
-        </motion.div>
+        {children}
       </SectionScrollProgressContext.Provider>
     </div>
   );
@@ -1942,7 +1881,7 @@ function BoundScrollSlideIn({
 
   return (
     <div className={`relative ${className}`}>
-      <motion.div style={{y, opacity}}>{children}</motion.div>
+      <motion.div style={{y, opacity}} className="will-change-transform">{children}</motion.div>
     </div>
   );
 }
@@ -1997,31 +1936,33 @@ interface ScrollCinemaStageProps {
 function ActiveScrollCinemaStage({
   children,
   className = '',
-}: ScrollCinemaStageProps & {withTilt: boolean}) {
+}: ScrollCinemaStageProps) {
   const ref = useRef<HTMLDivElement>(null);
   const {smoothProgress} = useTrackedScrollProgress(ref, 'section', SCROLL_SPRING_SILKY);
 
-  const scale = useTransform(smoothProgress, [0, 0.5, 1], [0.984, 1, 0.986], {clamp: true});
-  const opacity = useTransform(smoothProgress, [0, 0.12, 0.88, 1], [0.78, 1, 1, 0.82], {clamp: true});
-
+  // Provide tightly-scoped local stage scroll progress to nested ParallaxLayers and ParallaxImageFrames
+  // without forcing an extra full-grid offscreen scale compositing surface.
   return (
     <div ref={ref} className={`relative ${className}`}>
       <StageScrollProgressContext.Provider value={smoothProgress}>
-        <motion.div style={{scale, opacity, transformOrigin: 'center center'}}>
-          {children}
-        </motion.div>
+        {children}
       </StageScrollProgressContext.Provider>
     </div>
   );
 }
 
 export function ScrollCinemaStage({children, className = ''}: ScrollCinemaStageProps) {
-  const canHover = useCanHoverPointer();
-  return (
-    <ActiveScrollCinemaStage withTilt={canHover} className={className}>
-      {children}
-    </ActiveScrollCinemaStage>
-  );
+  const inherited = useInheritedScrollProgress();
+  if (inherited) {
+    return (
+      <div className={`relative ${className}`}>
+        <StageScrollProgressContext.Provider value={inherited}>
+          {children}
+        </StageScrollProgressContext.Provider>
+      </div>
+    );
+  }
+  return <ActiveScrollCinemaStage className={className}>{children}</ActiveScrollCinemaStage>;
 }
 
 /**
@@ -2160,7 +2101,7 @@ function BoundParallaxLayer({
 
   return (
     <div className={`relative ${className}`}>
-      <motion.div style={{y}} className="h-full">
+      <motion.div style={{y}} className="h-full will-change-transform">
         {children}
       </motion.div>
     </div>
@@ -2234,15 +2175,20 @@ function BoundParallaxImageFrame({
   intensity = 7,
   progress,
 }: ParallaxImageFrameProps & {progress: MotionValue<number>}) {
-  const clamped = Math.min(Math.max(Math.round(intensity * 0.56), 7), 10);
+  const clamped = Math.min(Math.max(Math.round(intensity * 0.45), 5), 8);
+  const allowDynamicScale = getInitialPerformanceTier() === 'high';
 
-  // Subtle vertical counter-travel + smooth progressive zoom with zero exposed frame edges
+  // Subtle vertical counter-travel with static overshoot scale on integrated/mobile GPUs
+  // (avoids per-frame tile re-rasterization while keeping rich scroll parallax intact).
   const y = useTransform(progress, [0, 1], [`-${clamped}%`, `${clamped}%`], {clamp: true});
-  const scale = useTransform(progress, [0, 1], [1.15, 1.24], {clamp: true});
+  const scale = useTransform(progress, [0, 1], [1.09, 1.15], {clamp: true});
 
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <motion.div style={{y, scale}} className="w-full h-full">
+      <motion.div
+        style={allowDynamicScale ? {y, scale} : {y}}
+        className={`w-full h-full will-change-transform ${allowDynamicScale ? '' : 'scale-[1.12]'}`}
+      >
         {children}
       </motion.div>
     </div>
@@ -2295,22 +2241,45 @@ export function ParallaxImageFrame({
 }
 
 /**
- * Smooth spring-interpolated numeric readout for calorie & macro counters
+ * Zero-mount-overhead smooth numeric readout for calorie & macro counters.
+ * Allocates zero Framer springs or timers on mount and only animates when `value` changes.
  */
 export function AnimatedNumber({value, format = true}: {value: number; format?: boolean}) {
-  const spring = useSpring(value, {stiffness: 120, damping: 22});
   const [display, setDisplay] = useState(value);
+  const currentRef = useRef(value);
 
   useEffect(() => {
-    spring.set(value);
-  }, [spring, value]);
+    const startVal = currentRef.current;
+    if (startVal === value) return;
+    if (typeof window === 'undefined' || reducedMotionStore.getSnapshot()) {
+      currentRef.current = value;
+      setDisplay(value);
+      return;
+    }
 
-  useEffect(() => {
-    return spring.on('change', (latest) => {
-      const rounded = Math.round(latest);
-      setDisplay((prev) => (prev === rounded ? prev : rounded));
-    });
-  }, [spring]);
+    const durationMs = 260;
+    const startTime = performance.now();
+    let rafId = 0;
+
+    const step = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = Math.round(startVal + (value - startVal) * eased);
+      if (next !== currentRef.current) {
+        currentRef.current = next;
+        setDisplay(next);
+      }
+      if (t < 1) {
+        rafId = window.requestAnimationFrame(step);
+      } else {
+        currentRef.current = value;
+        setDisplay(value);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(step);
+    return () => window.cancelAnimationFrame(rafId);
+  }, [value]);
 
   return <>{format ? display.toLocaleString('en-IN') : display}</>;
 }

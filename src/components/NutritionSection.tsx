@@ -119,16 +119,12 @@ export function NutritionSection() {
                     <Utensils className="w-4 h-4 text-[#E50914] shrink-0" />
                   </div>
 
-                  <ParallaxText speed="split-top">
-                    <h3 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                      {activePlan.label}
-                    </h3>
-                  </ParallaxText>
-                  <ParallaxText speed="split-bottom">
-                    <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
-                      {activePlan.summary}
-                    </p>
-                  </ParallaxText>
+                  <h3 className="mt-2.5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                    {activePlan.label}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#A1A1AA]">
+                    {activePlan.summary}
+                  </p>
 
                   {/* Macro Metrics Grid */}
                   <div className="mt-6 grid grid-cols-2 gap-3">

@@ -85,42 +85,33 @@ export function TrainingDisciplinesSection() {
           {TRAINING_PROGRAMS.map((program, bIdx) => {
             const isActive = program.id === activeId;
             const accent = DISCIPLINE_ACCENTS[program.id] ?? DISCIPLINE_ACCENTS['strength-training'];
-            const floatClass =
-              bIdx % 3 === 0
-                ? 'animate-float-a'
-                : bIdx % 3 === 1
-                  ? 'animate-float-b'
-                  : 'animate-float-c';
             return (
-              <motion.div
+              <div
                 key={program.id}
                 data-cursor="FOCUS"
                 data-gloss="true"
                 onMouseEnter={() => setActiveId(program.id)}
                 onClick={() => setActiveId(program.id)}
-                whileHover={{y: -5, scale: 1.01}}
-                whileTap={{scale: 0.985}}
-                transition={{type: 'spring', stiffness: 190, damping: 24}}
-                className={`gloss-interactive ${floatClass} hover-float-pause group relative shrink-0 w-[410px] lg:w-[520px] xl:w-[580px] h-[440px] lg:h-[470px] xl:h-[490px] rounded-2xl overflow-hidden border cursor-pointer transition-[border-color,box-shadow] duration-350 ${
+                className={`gloss-interactive group relative shrink-0 w-[410px] lg:w-[520px] xl:w-[580px] h-[440px] lg:h-[470px] xl:h-[490px] rounded-2xl overflow-hidden border cursor-pointer transition-[transform,border-color,box-shadow] duration-250 ease-out hover:-translate-y-1 ${
                   bIdx % 2 === 1 ? 'mt-5' : 'mb-5'
                 } ${
                   isActive
-                    ? 'border-[#E50914]/60 bg-[#0A0A0C] shadow-[0_28px_68px_-20px_rgba(229,9,20,0.34),0_20px_48px_-16px_rgba(0,0,0,0.9)]'
+                    ? 'border-[#E50914]/60 bg-[#0A0A0C] shadow-[0_18px_38px_-12px_rgba(229,9,20,0.3),0_12px_28px_-10px_rgba(0,0,0,0.82)]'
                     : 'border-white/[0.11] bg-[#121215] hover:border-[#E50914]/50'
                 }`}
               >
-                {/* Full-Bleed Authentic Gym Photography with Dual-Axis Zoom Parallax */}
-                <ParallaxImageFrame intensity={16} axis="both" className="absolute inset-0 w-full h-full">
+                {/* Full-Bleed Authentic Gym Photography with Subtle Scroll Parallax */}
+                <ParallaxImageFrame intensity={14} axis="both" className="absolute inset-0 w-full h-full">
                   <ResilientImage
                     src={program.image}
                     alt={program.imageAlt}
-                    loading="eager"
+                    loading={bIdx < 2 ? 'eager' : 'lazy'}
                     className={`w-full h-full object-cover ${
                       program.imagePosition ?? 'object-center'
-                    } transition-all duration-700 ease-out ${
+                    } transition-[opacity,transform] duration-500 ease-out ${
                       isActive
-                        ? 'opacity-80 scale-[1.04]'
-                        : 'opacity-58 group-hover:opacity-78 group-hover:scale-[1.05]'
+                        ? 'opacity-80 scale-[1.03]'
+                        : 'opacity-58 group-hover:opacity-78 group-hover:scale-[1.04]'
                     }`}
                   />
                 </ParallaxImageFrame>
@@ -149,19 +140,15 @@ export function TrainingDisciplinesSection() {
 
                 {/* Full Storytelling Content */}
                 <div className="absolute inset-x-0 bottom-0 z-10 p-6 xl:p-7">
-                  <ParallaxText speed="split-top">
-                    <p className={`font-mono-tabular text-xs font-medium ${accent.text}`}>
-                      {program.subtitle}
-                    </p>
-                    <h3 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
-                      {program.title}
-                    </h3>
-                  </ParallaxText>
-                  <ParallaxText speed="split-bottom">
-                    <p className="mt-2 max-w-lg text-sm leading-[1.62] text-[#D4D4D8] line-clamp-2">
-                      {program.description}
-                    </p>
-                  </ParallaxText>
+                  <p className={`font-mono-tabular text-xs font-medium ${accent.text}`}>
+                    {program.subtitle}
+                  </p>
+                  <h3 className="mt-1 font-display text-3xl font-bold tracking-tight text-white">
+                    {program.title}
+                  </h3>
+                  <p className="mt-2 max-w-lg text-sm leading-[1.62] text-[#D4D4D8] line-clamp-2">
+                    {program.description}
+                  </p>
 
                   <div className="mt-4 pt-4 border-t border-white/12 grid grid-cols-3 gap-3">
                     <div>
@@ -204,23 +191,20 @@ export function TrainingDisciplinesSection() {
                   </div>
 
                   <div className="mt-4">
-                    <motion.a
+                    <a
                       href={buildWhatsAppUrl(program.whatsappMessage)}
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor="CHAT"
-                      whileHover={{y: -1.5, scale: 1.015}}
-                      whileTap={{scale: 0.97}}
-                      transition={{type: 'spring', stiffness: 240, damping: 24}}
                       onClick={(e) => e.stopPropagation()}
-                      className="group/cta btn-kinetic inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E50914] hover:bg-[#B80710] hover:shadow-[0_12px_28px_-8px_rgba(229,9,20,0.68)] text-white text-xs font-semibold tracking-[0.02em] transition-[background-color,box-shadow] duration-200 whitespace-nowrap"
+                      className="group/cta btn-kinetic inline-flex items-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full bg-[#E50914] hover:bg-[#B80710] hover:-translate-y-0.5 active:scale-[0.98] hover:shadow-[0_12px_28px_-8px_rgba(229,9,20,0.68)] text-white text-xs font-semibold tracking-[0.02em] transition-[background-color,box-shadow,transform] duration-200 whitespace-nowrap"
                     >
                       <span>Start {program.shortTitle} on WhatsApp</span>
                       <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />
-                    </motion.a>
+                    </a>
                   </div>
                 </div>
-              </motion.div>
+              </div>
             );
           })}
         </StickyHorizontalStage>

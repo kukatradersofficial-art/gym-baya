@@ -56,10 +56,10 @@ export function EnquiryModal({tier, onClose}: EnquiryModalProps) {
           transition={{duration: 0.24, ease: MODAL_EASE}}
           className="fixed inset-0 z-[90] flex items-center justify-center p-4 sm:p-6"
         >
-          {/* Dark, softly blurred atmospheric backdrop (outside-click dismiss) */}
+          {/* Crisp dark atmospheric backdrop (outside-click dismiss, zero full-screen blur cost) */}
           <div
             onClick={onClose}
-            className="absolute inset-0 bg-[#070709]/82 backdrop-blur-md"
+            className="absolute inset-0 bg-[#070709]/88"
           />
 
           {/* Cinematic MAX FITNESS Enquiry Card */}

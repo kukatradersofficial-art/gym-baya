@@ -108,14 +108,11 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   ? {opacity: 1, y: 0, scale: 1}
                   : {opacity: 0, y: cardHiddenY, scale: 0.988}
               }
-              whileHover={{y: -4, scale: 1.008}}
               transition={{
-                duration: 0.95,
+                duration: 0.72,
                 ease: STAGGER_EASE,
-                y: {type: 'spring', stiffness: 190, damping: 24},
-                scale: {type: 'spring', stiffness: 190, damping: 24},
               }}
-              className="group liquid-glass liquid-glass-sheen animate-float-a hover-float-pause h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#38BDF8]/55 hover:shadow-[0_28px_68px_-20px_rgba(56,189,248,0.26)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
+              className="group liquid-glass h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#38BDF8]/55 hover:-translate-y-1 hover:shadow-[0_18px_36px_-12px_rgba(56,189,248,0.2)] p-6 sm:p-8 overflow-hidden transition-[transform,border-color,box-shadow] duration-250 ease-out"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 pb-4 border-b border-white/[0.09]">
@@ -129,21 +126,17 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   </span>
                 </div>
 
-                <ParallaxText speed="split-top">
-                  <h3 className="mt-5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                    <span className="text-[#E50914]">MAX</span>{' '}
-                    <span className="text-white">FITNESS</span>{' '}
-                    <span className="text-white/90">HIRIYUR</span>
-                  </h3>
-                </ParallaxText>
+                <h3 className="mt-5 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                  <span className="text-[#E50914]">MAX</span>{' '}
+                  <span className="text-white">FITNESS</span>{' '}
+                  <span className="text-white/90">HIRIYUR</span>
+                </h3>
 
-                <ParallaxText speed="split-bottom">
-                  <address className="mt-3 not-italic text-base sm:text-lg leading-relaxed text-[#E4E4E7]">
-                    {GYM_INFO.addressShort}
-                    <br />
-                    <span className="text-[#A1A1AA]">{GYM_INFO.addressCity}</span>
-                  </address>
-                </ParallaxText>
+                <address className="mt-3 not-italic text-base sm:text-lg leading-relaxed text-[#E4E4E7]">
+                  {GYM_INFO.addressShort}
+                  <br />
+                  <span className="text-[#A1A1AA]">{GYM_INFO.addressCity}</span>
+                </address>
 
                 <p className="mt-4 text-xs sm:text-sm leading-relaxed text-[#A1A1AA]">
                   Visit Coach {GYM_INFO.coachName} directly on Sri Shyla Road near Jain Temple Road
@@ -153,16 +146,11 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
 
               {/* Liquid Glass Tactile Utility Actions */}
               <div className="mt-7 pt-6 border-t border-white/[0.09] flex flex-wrap gap-2.5">
-                <motion.button
+                <button
                   type="button"
                   data-cursor="COPY"
-                  initial={{opacity: 0, y: 12}}
-                  animate={gridInView ? {opacity: 1, y: 0} : {opacity: 0, y: 12}}
-                  transition={{duration: 0.45, delay: 0.18, ease: STAGGER_EASE}}
-                  whileHover={{y: -2}}
-                  whileTap={{scale: 0.95}}
                   onClick={handleCopyAddress}
-                  className="liquid-glass-bar gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-full border border-white/20 hover:border-white/45 text-xs font-medium text-white transition-colors cursor-pointer whitespace-nowrap"
+                  className="liquid-glass-bar gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-full border border-white/20 hover:border-white/45 hover:-translate-y-0.5 active:scale-[0.97] text-xs font-medium text-white transition-[border-color,transform] duration-200 cursor-pointer whitespace-nowrap"
                 >
                   {copied ? (
                     <>
@@ -175,37 +163,27 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                       <span>Copy Address</span>
                     </>
                   )}
-                </motion.button>
+                </button>
 
-                <motion.a
+                <a
                   href={GYM_INFO.telHref}
                   data-cursor="CALL"
-                  initial={{opacity: 0, y: 12}}
-                  animate={gridInView ? {opacity: 1, y: 0} : {opacity: 0, y: 12}}
-                  transition={{duration: 0.45, delay: 0.24, ease: STAGGER_EASE}}
-                  whileHover={{y: -2}}
-                  whileTap={{scale: 0.95}}
-                  className="liquid-glass-bar gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-full border border-white/20 hover:border-white/45 text-xs font-mono-tabular font-medium text-white transition-colors whitespace-nowrap"
+                  className="liquid-glass-bar gloss-interactive inline-flex items-center gap-2 min-h-[42px] px-4 py-2 rounded-full border border-white/20 hover:border-white/45 hover:-translate-y-0.5 active:scale-[0.97] text-xs font-mono-tabular font-medium text-white transition-[border-color,transform] duration-200 whitespace-nowrap"
                 >
                   <Phone className="w-3.5 h-3.5 text-[#A1A1AA]" />
                   <span>{GYM_INFO.phoneDisplay}</span>
-                </motion.a>
+                </a>
 
-                <motion.a
+                <a
                   href={GYM_INFO.googleMapsShareUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   data-cursor="MAP"
-                  initial={{opacity: 0, y: 12}}
-                  animate={gridInView ? {opacity: 1, y: 0} : {opacity: 0, y: 12}}
-                  transition={{duration: 0.45, delay: 0.3, ease: STAGGER_EASE}}
-                  whileHover={{y: -2, scale: 1.03}}
-                  whileTap={{scale: 0.95}}
-                  className="group/dir btn-kinetic inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] hover:shadow-[0_10px_24px_-8px_rgba(2,132,199,0.65)] text-xs font-semibold text-white transition-all duration-200 whitespace-nowrap"
+                  className="group/dir btn-kinetic inline-flex items-center gap-2 min-h-[42px] px-5 py-2 rounded-full bg-[#0284C7] hover:bg-[#0369A1] hover:-translate-y-0.5 active:scale-[0.97] hover:shadow-[0_10px_24px_-8px_rgba(2,132,199,0.65)] text-xs font-semibold text-white transition-[background-color,box-shadow,transform] duration-200 whitespace-nowrap"
                 >
                   <span>Directions</span>
                   <ExternalLink className="w-3.5 h-3.5 transition-transform duration-200 group-hover/dir:translate-x-0.5 group-hover/dir:-translate-y-0.5" />
-                </motion.a>
+                </a>
               </div>
             </motion.div>
           </ParallaxLayer>
@@ -220,23 +198,15 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   ? {opacity: 1, y: 0, scale: 1}
                   : {opacity: 0, y: cardHiddenY, scale: 0.988}
               }
-              whileHover={{y: -4, scale: 1.008}}
               transition={{
-                duration: 0.95,
+                duration: 0.72,
                 delay: 0.08,
                 ease: STAGGER_EASE,
-                y: {type: 'spring', stiffness: 190, damping: 24},
-                scale: {type: 'spring', stiffness: 190, damping: 24},
               }}
-              className="group liquid-glass liquid-glass-sheen animate-float-b hover-float-pause scroll-mt-24 h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#F59E0B]/55 hover:shadow-[0_28px_68px_-20px_rgba(245,158,11,0.24)] p-6 sm:p-8 overflow-hidden transition-[border-color,box-shadow] duration-400"
+              className="group liquid-glass scroll-mt-24 h-full flex flex-col justify-between rounded-2xl border border-white/[0.14] hover:border-[#F59E0B]/55 hover:-translate-y-1 hover:shadow-[0_18px_36px_-12px_rgba(245,158,11,0.18)] p-6 sm:p-8 overflow-hidden transition-[transform,border-color,box-shadow] duration-250 ease-out"
             >
               <div>
-                <motion.div
-                  initial={{opacity: 0, y: 10}}
-                  animate={gridInView ? {opacity: 1, y: 0} : {opacity: 0, y: 10}}
-                  transition={{duration: 0.5, delay: 0.16, ease: STAGGER_EASE}}
-                  className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.09]"
-                >
+                <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-white/[0.09]">
                   <span className="inline-flex items-center gap-2 font-mono-tabular text-xs text-[#A1A1AA]">
                     <Clock className="w-3.5 h-3.5 text-[#F59E0B] transition-transform duration-300 group-hover:rotate-12" />
                     <span>Operating Hours (IST)</span>
@@ -248,23 +218,15 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                   >
                     {liveStatus.statusText}
                   </span>
-                </motion.div>
+                </div>
 
                 <dl className="mt-3 divide-y divide-white/[0.08] border-b border-white/[0.08]">
-                  {WEEKLY_SCHEDULE.map((row, rIdx) => {
+                  {WEEKLY_SCHEDULE.map((row) => {
                     const isToday = row.dayOfWeek === liveStatus.todayDayOfWeek;
                     return (
-                      <motion.div
+                      <div
                         key={row.day}
-                        initial={{opacity: 0, y: 8}}
-                        animate={gridInView ? {opacity: 1, y: 0} : {opacity: 0, y: 8}}
-                        transition={{
-                          delay: 0.16 + rIdx * 0.05,
-                          duration: 0.65,
-                          ease: STAGGER_EASE,
-                        }}
-                        whileHover={{x: 2}}
-                        className={`px-3.5 py-3 flex items-center justify-between gap-4 text-sm transition-colors hover:bg-white/[0.04] ${
+                        className={`px-3.5 py-3 flex items-center justify-between gap-4 text-sm transition-[background-color,transform] duration-200 hover:translate-x-0.5 hover:bg-white/[0.04] ${
                           isToday ? 'bg-white/[0.07] text-white font-medium' : 'text-[#A1A1AA]'
                         }`}
                       >
@@ -287,21 +249,16 @@ export function LocationSection({liveStatus}: LocationSectionProps) {
                         >
                           {row.hoursLabel}
                         </dd>
-                      </motion.div>
+                      </div>
                     );
                   })}
                 </dl>
               </div>
 
-              <motion.p
-                initial={{opacity: 0}}
-                animate={gridInView ? {opacity: 1} : {opacity: 0}}
-                transition={{duration: 0.6, delay: 0.55}}
-                className="mt-5 text-xs text-[#71717A] leading-relaxed"
-              >
+              <p className="mt-5 text-xs text-[#71717A] leading-relaxed">
                 Sunday is observed as our club-wide Recovery Day for equipment calibration and
                 structured rest.
-              </motion.p>
+              </p>
             </motion.div>
           </ParallaxLayer>
           </div>

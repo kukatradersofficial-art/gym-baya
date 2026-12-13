@@ -143,41 +143,33 @@ export function CinemaLookbookSection() {
         >
           {CINEMA_LOOKBOOK.map((shot, idx) => {
             const isContain = Boolean(shot.contain);
-            const floatClass = shot.isOwner
-              ? ''
-              : idx % 2 === 0
-                ? 'animate-float-a hover-float-pause'
-                : 'animate-float-b hover-float-pause';
             return (
-              <motion.button
+              <button
                 key={shot.id}
                 type="button"
                 data-cursor="OPEN"
                 data-gloss="true"
-                whileHover={{y: -5, scale: 1.01}}
-                whileTap={{scale: 0.985}}
-                transition={{type: 'spring', stiffness: 190, damping: 24}}
                 onClick={() => setLightboxIdx(idx)}
-                className={`gloss-interactive ${floatClass} group relative flex flex-col justify-between shrink-0 w-[410px] lg:w-[520px] xl:w-[590px] text-left rounded-2xl overflow-hidden border bg-[#121215] cursor-pointer transition-[border-color,box-shadow] duration-400 ${
+                className={`gloss-interactive group relative flex flex-col justify-between shrink-0 w-[410px] lg:w-[520px] xl:w-[590px] text-left rounded-2xl overflow-hidden border bg-[#121215] cursor-pointer transition-[transform,border-color,box-shadow] duration-250 ease-out hover:-translate-y-1 active:scale-[0.99] ${
                   idx % 2 === 1 ? 'mt-5' : 'mb-5'
                 } ${
                   shot.isOwner
-                    ? 'liquid-glass-sheen border-white/[0.16] hover:border-[#E50914]/65 shadow-[0_20px_54px_-16px_rgba(0,0,0,0.8)] hover:shadow-[0_24px_64px_-14px_rgba(229,9,20,0.34)]'
-                    : 'border-white/[0.1] hover:border-[#E50914]/55 hover:shadow-[0_32px_72px_-20px_rgba(229,9,20,0.34),0_20px_44px_-16px_rgba(0,0,0,0.88)]'
+                    ? 'border-white/[0.16] hover:border-[#E50914]/65 shadow-[0_14px_30px_-10px_rgba(0,0,0,0.72)] hover:shadow-[0_18px_38px_-12px_rgba(229,9,20,0.3)]'
+                    : 'border-white/[0.1] hover:border-[#E50914]/55 hover:shadow-[0_18px_36px_-12px_rgba(229,9,20,0.28),0_12px_24px_-10px_rgba(0,0,0,0.78)]'
                 }`}
               >
                 <ParallaxImageFrame
-                  intensity={isContain ? 6 : 16}
+                  intensity={isContain ? 6 : 14}
                   axis={isContain ? 'vertical' : 'both'}
                   className="aspect-[16/10.5] w-full bg-[#0A0A0C]"
                 >
                   <ResilientImage
                     src={shot.image}
                     alt={shot.imageAlt}
-                    loading="eager"
+                    loading={idx < 2 ? 'eager' : 'lazy'}
                     className={`w-full h-full ${
                       isContain ? 'object-contain bg-[#0A0A0C]' : 'object-cover'
-                    } ${shot.objectPosition ?? 'object-center'} transition-transform duration-700 ease-out group-hover:scale-[1.06]`}
+                    } ${shot.objectPosition ?? 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.04]`}
                   />
                 </ParallaxImageFrame>
 
@@ -185,8 +177,8 @@ export function CinemaLookbookSection() {
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C]/92 via-[#0A0A0C]/16 to-transparent pointer-events-none" />
                 )}
 
-                <div className="liquid-glass-bar absolute top-4 right-4 z-10 w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/90 group-hover:bg-[#E50914] group-hover:border-[#E50914] group-hover:scale-110 transition-all duration-300">
-                  <Expand className="w-4 h-4 transition-transform duration-300 group-hover:rotate-90" />
+                <div className="bg-[#0A0A0C]/80 absolute top-4 right-4 z-10 w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-white/90 group-hover:bg-[#E50914] group-hover:border-[#E50914] group-hover:scale-105 transition-[background-color,border-color,transform] duration-200">
+                  <Expand className="w-4 h-4 transition-transform duration-200 group-hover:rotate-90" />
                 </div>
 
                 <div
@@ -196,21 +188,17 @@ export function CinemaLookbookSection() {
                       : 'absolute bottom-0 inset-x-0 p-6 z-10'
                   }
                 >
-                  <ParallaxText speed="split-top">
-                    <div className="flex items-center gap-2 font-mono-tabular text-[11px] text-[#A1A1AA]">
-                      <span className="text-[#E50914] font-semibold">{shot.frame}</span>
-                      <span>·</span>
-                      <span>{shot.zone}</span>
-                    </div>
-                    <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
-                      {shot.title}
-                    </h3>
-                  </ParallaxText>
-                  <ParallaxText speed="split-bottom">
-                    <p className="mt-1 text-xs text-[#D4D4D8] max-w-md">{shot.caption}</p>
-                  </ParallaxText>
+                  <div className="flex items-center gap-2 font-mono-tabular text-[11px] text-[#A1A1AA]">
+                    <span className="text-[#E50914] font-semibold">{shot.frame}</span>
+                    <span>·</span>
+                    <span>{shot.zone}</span>
+                  </div>
+                  <h3 className="mt-1 font-display text-2xl font-bold tracking-tight text-white">
+                    {shot.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-[#D4D4D8] max-w-md">{shot.caption}</p>
                 </div>
-              </motion.button>
+              </button>
             );
           })}
         </StickyHorizontalStage>
@@ -252,7 +240,7 @@ export function CinemaLookbookSection() {
                       <ResilientImage
                         src={shot.image}
                         alt={shot.imageAlt}
-                        loading="eager"
+                        loading={idx <= mobileReelIdx + 1 ? 'eager' : 'lazy'}
                         className={`w-full h-full ${isContain ? 'object-contain' : 'object-cover'} ${shot.objectPosition ?? 'object-center'}`}
                       />
                     </ParallaxImageFrame>
@@ -277,22 +265,19 @@ export function CinemaLookbookSection() {
             })}
           </div>
 
-          {/* Animated Mobile Swipe Progress Pills */}
+          {/* Mobile Swipe Progress Pills */}
           <div className="mt-2 flex items-center justify-center gap-2" aria-label="Gallery slide indicators">
             {CINEMA_LOOKBOOK.map((shot, idx) => {
               const active = idx === mobileReelIdx;
               return (
-                <motion.button
+                <button
                   key={shot.id}
                   type="button"
                   onClick={() => scrollToMobileShot(idx)}
                   aria-label={`View photo ${idx + 1}: ${shot.title}`}
-                  animate={{
-                    width: active ? 28 : 8,
-                    backgroundColor: active ? '#E50914' : 'rgba(255,255,255,0.2)',
-                  }}
-                  transition={{type: 'spring', stiffness: 360, damping: 26}}
-                  className="h-1.5 rounded-full cursor-pointer"
+                  className={`h-1.5 rounded-full cursor-pointer transition-[width,background-color] duration-250 ease-out ${
+                    active ? 'w-7 bg-[#E50914]' : 'w-2 bg-white/20'
+                  }`}
                 />
               );
             })}
@@ -316,7 +301,7 @@ export function CinemaLookbookSection() {
             animate={{opacity: 1}}
             exit={{opacity: 0}}
             transition={{duration: 0.22}}
-            className="modal-backdrop-blur fixed inset-0 z-[85] bg-[#0A0A0C]/92 backdrop-blur-xl flex flex-col items-center justify-center p-4 sm:p-8"
+            className="fixed inset-0 z-[85] bg-[#0A0A0C]/95 flex flex-col items-center justify-center p-4 sm:p-8"
             onClick={() => setLightboxIdx(null)}
           >
             <motion.div

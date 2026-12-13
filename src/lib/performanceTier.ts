@@ -14,18 +14,28 @@ type NavigatorWithHints = Navigator & {
   webkitConnection?: NetworkInformationLike;
 };
 
-let currentTier: PerformanceTier = 'high';
-let baselineTier: PerformanceTier = 'high';
+const TIER_ORDER: PerformanceTier[] = ['lite', 'balanced', 'high'];
+
+let currentTier: PerformanceTier = 'balanced';
+let baselineTier: PerformanceTier = 'balanced';
+let initialHardwareTier: PerformanceTier = 'balanced';
 let initialized = false;
 const listeners = new Set<() => void>();
 
-// Rolling frame-time telemetry window so struggling devices automatically adapt
-// AND restore richer effects if sustained smooth rendering returns.
-let slowFrameStreak = 0;
-let fastFrameStreak = 0;
-let totalSampledScrollFrames = 0;
-let slowSampledScrollFrames = 0;
+// Smoothed EMA frame telemetry + hysteresis + cooldown to eliminate unnecessary tier flapping
+let emaFrameMs = 16.7;
+let steadySampleCount = 0;
+let slowSteadyStreak = 0;
+let fastSteadyStreak = 0;
+let lastTierSwitchMs = 0;
+let hydrationIgnoreUntilMs = 0;
 let dynamicallyDowngraded = false;
+
+const TIER_SWITCH_COOLDOWN_MS = 4500;
+
+function nowMs(): number {
+  return typeof performance !== 'undefined' ? performance.now() : Date.now();
+}
 
 function applyTierAttribute(tier: PerformanceTier) {
   if (typeof document !== 'undefined' && document.documentElement) {
@@ -36,6 +46,7 @@ function applyTierAttribute(tier: PerformanceTier) {
 function setTier(next: PerformanceTier) {
   if (currentTier === next) return;
   currentTier = next;
+  lastTierSwitchMs = nowMs();
   applyTierAttribute(next);
   listeners.forEach((cb) => cb());
 }
@@ -59,18 +70,19 @@ function detectHardwareBaselineTier(): PerformanceTier {
   const isTouchViewport =
     window.matchMedia?.('(hover: none) and (pointer: coarse)').matches || window.innerWidth < 768;
 
-  // Low-RAM (2GB–4GB), low-core mobile, Save-Data, or 2G/3G start on 'lite' compositing
-  // while preserving ALL scroll-linked parallax, floating lines, and interactive motion.
+  // Low-RAM (<= 4GB), low-core PCs/phones (<= 4 cores), Save-Data, or 2G/3G start on 'lite' compositing
+  // while preserving ALL scroll-linked parallax typography, watermarks, architectural lines, and sticky galleries.
   if (
     saveData ||
     isSlowNet ||
     (mem !== undefined && mem <= 4) ||
-    (cores !== undefined && cores <= 4 && isTouchViewport)
+    (cores !== undefined && cores <= 4)
   ) {
     return 'lite';
   }
 
-  if (isTouchViewport || (cores !== undefined && cores <= 6)) {
+  // Standard Windows laptops/desktops (<= 8 cores) & mobile touch devices use 'balanced' compositing
+  if (isTouchViewport || (cores !== undefined && cores <= 8)) {
     return 'balanced';
   }
 
@@ -81,6 +93,7 @@ export function initPerformanceTier(): PerformanceTier {
   if (initialized) return currentTier;
   initialized = true;
   baselineTier = detectHardwareBaselineTier();
+  initialHardwareTier = baselineTier;
   currentTier = baselineTier;
   applyTierAttribute(currentTier);
 
@@ -114,63 +127,93 @@ export function initPerformanceTier(): PerformanceTier {
 }
 
 /**
- * Called by scrollEngine during active scrolling with real rAF delta ms.
- * - Steps down to 'lite' compositing if a device sustains slow scroll frames (>36ms).
- * - Restores back to baselineTier ('balanced'/'high') if sustained smooth frames (<20ms) return
- *   when the downgrade was triggered dynamically (never overrides prefers-reduced-motion or Save-Data).
+ * Called briefly when a deferred section mounts so one-time React hydration frames
+ * are never misread as steady-state scroll lag and never trigger false tier downgrades.
+ */
+export function markHydrationWindow(durationMs = 260) {
+  const until = nowMs() + durationMs;
+  if (until > hydrationIgnoreUntilMs) {
+    hydrationIgnoreUntilMs = until;
+  }
+}
+
+/**
+ * Called by scrollEngine during active steady-state scrolling with real rAF delta ms.
+ * - Ignores tab-switches, idle pauses, and section hydration windows.
+ * - Uses an exponential moving average (EMA) + cooldown + single-step hysteresis
+ *   so tier changes are gradual, reliable, and never cause oscillation or jumps.
  */
 export function reportScrollFrameDelta(deltaMs: number) {
-  // Ignore tab-switch, idle pauses, or isolated chunk-hydration pauses (> 120ms)
-  if (deltaMs <= 0 || deltaMs > 120) return;
+  if (deltaMs <= 4 || deltaMs > 95) return;
 
-  if (currentTier === 'lite') {
-    // Allow hysteresis-based restoration when performance genuinely recovers
-    if (dynamicallyDowngraded && baselineTier !== 'lite') {
-      if (deltaMs <= 20) {
-        fastFrameStreak += 1;
-        if (fastFrameStreak >= 45) {
-          dynamicallyDowngraded = false;
-          fastFrameStreak = 0;
-          slowFrameStreak = 0;
-          totalSampledScrollFrames = 0;
-          slowSampledScrollFrames = 0;
-          setTier(baselineTier);
-        }
-      } else if (deltaMs > 30) {
-        fastFrameStreak = 0;
-      }
+  const now = nowMs();
+  if (now < hydrationIgnoreUntilMs) return;
+
+  // Smooth EMA prevents isolated 1-frame GC pauses from triggering false tier switches
+  emaFrameMs = emaFrameMs * 0.84 + deltaMs * 0.16;
+  steadySampleCount += 1;
+
+  if (now - lastTierSwitchMs < TIER_SWITCH_COOLDOWN_MS) return;
+
+  const currentIdx = TIER_ORDER.indexOf(currentTier);
+  const baselineIdx = TIER_ORDER.indexOf(baselineTier);
+
+  // Gradual step-down (one tier at a time: high -> balanced -> lite) only on sustained slow scrolling
+  if (currentIdx > 0) {
+    if (deltaMs > 36) {
+      slowSteadyStreak += 1;
+      fastSteadyStreak = 0;
+    } else if (deltaMs < 24) {
+      slowSteadyStreak = Math.max(0, slowSteadyStreak - 2);
     }
-    return;
+
+    if (
+      steadySampleCount >= 24 &&
+      (slowSteadyStreak >= 14 || (emaFrameMs > 40 && slowSteadyStreak >= 8))
+    ) {
+      const nextTier = TIER_ORDER[currentIdx - 1];
+      dynamicallyDowngraded = true;
+      slowSteadyStreak = 0;
+      fastSteadyStreak = 0;
+      steadySampleCount = 0;
+      setTier(nextTier);
+      return;
+    }
   }
 
-  totalSampledScrollFrames += 1;
-  if (deltaMs > 36) {
-    slowFrameStreak += 1;
-    slowSampledScrollFrames += 1;
-    fastFrameStreak = 0;
-  } else {
-    slowFrameStreak = Math.max(0, slowFrameStreak - 1);
-  }
-
-  const isTouch =
-    typeof window !== 'undefined' &&
-    (window.matchMedia?.('(hover: none) and (pointer: coarse)').matches || window.innerWidth < 768);
-  const streakLimit = isTouch ? 8 : 18;
-  const sampleMin = isTouch ? 24 : 40;
-
-  if (
-    slowFrameStreak >= streakLimit ||
-    (totalSampledScrollFrames >= sampleMin && slowSampledScrollFrames / totalSampledScrollFrames > 0.6)
-  ) {
-    dynamicallyDowngraded = true;
-    fastFrameStreak = 0;
-    setTier('lite');
+  // Gradual step-up back toward hardware baselineTier when sustained smooth rendering returns
+  if (dynamicallyDowngraded && currentIdx < baselineIdx) {
+    if (deltaMs <= 20 && emaFrameMs <= 22) {
+      fastSteadyStreak += 1;
+      if (fastSteadyStreak >= 55) {
+        const nextTier = TIER_ORDER[currentIdx + 1];
+        if (nextTier === baselineTier) {
+          dynamicallyDowngraded = false;
+        }
+        fastSteadyStreak = 0;
+        slowSteadyStreak = 0;
+        steadySampleCount = 0;
+        setTier(nextTier);
+      }
+    } else if (deltaMs > 30) {
+      fastSteadyStreak = 0;
+    }
   }
 }
 
 export function getPerformanceTier(): PerformanceTier {
   if (!initialized) initPerformanceTier();
   return currentTier;
+}
+
+/**
+ * Returns the initial hardware-detected baseline tier (stable across the session).
+ * Structural layout/amplitude choices read this so runtime tier adaptation NEVER causes
+ * sudden positional jumps or mid-scroll element popping.
+ */
+export function getInitialPerformanceTier(): PerformanceTier {
+  if (!initialized) initPerformanceTier();
+  return initialHardwareTier;
 }
 
 export function usePerformanceTier(): PerformanceTier {

@@ -5,7 +5,6 @@ import {BrandLogo} from './BrandLogo';
 import {
   ArchitecturalRule,
   ParallaxLayer,
-  ParallaxText,
   STAGGER_VIEWPORT,
   ScrollCinemaStage,
   ScrollFadeUp,
@@ -165,17 +164,13 @@ export function Footer() {
 
         <ScrollFadeUp delay={0.14} yOffset={16}>
           <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[#71717A]">
-            <ParallaxText speed="split-top" as="span">
-              <p>
-                © {new Date().getFullYear()}{' '}
-                <span className="text-[#E50914] font-semibold">MAX</span>{' '}
-                <span className="text-white font-semibold">FITNESS</span> HIRIYUR. All rights
-                reserved.
-              </p>
-            </ParallaxText>
-            <ParallaxText speed="split-bottom" as="span">
-              <p className="font-mono-tabular">Sri Shyla Road · Hiriyur, Karnataka 577598</p>
-            </ParallaxText>
+            <p>
+              © {new Date().getFullYear()}{' '}
+              <span className="text-[#E50914] font-semibold">MAX</span>{' '}
+              <span className="text-white font-semibold">FITNESS</span> HIRIYUR. All rights
+              reserved.
+            </p>
+            <p className="font-mono-tabular">Sri Shyla Road · Hiriyur, Karnataka 577598</p>
           </div>
         </ScrollFadeUp>
       </SectionReveal>

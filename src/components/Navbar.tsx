@@ -286,7 +286,7 @@ export function Navbar({liveStatus, onOpenTrialModal}: NavbarProps) {
             animate={{opacity: 1, y: 0}}
             exit={{opacity: 0, y: -8}}
             transition={{duration: 0.26, ease: [0.22, 1, 0.36, 1]}}
-            className="modal-backdrop-blur md:hidden overflow-hidden border-t border-white/[0.08] bg-[#0A0A0C]/98 backdrop-blur-xl px-6 py-6"
+            className="md:hidden overflow-hidden border-t border-white/[0.08] bg-[#0A0A0C]/98 px-6 py-6"
           >
             <motion.div
               initial={{opacity: 0, y: -8}}

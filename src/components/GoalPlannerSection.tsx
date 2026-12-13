@@ -423,17 +423,13 @@ export function GoalPlannerSection() {
               <div className="gloss-surface animate-float-b hover-float-pause h-full rounded-2xl border border-white/[0.1] hover:border-white/[0.26] hover:shadow-[0_28px_68px_-24px_rgba(56,189,248,0.24)] transition-[border-color,box-shadow] duration-500 p-6 sm:p-8 flex flex-col justify-between">
               <div>
                 <div className="flex items-baseline justify-between border-b border-white/[0.08] pb-3.5">
-                  <ParallaxText speed="split-top" as="span">
-                    <span className="font-mono-tabular text-xs text-[#A1A1AA]">Daily Target</span>
-                  </ParallaxText>
-                  <ParallaxText speed="split-bottom" as="span">
-                    <span className="font-mono-tabular text-xs text-[#A1A1AA]">
-                      BMI {results.bmi.toFixed(1)} ·{' '}
-                      <span className={`font-medium ${results.bmiMeta.toneClass}`}>
-                        {results.bmiMeta.label}
-                      </span>
+                  <span className="font-mono-tabular text-xs text-[#A1A1AA]">Daily Target</span>
+                  <span className="font-mono-tabular text-xs text-[#A1A1AA]">
+                    BMI {results.bmi.toFixed(1)} ·{' '}
+                    <span className={`font-medium ${results.bmiMeta.toneClass}`}>
+                      {results.bmiMeta.label}
                     </span>
-                  </ParallaxText>
+                  </span>
                 </div>
 
                 {/* Spring-Animated Monochrome + Vermilion Macro Ring with Zero-Gravity Levitation */}

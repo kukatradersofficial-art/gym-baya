@@ -8,6 +8,7 @@ import {
   useOffscreenPause,
 } from './CinematicEffects';
 import {useTrackedScrollProgress} from '../lib/scrollEngine';
+import {getInitialPerformanceTier} from '../lib/performanceTier';
 import {Magnetic} from './Magnetic';
 import {ResilientImage} from './ResilientImage';
 
@@ -49,11 +50,11 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
   );
 
   const wordScale = canHoverPointer ? 1 : 0.65;
+  const allowDynamicScale = getInitialPerformanceTier() === 'high';
 
   // 6-stop sculpted non-linear parallax curves: silky gentle takeoff -> crisp opposing aperture depth -> soft horizon settle
   const backdropY = useTransform(smoothScroll, SCROLL_STOPS, ['0%', '2.5%', '8.5%', '16%', '22.5%', '26%'], {clamp: true});
   const backdropScale = useTransform(smoothScroll, SCROLL_STOPS, [1.03, 1.042, 1.07, 1.105, 1.135, 1.15], {clamp: true});
-  const copyOpacity = useTransform(smoothScroll, [0, 0.58, 0.84, 1], [1, 1, 0.82, 0.62], {clamp: true});
 
   // Layered opposing vertical typography planes (zero horizontal wander, pure vertical aperture depth)
   const kickerRunY = useTransform(
@@ -101,25 +102,6 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
     {clamp: true}
   );
 
-  const ownerCaptionTopY = useTransform(
-    smoothScroll,
-    SCROLL_STOPS,
-    [0, -1 * wordScale, -3.5 * wordScale, -6 * wordScale, -8 * wordScale, -9 * wordScale],
-    {clamp: true}
-  );
-  const ownerCaptionMidY = useTransform(
-    smoothScroll,
-    SCROLL_STOPS,
-    [0, 0.5 * wordScale, 1.5 * wordScale, 3 * wordScale, 4.2 * wordScale, 5 * wordScale],
-    {clamp: true}
-  );
-  const ownerCaptionBotY = useTransform(
-    smoothScroll,
-    SCROLL_STOPS,
-    [0, 1 * wordScale, 4 * wordScale, 7 * wordScale, 9.5 * wordScale, 11 * wordScale],
-    {clamp: true}
-  );
-
   const portraitY = useTransform(
     smoothScroll,
     SCROLL_STOPS,
@@ -129,12 +111,6 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
   const portraitScale = useTransform(smoothScroll, SCROLL_STOPS, [1, 1.005, 1.014, 1.024, 1.032, 1.036], {clamp: true});
   const portraitImgY = useTransform(smoothScroll, SCROLL_STOPS, ['0%', '1.2%', '4%', '7.5%', '10.5%', '12%'], {clamp: true});
   const portraitImgScale = useTransform(smoothScroll, SCROLL_STOPS, [1.05, 1.06, 1.082, 1.11, 1.135, 1.15], {clamp: true});
-  const hudBadgeY = useTransform(
-    smoothScroll,
-    SCROLL_STOPS,
-    [0, -2 * wordScale, -7 * wordScale, -13 * wordScale, -18 * wordScale, -20 * wordScale],
-    {clamp: true}
-  );
   const scrollCueOpacity = useTransform(smoothScroll, [0, 0.22], [1, 0], {clamp: true});
   const marqueeRow1X = useTransform(smoothScroll, SCROLL_STOPS, [0, -8, -28, -56, -80, -92], {clamp: true});
   const marqueeRow2X = useTransform(smoothScroll, SCROLL_STOPS, [0, 8, 28, 56, 80, 92], {clamp: true});
@@ -145,28 +121,23 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
       ref={sectionRef}
       className="section-contain-sticky relative min-h-[96svh] flex flex-col justify-between overflow-x-clip bg-[#0A0A0C]"
     >
-      {/* Parallax Full-Bleed Atmospheric Gym Photography */}
-      <motion.div
-        style={{y: backdropY, scale: backdropScale}}
-        className="absolute inset-0 z-0 overflow-hidden pointer-events-none"
-      >
+      {/* Parallax Full-Bleed Atmospheric Gym Photography (scrims separated so only photo translates) */}
+      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
         <motion.div
-          initial={{opacity: 0, scale: 1.09}}
-          animate={{opacity: 1, scale: 1}}
-          transition={{duration: 1.35, delay: 0.1, ease: [0.22, 1, 0.36, 1]}}
-          className="w-full h-full"
+          style={allowDynamicScale ? {y: backdropY, scale: backdropScale} : {y: backdropY}}
+          className={`w-full h-full will-change-transform ${allowDynamicScale ? '' : 'scale-[1.08]'}`}
         >
           <ResilientImage
             src={ASSETS.strengthFloor}
             alt="MAX FITNESS HIRIYUR strength training floor on Sri Shyla Road"
             loading="eager"
             fetchPriority="auto"
-            className="w-full h-full object-cover object-center animate-cinema-pan opacity-35"
+            className="w-full h-full object-cover object-center opacity-35"
           />
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0C] via-[#0A0A0C]/80 to-[#0A0A0C]/42" />
         <div className="absolute inset-0 bg-gradient-to-t from-[#0A0A0C] via-transparent to-[#0A0A0C]/72" />
-      </motion.div>
+      </div>
 
       {/* Ambient Floating & Waving Architectural Lines + Subtle Background Typography */}
       <SectionFlowingLines variant="warm" watermark="MAX FITNESS" className="z-[2]" />
@@ -175,18 +146,16 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
       <div className="relative z-10 flex-1 flex items-center mx-auto w-full max-w-[1360px] px-4 sm:px-6 lg:px-8 pt-24 pb-10 md:pt-28 md:pb-12">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-9 lg:gap-12 items-center">
           {/* Left 7 Columns: Kinetic Editorial Typography */}
-          <motion.div
-            style={{opacity: copyOpacity}}
-            className="lg:col-span-7"
-          >
+          <div className="lg:col-span-7">
             <motion.div
               style={{y: kickerRunY}}
+              className="will-change-transform"
             >
               <motion.div
-                initial={{opacity: 0, y: 14, clipPath: 'inset(0% 0% 100% 0%)'}}
-                animate={{opacity: 1, y: 0, clipPath: 'inset(0% 0% 0% 0%)'}}
-                transition={{duration: 0.95, delay: 0.22, ease: HERO_CINEMA_EASE}}
-                className="animate-text-kicker flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-mono-tabular text-[#A1A1AA]"
+                initial={{opacity: 0, y: 12}}
+                animate={{opacity: 1, y: 0}}
+                transition={{duration: 0.85, delay: 0.18, ease: HERO_CINEMA_EASE}}
+                className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm font-mono-tabular text-[#A1A1AA]"
               >
                 <span className="text-white font-medium">
                   {GYM_INFO.rating} <span className="text-[#FACC15]">★</span> Google Rated
@@ -205,7 +174,11 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             {/* Masked Cinema Headline Reveal + Sculpted Opposing Vertical Aperture Parallax */}
             <h1 className="mt-5 font-display font-extrabold tracking-tight leading-[0.95] text-white text-[clamp(2.8rem,6.4vw,5.4rem)] [text-wrap:balance]">
               <motion.span
-                style={{y: line1RunY, scale: line1Scale, opacity: line1Opacity, transformOrigin: 'left center'}}
+                style={
+                  allowDynamicScale
+                    ? {y: line1RunY, scale: line1Scale, opacity: line1Opacity, transformOrigin: 'left center'}
+                    : {y: line1RunY, opacity: line1Opacity}
+                }
                 className="block will-change-transform"
               >
                 <span className="inline-flex flex-wrap gap-x-[0.26em] animate-text-float">
@@ -234,7 +207,11 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 </span>
               </motion.span>
               <motion.span
-                style={{y: line2RunY, scale: line2Scale, opacity: line2Opacity, transformOrigin: 'left center'}}
+                style={
+                  allowDynamicScale
+                    ? {y: line2RunY, scale: line2Scale, opacity: line2Opacity, transformOrigin: 'left center'}
+                    : {y: line2RunY, opacity: line2Opacity}
+                }
                 className="block will-change-transform"
               >
                 <span className="inline-flex flex-wrap gap-x-[0.26em] animate-text-float-rev">
@@ -277,6 +254,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
 
             <motion.div
               style={{y: subtitleRunY, opacity: subtitleOpacity}}
+              className="will-change-transform"
             >
               <motion.p
                 initial={{y: 12}}
@@ -292,6 +270,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             {/* Action Row (Subtle Magnetic on PC + Soft Tap on Mobile) */}
             <motion.div
               style={{y: ctaRunY}}
+              className="will-change-transform"
             >
               <motion.div
                 initial={{opacity: 0, y: 18, scale: 0.985}}
@@ -331,21 +310,17 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
             {/* Live IST Status Strip with Flowing Shimmer Hairline */}
             <motion.div
               style={{y: statusRunY}}
+              className="will-change-transform"
             >
               <motion.div
                 initial={{opacity: 0, y: 12}}
                 animate={{opacity: 1, y: 0}}
                 transition={{duration: 0.85, delay: 0.96, ease: HERO_CINEMA_EASE}}
-                className="relative mt-9 pt-5 border-t border-white/[0.09] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-mono-tabular text-[#A1A1AA] overflow-hidden"
+                className="relative mt-9 pt-5 border-t border-white/[0.09] flex flex-wrap items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-mono-tabular text-[#A1A1AA]"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-0 left-0 h-px w-1/3 bg-gradient-to-r from-transparent via-[#E50914]/85 to-transparent animate-line-flow"
-                />
                 <div className="inline-flex items-center gap-2">
                   {liveStatus.isOpen && (
                     <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#22C55E] opacity-70" />
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-[#22C55E]" />
                     </span>
                   )}
@@ -369,55 +344,43 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                 </motion.a>
               </motion.div>
             </motion.div>
-          </motion.div>
+          </div>
 
           {/* Right 5 Columns: Premium Gym Owner Portrait Showcase */}
           <motion.div
-            style={{y: portraitY, scale: portraitScale}}
+            style={allowDynamicScale ? {y: portraitY, scale: portraitScale} : {y: portraitY}}
             className="lg:col-span-5 will-change-transform"
           >
             <div className="relative group">
               {/* Pre-feathered warm-edge radial glow behind owner frame (zero CSS filter blur cost) */}
-              <motion.div
+              <div
                 aria-hidden="true"
-                initial={{opacity: 0, scale: 0.95}}
-                animate={{opacity: 0.85, scale: 1}}
-                transition={{duration: 1.25, delay: 0.35, ease: [0.22, 1, 0.36, 1]}}
                 style={{
                   background:
                     'radial-gradient(66% 64% at 28% 72%, rgba(229, 9, 20, 0.3) 0%, rgba(184, 7, 16, 0.14) 44%, transparent 74%), radial-gradient(58% 54% at 78% 24%, rgba(184, 7, 16, 0.22) 0%, transparent 72%)',
                 }}
-                className="pointer-events-none absolute -inset-7 rounded-[32px] transition-opacity duration-700 group-hover:opacity-100"
+                className="pointer-events-none absolute -inset-7 rounded-[32px] opacity-85 transition-opacity duration-500 group-hover:opacity-100"
               />
 
-              <motion.div
-                initial={{y: 12}}
-                animate={{y: 0}}
-                whileHover={{y: -3}}
-                transition={{
-                  y: {type: 'spring', stiffness: 200, damping: 24},
-                }}
-                className="liquid-glass-sheen relative rounded-2xl overflow-hidden border border-white/[0.16] group-hover:border-[#E50914]/65 bg-[#121215] shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)] group-hover:shadow-[0_28px_72px_-16px_rgba(229,9,20,0.36)] transition-[border-color,box-shadow] duration-500"
+              <div
+                className="relative rounded-2xl overflow-hidden border border-white/[0.16] group-hover:border-[#E50914]/65 bg-[#121215] shadow-[0_18px_40px_-14px_rgba(0,0,0,0.8)] transition-[transform,border-color,box-shadow] duration-300 ease-out hover:-translate-y-1"
               >
                 <div className="relative aspect-[4/4.6] overflow-hidden">
                   <motion.div
-                    style={{y: portraitImgY, scale: portraitImgScale}}
-                    className="w-full h-full"
+                    style={
+                      allowDynamicScale
+                        ? {y: portraitImgY, scale: portraitImgScale}
+                        : {y: portraitImgY}
+                    }
+                    className={`w-full h-full will-change-transform ${allowDynamicScale ? '' : 'scale-[1.09]'}`}
                   >
-                    <motion.div
-                      initial={{scale: 1.03}}
-                      animate={{scale: 1}}
-                      transition={{duration: 0.85, ease: [0.22, 1, 0.36, 1]}}
-                      className="w-full h-full"
-                    >
-                      <ResilientImage
-                        src={ASSETS.ownerPortraitMain}
-                        alt="Coach Jeeva, founder and head trainer at MAX FITNESS HIRIYUR"
-                        loading="eager"
-                        fetchPriority="high"
-                        className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
-                      />
-                    </motion.div>
+                    <ResilientImage
+                      src={ASSETS.ownerPortraitMain}
+                      alt="Coach Jeeva, founder and head trainer at MAX FITNESS HIRIYUR"
+                      loading="eager"
+                      fetchPriority="high"
+                      className="w-full h-full object-cover object-top transition-transform duration-700 ease-out group-hover:scale-[1.025]"
+                    />
                   </motion.div>
 
                   {/* Subtle vignette keeping owner's face natural, bright, and crisp */}
@@ -426,9 +389,8 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   <motion.div
                     initial={{opacity: 0, y: -8}}
                     animate={{opacity: 1, y: 0}}
-                    style={{y: hudBadgeY}}
-                    transition={{duration: 0.85, delay: 0.65, ease: [0.22, 1, 0.36, 1]}}
-                    className="liquid-glass-bar animate-float-badge hover-float-pause absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 rounded-full border border-white/[0.18] px-3.5 py-1.5"
+                    transition={{duration: 0.72, delay: 0.45, ease: [0.22, 1, 0.36, 1]}}
+                    className="liquid-glass absolute top-3.5 right-3.5 sm:top-4 sm:right-4 z-10 rounded-full border border-white/[0.18] px-3.5 py-1.5"
                   >
                     <span className="font-mono-tabular text-[11px] font-medium text-white tracking-[0.06em]">
                       Founder · Coach {GYM_INFO.coachName}
@@ -436,36 +398,26 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
                   </motion.div>
 
                   <motion.div
-                    initial={{opacity: 0, y: 18, scale: 0.97}}
-                    animate={{opacity: 1, y: 0, scale: 1}}
-                    transition={{duration: 0.72, delay: 0.56, ease: [0.16, 1, 0.3, 1]}}
-                    className="liquid-glass-bar animate-float-badge hover-float-pause absolute bottom-3.5 inset-x-3.5 sm:bottom-4 sm:inset-x-4 z-10 rounded-xl border border-white/[0.18] p-4 sm:p-5 overflow-hidden"
-                    style={{animationDelay: '-2.2s'}}
+                    initial={{opacity: 0, y: 14}}
+                    animate={{opacity: 1, y: 0}}
+                    transition={{duration: 0.65, delay: 0.4, ease: [0.16, 1, 0.3, 1]}}
+                    className="liquid-glass absolute bottom-3.5 inset-x-3.5 sm:bottom-4 sm:inset-x-4 z-10 rounded-xl border border-white/[0.18] p-4 sm:p-5 overflow-hidden"
                   >
-                    <motion.p
-                      style={{y: ownerCaptionTopY}}
-                      className="font-mono-tabular text-xs font-semibold"
-                    >
+                    <p className="font-mono-tabular text-xs font-semibold">
                       <span className="text-[#A1A1AA]">COACH {GYM_INFO.coachName.toUpperCase()} ·</span>{' '}
                       <span className="text-[#E50914]">MAX</span>{' '}
                       <span className="text-white">FITNESS</span>{' '}
                       <span className="text-[#A1A1AA]">HIRIYUR</span>
-                    </motion.p>
-                    <motion.p
-                      style={{y: ownerCaptionMidY}}
-                      className="mt-1 font-display text-lg sm:text-2xl font-semibold tracking-tight text-white"
-                    >
+                    </p>
+                    <p className="mt-1 font-display text-lg sm:text-2xl font-semibold tracking-tight text-white">
                       Strength, Cardio &amp; Diet Coaching.
-                    </motion.p>
-                    <motion.p
-                      style={{y: ownerCaptionBotY}}
-                      className="mt-1 font-mono-tabular text-xs text-[#D4D4D8]"
-                    >
+                    </p>
+                    <p className="mt-1 font-mono-tabular text-xs text-[#D4D4D8]">
                       Sri Shyla Road · Near Jain Temple Road
-                    </motion.p>
+                    </p>
                   </motion.div>
                 </div>
-              </motion.div>
+              </div>
             </div>
           </motion.div>
         </div>
@@ -497,16 +449,15 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
               {[0, 1, 2].map((arrowIdx) => (
                 <span
                   key={arrowIdx}
-                  style={{animationDelay: `${arrowIdx * 0.22}s`}}
-                  className="inline-flex animate-chevron-cascade"
+                  className="inline-flex transition-transform duration-300 group-hover:translate-y-0.5"
                 >
                   <ChevronDown
                     className={`w-4 h-4 ${
                       arrowIdx === 0
-                        ? 'text-white/55'
+                        ? 'text-white/45'
                         : arrowIdx === 1
-                          ? 'text-[#E50914]/80'
-                          : 'text-[#E50914] drop-shadow-[0_0_8px_rgba(229,9,20,0.75)]'
+                          ? 'text-[#E50914]/75'
+                          : 'text-[#E50914]'
                     }`}
                     strokeWidth={2}
                   />
@@ -520,6 +471,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
           <div className="py-3 border-b border-white/[0.06]">
             <motion.div
               style={{x: marqueeRow1X}}
+              className="will-change-transform"
             >
               <div className="animate-marquee-left">
                 {[0, 1].map((dup) => (
@@ -552,6 +504,7 @@ export function HeroSection({liveStatus, onOpenTrialModal}: HeroSectionProps) {
           <div className="py-2 bg-[#0A0A0C]">
             <motion.div
               style={{x: marqueeRow2X}}
+              className="will-change-transform"
             >
               <div className="animate-marquee-right">
                 {[0, 1].map((dup) => (

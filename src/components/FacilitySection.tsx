@@ -162,9 +162,7 @@ const MetricCounter = memo(function MetricCounter({
     <motion.div
       ref={ref}
       variants={staggerFadeUpVariants}
-      whileHover={{y: -2}}
-      transition={{type: 'spring', stiffness: 240, damping: 24}}
-      className="p-6 sm:p-7 transition-colors duration-300 hover:bg-white/[0.02]"
+      className="p-6 sm:p-7 transition-[transform,background-color] duration-250 ease-out hover:-translate-y-0.5 hover:bg-white/[0.02]"
     >
       {animateCount ? <MotionConfig reducedMotion="never">{numberReadout}</MotionConfig> : numberReadout}
       <div className="mt-2 font-display text-base font-semibold tracking-tight text-white">
@@ -180,8 +178,24 @@ export function FacilitySection() {
     rootMargin: '240px 0px',
   });
   const [activeIdx, setActiveIdx] = useState(0);
+  const [loadedIndices, setLoadedIndices] = useState<number[]>([0]);
   const [paused, setPaused] = useState(false);
   const swipeStartXRef = useRef<number | null>(null);
+
+  // Ensure active chapter and its immediate next neighbor are mounted progressively
+  // instead of decoding all 4 full-resolution facility images simultaneously on initial mount.
+  useEffect(() => {
+    const nextIdx = (activeIdx + 1) % FACILITY_CHAPTERS.length;
+    setLoadedIndices((prev) => {
+      const hasActive = prev.includes(activeIdx);
+      if (hasActive) return prev;
+      return [...prev, activeIdx];
+    });
+    const warmTimer = window.setTimeout(() => {
+      setLoadedIndices((prev) => (prev.includes(nextIdx) ? prev : [...prev, nextIdx]));
+    }, 900);
+    return () => window.clearTimeout(warmTimer);
+  }, [activeIdx]);
 
   useEffect(() => {
     if (paused) return;
@@ -262,12 +276,9 @@ export function FacilitySection() {
                     variants={staggerFadeUpVariants}
                     data-cursor="VIEW"
                     data-gloss="true"
-                    whileHover={isActive ? undefined : {x: 3}}
-                    whileTap={{scale: 0.985}}
-                    transition={{type: 'spring', stiffness: 240, damping: 24}}
                     onClick={() => setActiveIdx(idx)}
-                    className={`gloss-interactive relative w-full text-left px-4 py-5 transition-colors duration-200 cursor-pointer ${
-                      isActive ? 'bg-[#141418]' : 'bg-transparent hover:bg-white/[0.03]'
+                    className={`gloss-interactive relative w-full text-left px-4 py-5 transition-[background-color,transform] duration-200 active:scale-[0.99] cursor-pointer ${
+                      isActive ? 'bg-[#141418]' : 'bg-transparent hover:bg-white/[0.03] hover:translate-x-0.5'
                     }`}
                   >
                     {isActive && (
@@ -379,23 +390,25 @@ export function FacilitySection() {
               <ParallaxImageFrame intensity={18} axis="both" className="w-full h-full">
                 {FACILITY_CHAPTERS.map((item, idx) => {
                   const isCurrent = idx === activeIdx;
+                  const shouldRender = isCurrent || loadedIndices.includes(idx);
+                  if (!shouldRender) return null;
                   return (
                     <motion.div
                       key={item.id}
                       initial={false}
                       animate={{
                         opacity: isCurrent ? 1 : 0,
-                        scale: isCurrent ? 1 : 1.05,
+                        scale: isCurrent ? 1 : 1.04,
                         zIndex: isCurrent ? 2 : 1,
                       }}
-                      transition={{duration: 0.62, ease: [0.22, 1, 0.36, 1]}}
+                      transition={{duration: 0.56, ease: [0.22, 1, 0.36, 1]}}
                       aria-hidden={!isCurrent}
                       className="absolute inset-0 pointer-events-none"
                     >
                       <ResilientImage
                         src={item.image}
                         alt={item.imageAlt}
-                        loading="eager"
+                        loading={isCurrent ? 'eager' : 'lazy'}
                         className={`w-full h-full ${
                           item.contain ? 'object-contain bg-[#0A0A0C] px-2 pb-16 pt-12' : 'object-cover'
                         } ${item.imagePosition ?? 'object-center'} ${
@@ -412,42 +425,38 @@ export function FacilitySection() {
 
               <motion.div
                 variants={frameOverlayVariants}
-                className="absolute top-5 left-6 right-6 z-10 pointer-events-none"
+                className="absolute top-5 left-6 right-6 z-10 pointer-events-none flex items-center justify-between font-mono-tabular text-xs"
               >
-                <ParallaxText speed="split-top" className="flex items-center justify-between font-mono-tabular text-xs">
-                  <span className="font-semibold">
-                    <span className="text-[#E50914]">MAX</span>{' '}
-                    <span className="text-white">FITNESS</span>{' '}
-                    <span className="text-white/75 font-normal">· Hiriyur Floor</span>
-                  </span>
-                  <span className="text-[#E50914] font-medium">
-                    {chapter.number} / 0{FACILITY_CHAPTERS.length}
-                  </span>
-                </ParallaxText>
+                <span className="font-semibold">
+                  <span className="text-[#E50914]">MAX</span>{' '}
+                  <span className="text-white">FITNESS</span>{' '}
+                  <span className="text-white/75 font-normal">· Hiriyur Floor</span>
+                </span>
+                <span className="text-[#E50914] font-medium">
+                  {chapter.number} / 0{FACILITY_CHAPTERS.length}
+                </span>
               </motion.div>
 
               <motion.div
                 variants={frameOverlayVariants}
                 className="absolute bottom-6 left-6 right-6 z-10 pointer-events-none"
               >
-                <ParallaxText speed="split-bottom">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`caption-${chapter.id}`}
-                      initial={{opacity: 0, y: 16}}
-                      animate={{opacity: 1, y: 0}}
-                      exit={{opacity: 0, y: -10}}
-                      transition={{duration: 0.42, ease: STAGGER_EASE}}
-                    >
-                      <p className="font-mono-tabular text-xs text-[#E50914] font-medium">
-                        {chapter.kicker}
-                      </p>
-                      <p className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
-                        {chapter.title} {chapter.headlineAccent}
-                      </p>
-                    </motion.div>
-                  </AnimatePresence>
-                </ParallaxText>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`caption-${chapter.id}`}
+                    initial={{opacity: 0, y: 14}}
+                    animate={{opacity: 1, y: 0}}
+                    exit={{opacity: 0, y: -8}}
+                    transition={{duration: 0.36, ease: STAGGER_EASE}}
+                  >
+                    <p className="font-mono-tabular text-xs text-[#E50914] font-medium">
+                      {chapter.kicker}
+                    </p>
+                    <p className="mt-1 font-display text-2xl sm:text-3xl font-bold tracking-tight text-white">
+                      {chapter.title} {chapter.headlineAccent}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
               </motion.div>
             </motion.div>
           </ParallaxLayer>
